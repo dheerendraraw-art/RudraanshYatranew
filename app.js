@@ -750,10 +750,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const announcementHtml = `
         <div class="announcement-bar">
             <div class="announcement-marquee">
-                <span>🔥 NOW BOOKING: Adi Kailash & Om Parvat Yatra 2026! Secure Your Seats Today. 🔥</span>
-                <span>🔥 NOW BOOKING: Adi Kailash & Om Parvat Yatra 2026! Secure Your Seats Today. 🔥</span>
-                <span>🔥 NOW BOOKING: Adi Kailash & Om Parvat Yatra 2026! Secure Your Seats Today. 🔥</span>
-                <span>🔥 NOW BOOKING: Adi Kailash & Om Parvat Yatra 2026! Secure Your Seats Today. 🔥</span>
+                <span>🔥 NOW BOOKING: Adi Kailash & Om Parvat Yatra 2027! Secure Your Seats Today. 🔥</span>
+                <span>🔥 NOW BOOKING: Adi Kailash & Om Parvat Yatra 2027! Secure Your Seats Today. 🔥</span>
+                <span>🔥 NOW BOOKING: Adi Kailash & Om Parvat Yatra 2027! Secure Your Seats Today. 🔥</span>
+                <span>🔥 NOW BOOKING: Adi Kailash & Om Parvat Yatra 2027! Secure Your Seats Today. 🔥</span>
             </div>
         </div>
     `;

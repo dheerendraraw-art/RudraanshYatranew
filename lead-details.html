@@ -1235,7 +1235,7 @@
 
                 const namePrefix = (lead.name || 'CUST').replace(/[^a-zA-Z]/g, '').slice(0, 3).toUpperCase() || 'RY';
                 const randomNum = Math.floor(100 + Math.random() * 899);
-                const autoBookingId = `RY-2026-${namePrefix}-${randomNum}`;
+                const autoBookingId = `RY-${new Date().getFullYear()}-${namePrefix}-${randomNum}`;
                 const staffUuid = lead.assigned_to || currentUserUuidMapping || null;
 
                 // Infer travel date from remarks if missing, otherwise null (never default to today)
