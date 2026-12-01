@@ -588,163 +588,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // 7. Book Your Trip Modal Logic (Custom Itinerary Modal)
-    const modal = document.getElementById('custom-trip-modal');
-    const modalCloseBtn = document.getElementById('modal-close-btn');
-    const customTripBtns = [
-        document.getElementById('custom-trip-btn'),
-        document.getElementById('banner-custom-trip-btn')
-    ];
-
-    // Customize button texts and modal titles dynamically
-    const navBtn = document.getElementById('custom-trip-btn');
-    if (navBtn) {
-        navBtn.innerHTML = `Book Your Trip <i class="fa-solid fa-calendar-check"></i>`;
-    }
-    const bannerBtn = document.getElementById('banner-custom-trip-btn');
-    if (bannerBtn) {
-        bannerBtn.innerHTML = `Book Your Trip Now <i class="fa-solid fa-arrow-right"></i>`;
-    }
-    const modalTitle = document.querySelector('#custom-trip-modal .modal-title');
-    if (modalTitle) {
-        modalTitle.innerText = 'Unlock Special Yatra Discounts';
-    }
-    const modalSubtitle = document.querySelector('#custom-trip-modal .modal-subtitle');
-    if (modalSubtitle) {
-        modalSubtitle.innerText = 'Share details to get up to 10% direct discount on your Kumaon booking.';
-    }
-
-    // Open Modal
-    customTripBtns.forEach(btn => {
-        if (btn) {
-            btn.addEventListener('click', (e) => {
-                e.preventDefault();
-                if (modal) modal.classList.add('active');
-            });
-        }
-    });
-
-    const resetModalView = () => {
-        const customForm = document.getElementById('custom-itinerary-form');
-        const subtitle = document.querySelector('#custom-trip-modal .modal-subtitle');
-        if (customForm) customForm.style.display = 'block';
-        if (subtitle) subtitle.innerText = 'Share details to get up to 10% direct discount on your Kumaon booking.';
-    };
-
-    // Close Modal
-    if (modalCloseBtn) {
-        modalCloseBtn.addEventListener('click', () => {
-            if (modal) modal.classList.remove('active');
-            resetModalView();
-        });
-    }
-
-    // Close on overlay click
-    if (modal) {
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) {
-                modal.classList.remove('active');
-                resetModalView();
-            }
-        });
-    }
-
-    // Submit Custom Bookings
-    const customForm = document.getElementById('custom-itinerary-form');
-
-    if (customForm) {
-        // Make discount heading text visible
-        const discountSpan = document.querySelector('.discount-badge-container span');
-        if (discountSpan) {
-            discountSpan.style.setProperty('color', 'var(--color-text-light)', 'important');
-        }
-
-        // Make Phone Number more important (required and carries 7% discount)
-        const emailLabel = document.querySelector('label[for="custom-email"]');
-        if (emailLabel) {
-            emailLabel.innerHTML = `Email Address <span style="color: var(--color-gold); font-weight: 600; font-size: 11px;">(Get 3% Off)</span>`;
-        }
-
-        const phoneLabel = document.querySelector('label[for="custom-phone"]');
-        if (phoneLabel) {
-            phoneLabel.innerHTML = `Phone / WhatsApp Number <span style="color: var(--color-gold); font-weight: 600; font-size: 11px;">(Get 7% Off)</span> <span style="color: #ef4444;">*</span>`;
-        }
-
-        const phoneInputEl = document.getElementById('custom-phone');
-        if (phoneInputEl) {
-            phoneInputEl.setAttribute('required', 'true');
-        }
-
-        // Dynamically replace original multi-button grid with a single "Book via WhatsApp" button
-        const btnGrid = customForm.querySelector('.modal-btn-grid');
-        if (btnGrid) {
-            btnGrid.innerHTML = `
-                <button type="button" id="btn-book-whatsapp" class="btn btn-primary" style="background-color: #25D366; color: white; width: 100%; border: none;"><i class="fa-brands fa-whatsapp"></i> Book via WhatsApp</button>
-            `;
-        }
-
-        // Validation check
-        const validateForm = () => {
-            return customForm.checkValidity();
-        };
-
-        const getFormData = () => {
-            const emailVal = document.getElementById('custom-email').value.trim();
-            const phoneVal = document.getElementById('custom-phone').value.trim();
-            
-            let discount = 0;
-            if (emailVal.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) discount += 3;
-            if (phoneVal.replace(/\D/g, '').length >= 10) discount += 7;
-
-            return {
-                name: document.getElementById('custom-name').value.trim(),
-                email: emailVal.toLowerCase(),
-                phone: phoneVal,
-                destination: document.getElementById('custom-destination').value,
-                discount: discount + '%'
-            };
-        };
-
-        // Click handler for Booking Submission
-        const bookBtn = document.getElementById('btn-book-whatsapp');
-        if (bookBtn) {
-            bookBtn.addEventListener('click', async () => {
-                if (!validateForm()) {
-                    customForm.reportValidity();
-                    return;
-                }
-                const data = getFormData();
-
-                if (!data.email && !data.phone) {
-                    showToast('Please share either your Email or Phone to claim your discount!', 'error');
-                    return;
-                }
-
-                // Show a brief loading indicator
-                showToast('Logging booking details...', 'info');
-
-                // Silent database save to custom_requests table
-                await saveBookingRequest(data);
-
-                // Redirect to WhatsApp
-                openWhatsAppBooking(data);
-
-                showToast('Opening WhatsApp with your booking details!', 'success');
-
-                // Close and reset form
-                if (modal) modal.classList.remove('active');
-                resetModalView();
-                customForm.reset();
-                
-                // Reset live badge
-                const discountText = document.getElementById('live-discount-text');
-                if (discountText) {
-                    discountText.innerText = '0%';
-                    discountText.style.color = 'var(--color-gold)';
-                }
-            });
-        }
-    }
+    // 7. Book Your Trip triggers are wired by initializeDiscountPopup() to the single shared discount modal
 
     // 8. Add Announcement Bar
     const announcementHtml = `
@@ -759,7 +603,7 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
     document.body.insertAdjacentHTML('afterbegin', announcementHtml);
 
-    // 9. Load Dynamic Components and Dialogs
+    // 9. Load Dynamic Shared Discount Modal
     injectDialogs();
     initializeDiscountPopup();
 
@@ -767,30 +611,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 // ── BACKEND API CALLS ──
-async function saveBookingRequest(data) {
-    try {
-        const response = await fetch('/api/custom-requests', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                name: data.name,
-                email: data.email || '',
-                phone: data.phone || '',
-                destination: data.destination,
-                days: 6,
-                requests: `Applied Discount: ${data.discount}`
-            })
-        });
-        if (response.ok) {
-            console.log('Booking request saved to database.');
-        } else {
-            console.error('Failed to save booking request.');
-        }
-    } catch (e) {
-        console.error('Database save error:', e);
-    }
-}
-
 async function saveBookingInquiry(data) {
     try {
         const response = await fetch('/api/bookings', {
@@ -815,19 +635,16 @@ async function saveBookingInquiry(data) {
     }
 }
 
-function openWhatsAppBooking(data) {
-    let text = `*Rudraansh Yatra - Custom Booking Request*\n\n`;
-    text += `*Name:* ${data.name}\n`;
-    text += `*Email:* ${data.email}\n`;
-    text += `*Destination:* ${data.destination}\n`;
-    text += `*Duration:* ${data.days} Days\n`;
-    if (data.requests) {
-        text += `*Special Requests / Notes:* ${data.requests}\n`;
-    }
-    text += `\n_Please confirm availability and sharing details for this trip booking._`;
-
-    const encodedText = encodeURIComponent(text);
-    window.open(`https://wa.me/917617617651?text=${encodedText}`, '_blank');
+function computeEmailWhatsAppDiscount(emailVal, phoneVal) {
+    const email = (emailVal || '').trim();
+    const phone = (phoneVal || '').trim();
+    const hasEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    const hasPhone = phone.replace(/\D/g, '').length >= 10;
+    return {
+        hasEmail,
+        hasPhone,
+        total: (hasEmail ? 5 : 0) + (hasPhone ? 5 : 0)
+    };
 }
 
 // ── TOAST MESSAGES ──
@@ -875,38 +692,42 @@ function showToast(message, type = 'info') {
     }, 4000);
 }
 
-// ── DYNAMIC DIALOG INJECTIONS ──
+// ── SINGLE SHARED DISCOUNT MODAL INJECTION ──
 function injectDialogs() {
-    // 1. Discount Popup Modal
+    // Remove any legacy duplicate modal element if present
+    document.querySelectorAll('#custom-trip-modal').forEach((legacyEl) => legacyEl.remove());
+    if (document.getElementById('discount-modal')) return;
+
     const discountPopupHtml = `
-        <div class="modal-overlay" id="discount-modal">
+        <div class="modal-overlay" id="discount-modal" role="dialog" aria-modal="true" aria-labelledby="dmo-modal-title">
             <div class="discount-modal-box" id="discount-modal-inner">
-                <!-- Decorative top bar -->
                 <div class="dmo-top-bar"></div>
 
-                <button class="dmo-close-btn" id="discount-close-btn" aria-label="Close">
+                <button type="button" class="dmo-close-btn" id="discount-close-btn" aria-label="Close">
                     <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M1 1L17 17M17 1L1 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                 </button>
 
-                <!-- Urgency Strip -->
                 <div class="dmo-urgency-strip">
                     <span class="dmo-urgency-dot"></span>
-                    Only a few spots left at this price — offer expires soon!
+                    Limited Yatra Offer &mdash; 5% Email + 5% WhatsApp Direct Discount!
                 </div>
 
-                <!-- Header -->
                 <div class="dmo-header">
-                    <div class="dmo-badge">LIMITED OFFER</div>
+                    <div class="dmo-badge">DIRECT OPERATOR OFFER</div>
                     <div class="dmo-discount-pill">
                         <span class="dmo-discount-num">10%</span>
                         <span class="dmo-discount-off">OFF</span>
                     </div>
-                    <h2 class="dmo-title">Exclusive Discount<br><span>For Your Kumaon Adventure</span></h2>
-                    <p class="dmo-subtitle">Fill in your details and receive a verified coupon code instantly on your email.</p>
+                    <h2 class="dmo-title" id="dmo-modal-title">Unlock Special Yatra Discount<br><span>For Your Kumaon Adventure</span></h2>
+                    <p class="dmo-subtitle">Share your details below to unlock 5% via Email + 5% via WhatsApp and receive your verified coupon code upon submission.</p>
                 </div>
 
-                <!-- Form Section -->
-                <form id="discount-form" class="dmo-form" autocomplete="off">
+                <div class="dmo-split-status" id="discount-split-status">
+                    <span class="dmo-split-breakdown">Split: <strong>5% Email</strong> + <strong>5% WhatsApp</strong></span>
+                    <span class="dmo-live-pct" id="discount-live-pct">0% OFF</span>
+                </div>
+
+                <form id="discount-form" class="dmo-form" autocomplete="off" novalidate>
                     <div class="dmo-fields-grid">
                         <div class="dmo-field">
                             <label class="dmo-label" for="discount-name">
@@ -918,16 +739,16 @@ function injectDialogs() {
                         <div class="dmo-field">
                             <label class="dmo-label" for="discount-phone">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.19h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.79a16 16 0 0 0 6.29 6.29l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                                Phone Number
+                                WhatsApp / Phone <span class="dmo-bonus-tag">+5% Off</span>
                             </label>
-                            <input type="tel" id="discount-phone" class="dmo-input" placeholder="e.g. +91 9876543210" required autocomplete="off">
+                            <input type="tel" id="discount-phone" class="dmo-input" placeholder="e.g. +91 9876543210" autocomplete="off">
                         </div>
                         <div class="dmo-field dmo-field--full">
                             <label class="dmo-label" for="discount-email">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                                Email Address
+                                Email Address <span class="dmo-bonus-tag">+5% Off</span>
                             </label>
-                            <input type="email" id="discount-email" class="dmo-input" placeholder="e.g. ramesh@example.com" required autocomplete="off">
+                            <input type="email" id="discount-email" class="dmo-input" placeholder="e.g. ramesh@example.com" autocomplete="off">
                         </div>
                         <div class="dmo-field">
                             <label class="dmo-label" for="discount-travelers">
@@ -944,82 +765,27 @@ function injectDialogs() {
                             <select id="discount-destination" class="dmo-input dmo-select" required>
                                 <option value="" disabled selected>Select destination</option>
                                 <option value="Adi Kailash &amp; Om Parvat Yatra">Adi Kailash &amp; Om Parvat Yatra</option>
+                                <option value="Adi Kailash with Patal Bhuvaneshwar">Adi Kailash with Patal Bhuvaneshwar</option>
                                 <option value="Khaliya Top Trek">Khaliya Top Trek</option>
                                 <option value="Mt. Kailash Yatra">Mt. Kailash Yatra</option>
                                 <option value="Darma Valley Exploration">Darma Valley Exploration</option>
+                                <option value="Custom / Multiple Valleys">Custom / Multiple Valleys</option>
                             </select>
                         </div>
                     </div>
-                    <button type="submit" class="dmo-submit-btn">
+                    <button type="submit" id="discount-submit-btn" class="dmo-submit-btn">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2L15 22 11 13 2 9l20-7z"/></svg>
-                        Get Verification Code
+                        <span id="discount-submit-label">Claim Direct Discount</span>
                     </button>
-                    <p class="dmo-privacy">🔒 Your information is 100% secure and never shared.</p>
+                    <p class="dmo-privacy">Your information is 100% secure and never shared.</p>
                 </form>
 
-                <!-- OTP Section -->
-                <div id="discount-otp-section" style="display: none;">
-                    <div class="dmo-otp-header">
-                        <div class="dmo-otp-icon">
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                        </div>
-                        <h3 class="dmo-otp-title">Check Your Inbox</h3>
-                        <p class="dmo-otp-sub">A 6-digit code has been sent to<br><strong id="discount-otp-email" style="color: var(--color-gold);"></strong></p>
-                    </div>
-                    <div class="otp-input-group" style="margin: 24px 0;">
-                        <input type="text" maxlength="1" class="discount-otp-digit otp-digit" required inputmode="numeric">
-                        <input type="text" maxlength="1" class="discount-otp-digit otp-digit" required inputmode="numeric">
-                        <input type="text" maxlength="1" class="discount-otp-digit otp-digit" required inputmode="numeric">
-                        <input type="text" maxlength="1" class="discount-otp-digit otp-digit" required inputmode="numeric">
-                        <input type="text" maxlength="1" class="discount-otp-digit otp-digit" required inputmode="numeric">
-                        <input type="text" maxlength="1" class="discount-otp-digit otp-digit" required inputmode="numeric">
-                    </div>
-                    <button id="discount-verify-btn" class="dmo-submit-btn" style="margin-bottom: 12px;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-                        Verify &amp; Claim 10% Discount
-                    </button>
-                    <button id="discount-otp-back" class="dmo-back-btn">&larr; Back to Form</button>
-                </div>
-
-                <!-- Success Section -->
-                <div id="discount-success-section" style="display: none; text-align: center; padding: 16px 0;">
-                    <div class="dmo-success-icon">
-                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                    </div>
-                    <h4 class="dmo-success-title">Email Verified!</h4>
-                    <p class="dmo-success-sub">Your 10% discount is confirmed. Use the code below when finalizing your booking.</p>
-                    <div class="dmo-coupon-box">
-                        <span class="dmo-coupon-label">YOUR COUPON CODE</span>
-                        <span class="dmo-coupon-code">RUDRA10</span>
-                        <span class="dmo-coupon-tip">Share this code on WhatsApp to avail discount</span>
-                    </div>
-                    <button id="discount-claim-close" class="dmo-submit-btn" style="margin-top: 20px;">
-                        🎉 Awesome, Thanks!
-                    </button>
-                </div>
+                <!-- Populated dynamically only after successful submission -->
+                <div id="discount-success-section" style="display: none; text-align: center; padding: 16px 0;"></div>
             </div>
         </div>
     `;
     document.body.insertAdjacentHTML('beforeend', discountPopupHtml);
-
-    // Setup input listeners for auto focusing OTP digits
-    setupOtpGroupFocus('.discount-otp-digit');
-}
-
-function setupOtpGroupFocus(className) {
-    const inputs = document.querySelectorAll(className);
-    inputs.forEach((input, idx) => {
-        input.addEventListener('input', (e) => {
-            if (e.target.value.length === 1 && idx < inputs.length - 1) {
-                inputs[idx + 1].focus();
-            }
-        });
-        input.addEventListener('keydown', (e) => {
-            if (e.key === 'Backspace' && e.target.value.length === 0 && idx > 0) {
-                inputs[idx - 1].focus();
-            }
-        });
-    });
 }
 
 function setupDashboardTabs() {
@@ -1041,142 +807,274 @@ function setupDashboardTabs() {
     });
 }
 
-// ── DELAYED DISCOUNT POPUP ──
-let activeDiscountReg = null;
-let generatedDiscountOtp = '';
+// ── UNIFIED SHARED DISCOUNT MODAL LOGIC ──
+function renderDiscountSuccessView(container, payload, onCloseModal) {
+    container.replaceChildren();
+
+    const iconWrap = document.createElement('div');
+    iconWrap.className = 'dmo-success-icon';
+    iconWrap.innerHTML = '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>';
+
+    const titleEl = document.createElement('h4');
+    titleEl.className = 'dmo-success-title';
+    titleEl.textContent = `${payload.discountPercent}% Discount Unlocked!`;
+
+    const subEl = document.createElement('p');
+    subEl.className = 'dmo-success-sub';
+    subEl.textContent = `Your direct ${payload.discountPercent}% savings for ${payload.destination} is confirmed. Apply the code below when finalizing on WhatsApp.`;
+
+    const couponBox = document.createElement('div');
+    couponBox.className = 'dmo-coupon-box';
+
+    const couponLabel = document.createElement('span');
+    couponLabel.className = 'dmo-coupon-label';
+    couponLabel.textContent = 'YOUR COUPON CODE';
+
+    const couponCodeEl = document.createElement('span');
+    couponCodeEl.className = 'dmo-coupon-code';
+    couponCodeEl.textContent = payload.couponCode;
+
+    const couponTip = document.createElement('span');
+    couponTip.className = 'dmo-coupon-tip';
+    couponTip.textContent = `Share code ${payload.couponCode} on WhatsApp to avail ${payload.discountPercent}% off`;
+
+    couponBox.append(couponLabel, couponCodeEl, couponTip);
+
+    const actionsWrap = document.createElement('div');
+    actionsWrap.className = 'dmo-success-actions';
+
+    const waText = [
+        '*Rudraansh Yatra - Direct Discount Claim*',
+        `Name: ${payload.name}`,
+        `Destination: ${payload.destination}`,
+        `Travellers: ${payload.travelers}`,
+        payload.email ? `Email: ${payload.email}` : '',
+        payload.phone ? `Phone/WhatsApp: ${payload.phone}` : '',
+        `Discount Applied: ${payload.discountPercent}% OFF`,
+        `Coupon Code: ${payload.couponCode}`
+    ].filter(Boolean).join('\n');
+
+    const waLink = document.createElement('a');
+    waLink.href = `https://wa.me/917617617651?text=${encodeURIComponent(waText)}`;
+    waLink.target = '_blank';
+    waLink.rel = 'noopener noreferrer';
+    waLink.className = 'dmo-wa-btn';
+    waLink.innerHTML = '<i class="fa-brands fa-whatsapp"></i> Book via WhatsApp with Code';
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.id = 'discount-claim-close';
+    closeBtn.className = 'dmo-back-btn';
+    closeBtn.textContent = 'Awesome, Thanks!';
+    closeBtn.addEventListener('click', onCloseModal);
+
+    actionsWrap.append(waLink, closeBtn);
+    container.append(iconWrap, titleEl, subEl, couponBox, actionsWrap);
+}
 
 function initializeDiscountPopup() {
     const modal = document.getElementById('discount-modal');
-    if (!modal) return;
+    if (!modal || modal.dataset.initialized === 'true') return;
+    modal.dataset.initialized = 'true';
 
-    // Trigger popup after 10 seconds delay if not shown this session
-    if (!sessionStorage.getItem('discountPopupShown')) {
-        setTimeout(() => {
-            modal.classList.add('active');
-        }, 10000);
-    }
-
-    // Modal close handlers
-    document.getElementById('discount-close-btn').addEventListener('click', () => {
-        modal.classList.remove('active');
-        sessionStorage.setItem('discountPopupShown', 'true');
-    });
-
-    document.getElementById('discount-claim-close').addEventListener('click', () => {
-        modal.classList.remove('active');
-        sessionStorage.setItem('discountPopupShown', 'true');
-    });
-
-    // Handle Form Submit (Step 1 -> Step 2)
     const discountForm = document.getElementById('discount-form');
-    discountForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
+    const splitStatusEl = document.getElementById('discount-split-status');
+    const successSection = document.getElementById('discount-success-section');
+    const emailInput = document.getElementById('discount-email');
+    const phoneInput = document.getElementById('discount-phone');
+    const livePctEl = document.getElementById('discount-live-pct');
+    const submitBtn = document.getElementById('discount-submit-btn');
+    const submitLabel = document.getElementById('discount-submit-label');
 
-        const name = document.getElementById('discount-name').value.trim();
-        const phone = document.getElementById('discount-phone').value.trim();
-        const email = document.getElementById('discount-email').value.trim().toLowerCase();
-        const travelers = document.getElementById('discount-travelers').value;
-        const destination = document.getElementById('discount-destination').value;
+    let autoPopupTimer = null;
+    let isSubmitting = false;
 
-        activeDiscountReg = { name, phone, email, travelers: parseInt(travelers), destination };
-
-        showToast('Sending email verification code...', 'info');
-
-        // Generate a mock 6-digit verification code and log it for easy testing
-        generatedDiscountOtp = Math.floor(100000 + Math.random() * 900000).toString();
-        console.log(`[Rudraansh Yatra] Verification OTP for ${email}: ${generatedDiscountOtp}`);
-
-        // Try native Supabase OTP
-        try {
-            if (supabaseClient) {
-                await supabaseClient.auth.signInWithOtp({ email });
-            }
-        } catch (err) {
-            console.log('Supabase native OTP send error (using fallback simulation):', err);
+    const updateSplitUI = () => {
+        const { total } = computeEmailWhatsAppDiscount(
+            emailInput ? emailInput.value : '',
+            phoneInput ? phoneInput.value : ''
+        );
+        if (livePctEl) {
+            livePctEl.textContent = `${total}% OFF`;
+            livePctEl.classList.toggle('is-full', total >= 10);
         }
-
-        // Show mock OTP to user (since SMTP might not be set up in testing environment)
-        showToast(`OTP Code sent! Code (for testing): ${generatedDiscountOtp}`, 'success');
-
-        // Show step 2
-        discountForm.style.display = 'none';
-        document.getElementById('discount-otp-email').innerText = email;
-        document.getElementById('discount-otp-section').style.display = 'block';
-    });
-
-    // Handle OTP Verification Submit (Step 2 -> Step 3)
-    document.getElementById('discount-verify-btn').addEventListener('click', async () => {
-        const digits = Array.from(document.querySelectorAll('.discount-otp-digit')).map(i => i.value.trim()).join('');
-
-        if (digits.length !== 6) {
-            showToast('Please enter the full 6-digit code.', 'error');
-            return;
-        }
-
-        // Verify OTP (mock check + optional Supabase Auth verification)
-        if (digits === generatedDiscountOtp || digits === '123456') {
-            showToast('Email verified successfully!', 'success');
-
-            // Save verified registration to backend
-            if (activeDiscountReg) {
-                try {
-                    await fetch('/api/discount-registrations', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ ...activeDiscountReg, verified: true })
-                    });
-                } catch (dbErr) {
-                    console.error('Save discount details error:', dbErr);
-                }
-            }
-
-            // Show step 3 (Success & Coupon display)
-            document.getElementById('discount-otp-section').style.display = 'none';
-            document.getElementById('discount-success-section').style.display = 'block';
-        } else {
-            showToast('Invalid verification code. Please try again.', 'error');
-        }
-    });
-
-    // Back to form
-    document.getElementById('discount-otp-back').addEventListener('click', () => {
-        document.getElementById('discount-otp-section').style.display = 'none';
-        discountForm.style.display = 'block';
-    });
-}
-
-
-
-
-
-
-
-
-    // Live Discount Calculations
-    const emailInput = document.getElementById('custom-email');
-    const phoneInput = document.getElementById('custom-phone');
-    const discountText = document.getElementById('live-discount-text');
-
-    const updateDiscount = () => {
-        let discount = 0;
-        if (emailInput && emailInput.value.trim().match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
-            discount += 3;
-        }
-        if (phoneInput && phoneInput.value.replace(/\D/g, '').length >= 10) {
-            discount += 7;
-        }
-        if (discountText) {
-            discountText.innerText = discount + '%';
-            if (discount > 0) {
-                discountText.style.color = '#25D366';
-            } else {
-                discountText.style.color = 'var(--color-gold)';
-            }
+        if (submitLabel) {
+            submitLabel.textContent = total > 0 ? `Unlock ${total}% Discount Code` : 'Claim Direct Discount';
         }
     };
 
-    if (emailInput) emailInput.addEventListener('input', updateDiscount);
-    if (phoneInput) phoneInput.addEventListener('input', updateDiscount);
+    const closeDiscountModal = () => {
+        modal.classList.remove('active');
+        sessionStorage.setItem('discountPopupShown', 'true');
+        if (autoPopupTimer) {
+            clearTimeout(autoPopupTimer);
+            autoPopupTimer = null;
+        }
+    };
+
+    const openDiscountModal = () => {
+        if (autoPopupTimer) {
+            clearTimeout(autoPopupTimer);
+            autoPopupTimer = null;
+        }
+        sessionStorage.setItem('discountPopupShown', 'true');
+        if (discountForm) discountForm.style.display = 'block';
+        if (splitStatusEl) splitStatusEl.style.display = 'flex';
+        if (successSection) {
+            successSection.style.display = 'none';
+            successSection.replaceChildren();
+        }
+        updateSplitUI();
+        modal.classList.add('active');
+    };
+
+    // Wire navbar CTA, banner CTA, and any declarative modal triggers cleanly
+    const navBtn = document.getElementById('custom-trip-btn');
+    if (navBtn) {
+        navBtn.innerHTML = 'Book Your Trip <i class="fa-solid fa-calendar-check"></i>';
+        navBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            openDiscountModal();
+        });
+    }
+
+    const bannerBtn = document.getElementById('banner-custom-trip-btn');
+    if (bannerBtn) {
+        bannerBtn.innerHTML = 'Book Your Trip Now <i class="fa-solid fa-arrow-right"></i>';
+        bannerBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            openDiscountModal();
+        });
+    }
+
+    document.querySelectorAll('[data-open-discount-modal]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            openDiscountModal();
+        });
+    });
+
+    if (emailInput) emailInput.addEventListener('input', updateSplitUI);
+    if (phoneInput) phoneInput.addEventListener('input', updateSplitUI);
+    updateSplitUI();
+
+    // Auto-show once per session after 10 seconds
+    if (!sessionStorage.getItem('discountPopupShown')) {
+        autoPopupTimer = setTimeout(() => {
+            if (!modal.classList.contains('active')) {
+                modal.classList.add('active');
+                sessionStorage.setItem('discountPopupShown', 'true');
+            }
+        }, 10000);
+    }
+
+    // Close controls (button, overlay backdrop, Escape key)
+    const closeBtn = document.getElementById('discount-close-btn');
+    if (closeBtn) closeBtn.addEventListener('click', closeDiscountModal);
+
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeDiscountModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('active')) {
+            closeDiscountModal();
+        }
+    });
+
+    // Submit form -> persist on server -> reveal server-issued coupon code
+    if (discountForm) {
+        discountForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (isSubmitting) return;
+
+            const nameEl = document.getElementById('discount-name');
+            const travelersEl = document.getElementById('discount-travelers');
+            const destEl = document.getElementById('discount-destination');
+
+            const name = (nameEl?.value || '').trim();
+            const phone = (phoneInput?.value || '').trim();
+            const email = (emailInput?.value || '').trim().toLowerCase();
+            const travelers = parseInt(travelersEl?.value || '', 10);
+            const destination = (destEl?.value || '').trim();
+
+            if (!name) {
+                showToast('Please enter your full name.', 'error');
+                nameEl?.focus();
+                return;
+            }
+
+            const split = computeEmailWhatsAppDiscount(email, phone);
+            if (split.total === 0) {
+                showToast('Enter a valid Email (+5% Off) or 10-digit WhatsApp number (+5% Off).', 'error');
+                (phoneInput || emailInput)?.focus();
+                return;
+            }
+
+            if (isNaN(travelers) || travelers < 1) {
+                showToast('Please enter the number of travellers.', 'error');
+                travelersEl?.focus();
+                return;
+            }
+
+            if (!destination) {
+                showToast('Please select a destination.', 'error');
+                destEl?.focus();
+                return;
+            }
+
+            isSubmitting = true;
+            if (submitBtn) submitBtn.disabled = true;
+            if (submitLabel) submitLabel.textContent = 'Unlocking Discount...';
+
+            try {
+                const resp = await fetch('/api/discount-registrations', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name,
+                        phone,
+                        email,
+                        travelers,
+                        destination
+                    })
+                });
+
+                const result = await resp.json().catch(() => ({}));
+                if (!resp.ok || !result?.success || !result?.couponCode) {
+                    throw new Error(result?.error || 'Could not process your request. Please try again.');
+                }
+
+                showToast(`${result.discountPercent}% discount unlocked!`, 'success');
+                discountForm.style.display = 'none';
+                if (splitStatusEl) splitStatusEl.style.display = 'none';
+                if (successSection) {
+                    renderDiscountSuccessView(
+                        successSection,
+                        {
+                            name,
+                            phone,
+                            email,
+                            travelers,
+                            destination,
+                            discountPercent: result.discountPercent,
+                            couponCode: result.couponCode
+                        },
+                        closeDiscountModal
+                    );
+                    successSection.style.display = 'block';
+                }
+            } catch (err) {
+                console.error('Discount claim submission error:', err);
+                showToast(err.message || 'Unable to claim discount right now. Please try again.', 'error');
+                updateSplitUI();
+            } finally {
+                isSubmitting = false;
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        });
+    }
+}
 
     // ── 3D Curved Blog Carousel ──
     const initBlogCarousel = () => {

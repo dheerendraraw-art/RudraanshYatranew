@@ -1754,14 +1754,51 @@ app.post('/api/custom-requests', async (req, res) => {
     }
 });
 
-// Create Discount Registrations
+// Create Discount Registrations & issue coupon code server-side
 app.post('/api/discount-registrations', async (req, res) => {
     try {
         if (!supabase) return res.status(500).json({ error: 'Supabase client not initialized' });
-        const regData = Array.isArray(req.body) ? req.body : [req.body];
+        const rawItems = Array.isArray(req.body) ? req.body : [req.body];
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        const fullCouponCode = process.env.DISCOUNT_COUPON_CODE || 'RUDRA10';
+        const partialCouponCode = process.env.DISCOUNT_PARTIAL_COUPON_CODE || 'RUDRA5';
+
+        const sanitizedRows = [];
+        const evaluatedResults = [];
+
+        for (const raw of rawItems) {
+            const name = String(raw?.name || '').trim();
+            const phone = String(raw?.phone || '').trim();
+            const email = String(raw?.email || '').trim().toLowerCase();
+            const travelers = Math.max(1, parseInt(raw?.travelers, 10) || 1);
+            const destination = String(raw?.destination || 'Adi Kailash & Om Parvat Yatra').trim();
+
+            const hasEmail = emailRegex.test(email);
+            const hasPhone = phone.replace(/\D/g, '').length >= 10;
+            const discountPercent = (hasEmail ? 5 : 0) + (hasPhone ? 5 : 0);
+
+            if (!name || discountPercent === 0) {
+                return res.status(400).json({
+                    error: 'Please provide your name and a valid email or WhatsApp phone number.'
+                });
+            }
+
+            const couponCode = discountPercent >= 10 ? fullCouponCode : partialCouponCode;
+            sanitizedRows.push({
+                name,
+                phone,
+                email,
+                travelers,
+                destination,
+                verified: true
+            });
+            evaluatedResults.push({ discountPercent, couponCode, destination, travelers });
+        }
+
         const { error } = await supabase
             .from('discount_registrations')
-            .insert(regData);
+            .insert(sanitizedRows);
         if (error) throw error;
 
         // Also insert into leads table so it appears in Leads Manager (with dedup)
@@ -1771,7 +1808,9 @@ app.post('/api/discount-registrations', async (req, res) => {
             const { data: allLeads2 } = await supabase.from('leads').select('phone').limit(5000);
             (allLeads2 || []).forEach(l => { const n = normDiscountFn(l.phone); if (n.length >= 7) existingPhonesForDiscount.add(n); });
         } catch(e) {}
-        for (const item of regData) {
+        for (let i = 0; i < sanitizedRows.length; i++) {
+            const item = sanitizedRows[i];
+            const meta = evaluatedResults[i];
             if (item.name || item.phone) {
                 const normPhone = normDiscountFn(item.phone || '');
                 if (normPhone.length >= 7 && existingPhonesForDiscount.has(normPhone)) {
@@ -1784,14 +1823,19 @@ app.post('/api/discount-registrations', async (req, res) => {
                     email: (item.email || '').trim(),
                     source: 'Website Discount Popup',
                     status: 'NEW',
-                    remarks: `Discount Code: ${item.discount_code || ''}`,
+                    remarks: `Discount: ${meta.discountPercent}% | Coupon Code: ${meta.couponCode} | Destination: ${meta.destination} | Travelers: ${meta.travelers}`,
                     created_at: new Date().toISOString()
                 }]);
                 if (normPhone.length >= 7) existingPhonesForDiscount.add(normPhone);
             }
         }
 
-        res.status(201).json({ success: true });
+        const primary = evaluatedResults[0] || { discountPercent: 5, couponCode: partialCouponCode };
+        res.status(201).json({
+            success: true,
+            discountPercent: primary.discountPercent,
+            couponCode: primary.couponCode
+        });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }

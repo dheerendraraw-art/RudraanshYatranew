@@ -109,7 +109,7 @@
     
     <!-- Preload LCP Hero Banner -->
     <link rel='preload' as='image' href='assets/images/adi-kailash-panchachuli.webp' type='image/webp'>
-    <link rel="stylesheet" href="style.css?v=8.5">
+    <link rel="stylesheet" href="style.css?v=8.13">
 
     <!-- ===== Meta Pixel ===== -->
     <script>
@@ -641,51 +641,8 @@
         </div>
     </footer>
 
-    <!-- Custom Itinerary Modal -->
-    <div class="modal-overlay" id="custom-trip-modal">
-        <div class="modal-box">
-            <button class="modal-close" id="modal-close-btn" aria-label="Close enquiry form">&times;</button>
-            <h3 class="modal-title">Unlock Special Yatra Discounts</h3>
-            <p class="modal-subtitle">Share details to get up to 10% direct discount on your Kumaon booking.</p>
-            
-            <div class="discount-badge-container" style="background: rgba(197, 160, 89, 0.08); border: 1px dashed var(--color-gold); border-radius: var(--border-radius-sm); padding: 12px; margin-bottom: 20px; text-align: center;">
-                <span style="font-family: var(--font-serif); font-size: 16px; color: var(--color-primary); font-weight: 600;">Your Booking Discount: <span id="live-discount-text" style="color: var(--color-gold); font-size: 20px; font-weight: 700; transition: color 0.3s ease;">0%</span></span>
-            </div>
 
-            <form id="custom-itinerary-form">
-                <div class="form-group">
-                    <label for="custom-name">Full Name</label>
-                    <input type="text" id="custom-name" name="name" class="form-control" placeholder="E.g. Ramesh Dev" required>
-                </div>
-                <div class="form-group">
-                    <label for="custom-email">Email Address <span style="color: var(--color-gold); font-weight: 600; font-size: 11px;">(Get 5% Off)</span></label>
-                    <input type="email" id="custom-email" name="email" class="form-control" placeholder="E.g. ramesh@example.com">
-                </div>
-                <div class="form-group">
-                    <label for="custom-phone">Phone / WhatsApp Number <span style="color: var(--color-gold); font-weight: 600; font-size: 11px;">(Get +5% Off)</span></label>
-                    <input type="tel" id="custom-phone" name="phone" class="form-control" placeholder="E.g. +91 98765 43210">
-                </div>
-                <div class="form-group">
-                    <label for="custom-destination">Select Destination</label>
-                    <select id="custom-destination" name="destination" class="form-control" required>
-                        <option value="" disabled selected>Select Destination</option>
-                        <option value="Adi Kailash & Om Parvat Yatra">Adi Kailash & Om Parvat Yatra</option>
-                        <option value="Khaliya Top Trek">Khaliya Top Trek</option>
-                        <option value="Mt. Kailash Yatra">Mt. Kailash Yatra (Lipulekh)</option>
-                        <option value="Darma Valley Exploration">Darma Valley Exploration</option>
-                        <option value="Custom/Multiple Valleys">Custom / Multiple Valleys</option>
-                    </select>
-                </div>
-
-                <div class="modal-btn-grid">
-                    <button type="button" class="btn btn-secondary" id="submit-email-btn"><i class="fa-solid fa-envelope"></i> Share via Email</button>
-                    <button type="button" class="btn btn-primary" id="submit-wa-btn" style="background-color: #127035; color: white;"><i class="fa-brands fa-whatsapp"></i> Share via WhatsApp</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <script src="app.js?v=2.0" defer></script>
+    <script src="app.js?v=2.1" defer></script>
 
     <!-- ===== Google Translate Init ===== -->
     <div id="google_translate_element"></div>

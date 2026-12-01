@@ -2562,6 +2562,87 @@ footer h3::after, footer h4::after {
     .dmo-urgency-strip { padding: 7px 18px; font-size: 11px; }
 }
 
+/* ── Unified 5% + 5% Split Status & Post-Submit Actions ── */
+.dmo-split-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(212,175,55,0.08);
+    border: 1px dashed rgba(212,175,55,0.4);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin: 0 24px 16px;
+    position: relative;
+    z-index: 2;
+}
+.dmo-split-breakdown {
+    font-size: 12px;
+    color: rgba(255,255,255,0.82);
+    font-weight: 500;
+}
+.dmo-split-breakdown strong {
+    color: #f5d060;
+}
+.dmo-live-pct {
+    font-size: 13px;
+    font-weight: 800;
+    color: #0a1428;
+    background: linear-gradient(135deg, #f5d060, #d4af37);
+    padding: 4px 11px;
+    border-radius: 20px;
+    white-space: nowrap;
+    transition: background 0.25s ease, color 0.25s ease;
+}
+.dmo-live-pct.is-full {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: #ffffff;
+}
+.dmo-bonus-tag {
+    margin-left: auto;
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #f5d060;
+    background: rgba(212,175,55,0.14);
+    border: 1px solid rgba(212,175,55,0.35);
+    padding: 2px 7px;
+    border-radius: 10px;
+    letter-spacing: 0.4px;
+}
+.dmo-success-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 18px 24px 0;
+}
+.dmo-wa-btn {
+    width: 100%;
+    background: #127035;
+    color: #ffffff;
+    border: none;
+    border-radius: 13px;
+    padding: 13px 18px;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.2s ease;
+    min-height: 46px;
+}
+.dmo-wa-btn:hover {
+    background: #15803d;
+    transform: translateY(-2px);
+}
+@media (max-width: 576px) {
+    .dmo-split-status { margin: 0 18px 14px; padding: 9px 12px; }
+    .dmo-split-breakdown { font-size: 11px; }
+    .dmo-success-actions { margin: 16px 18px 0; }
+}
+
 /* Frontend Blog Section */
 .blog-section-container {
     margin-top: 40px;
