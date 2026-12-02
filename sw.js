@@ -1,9 +1,7 @@
 // Rudraansh Yatra Staff & Admin Portal - Service Worker (Phase 7)
-const CACHE_NAME = 'ry-admin-cache-v19';
+const CACHE_NAME = 'ry-admin-cache-v20';
 
 const STATIC_SHELL_ASSETS = [
-    '/',
-    '/admin.html',
     '/style.css?v=8.12',
     '/style.css',
     '/manifest.json',
@@ -44,10 +42,14 @@ self.addEventListener('fetch', (event) => {
     // Non-GET requests (POST, PATCH, DELETE) bypass service worker cache
     if (req.method !== 'GET') return;
 
-    // Supabase API requests: Try network; if offline, return structured offline response
-    if (url.hostname.includes('supabase.co') || url.pathname.startsWith('/api/')) {
+    // Sensitive/authenticated pages & API requests must never be cached in SW Cache Storage
+    if (
+        url.hostname.includes('supabase.co') ||
+        url.pathname.startsWith('/api/') ||
+        /^\/(admin|lead-details|payment)(\.html)?$/i.test(url.pathname)
+    ) {
         event.respondWith(
-            fetch(req, { cache: "no-cache" }).catch(() => {
+            fetch(req, { cache: "no-store" }).catch(() => {
                 return new Response(JSON.stringify({ error: 'Offline', offline: true }), {
                     status: 503,
                     headers: { 'Content-Type': 'application/json' }
@@ -57,7 +59,7 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // HTML / Page Navigation requests: Network-first, fallback to cached admin.html
+    // Public HTML Navigation requests: Network-first, fallback to cached public page
     if (req.mode === 'navigate' || req.headers.get('accept')?.includes('text/html')) {
         event.respondWith(
             fetch(req)
@@ -69,7 +71,7 @@ self.addEventListener('fetch', (event) => {
                     return networkResp;
                 })
                 .catch(() => {
-                    return caches.match(req).then((cached) => cached || caches.match('/admin.html'));
+                    return caches.match(req);
                 })
         );
         return;

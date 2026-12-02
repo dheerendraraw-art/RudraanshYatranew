@@ -564,25 +564,24 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Save wizard details directly to Supabase
+    // Save wizard details via backend API (replaces undefined supabaseClient reference)
     async function saveWizardRequest(data) {
-        if (!supabaseClient) return;
         try {
-            const { data: sessionData } = await supabaseClient.auth.getSession();
-            const userId = sessionData?.session?.user?.id || null;
-            
-            await supabaseClient.from('custom_requests').insert([
-                {
+            const resp = await fetch('/api/custom-requests', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
                     name: data.name,
                     email: data.email || '',
                     phone: data.phone || '',
                     destination: data.destination,
                     days: data.days,
-                    requests: `Travel Month: ${data.month} | Group Size: ${data.travelers} | Pace: ${data.pace} | Preferences: ${data.preferences} | Est Savings: ${data.discount}`,
-                    user_id: userId
-                }
-            ]);
-            console.log('Wizard request saved to database.');
+                    requests: `Travel Month: ${data.month} | Group Size: ${data.travelers} | Pace: ${data.pace} | Preferences: ${data.preferences} | Est Savings: ${data.discount}`
+                })
+            });
+            if (resp.ok) {
+                console.log('Wizard request saved to database.');
+            }
         } catch (e) {
             console.error('Database save error:', e);
         }
@@ -1266,17 +1265,19 @@ function initializeDiscountPopup() {
             }
             const amount = baseAmount * travelerCount;
 
-            // Redirect to payment page with pre-filled details
-            const queryParams = new URLSearchParams({
-                packageName: packageName,
-                amount: amount,
-                name: nameInput.value.trim(),
-                phone: phoneInput.value.trim(),
-                date: dateInput ? dateInput.value : '',
-                travelers: travelersInput ? travelersInput.value : '1'
-            });
+            // Store checkout details in sessionStorage so traveler PII is not leaked into URL logs/Referrers
+            try {
+                sessionStorage.setItem('ry_pending_checkout', JSON.stringify({
+                    packageName: packageName,
+                    amount: amount,
+                    name: nameInput.value.trim(),
+                    phone: phoneInput.value.trim(),
+                    date: dateInput ? dateInput.value : '',
+                    travelers: travelersInput ? travelersInput.value : '1'
+                }));
+            } catch (e) {}
 
-            window.location.href = `/payment?${queryParams.toString()}`;
+            window.location.href = '/payment';
         });
     }
 

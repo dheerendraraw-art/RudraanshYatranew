@@ -75,6 +75,21 @@
       }
     },
     {
+      "src": "/(admin|lead-details|payment)(\\.html)?",
+      "dest": "/server.js",
+      "headers": {
+        "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0",
+        "X-Robots-Tag": "noindex, nofollow, noarchive, nosnippet"
+      }
+    },
+    {
+      "src": "/api/(.*)",
+      "dest": "/server.js",
+      "headers": {
+        "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0"
+      }
+    },
+    {
       "src": "/(.*)",
       "dest": "/server.js",
       "headers": {

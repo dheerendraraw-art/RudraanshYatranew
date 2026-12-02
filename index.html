@@ -3376,11 +3376,20 @@
                             newHtml += summaryCard.outerHTML;
                         }
 
+                        const escRev = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+                        const safeRevUrl = (u) => {
+                            const s = String(u || '').trim();
+                            if (/^(https?:\/\/|\/|assets\/)/i.test(s) && !/^(javascript|data|vbscript):/i.test(s)) return escRev(s);
+                            return '';
+                        };
+
                         data.reviews.forEach((r, idx) => {
-                            const avatarUrl = r.profile_photo_url ? r.profile_photo_url.replace(/=s\d+-/, '=s84-') : '';
+                            const safeAuthor = escRev(r.author_name || 'Guest');
+                            const rawAvatar = r.profile_photo_url ? r.profile_photo_url.replace(/=s\d+-/, '=s84-') : '';
+                            const avatarUrl = safeRevUrl(rawAvatar);
                             const avatarHtml = avatarUrl
-                                ? `<img src="${avatarUrl}" alt="${r.author_name}" width="42" height="42" loading="lazy" decoding="async">`
-                                : `<div class="reviewer-avatar initials" style="background-color: ${getAvatarColor(idx)};">${r.author_name.charAt(0)}</div>`;
+                                ? `<img src="${avatarUrl}" alt="${safeAuthor}" width="42" height="42" loading="lazy" decoding="async">`
+                                : `<div class="reviewer-avatar initials" style="background-color: ${getAvatarColor(idx)};">${escRev((r.author_name || 'G').charAt(0))}</div>`;
 
                             let starsHtml = '';
                             for (let i = 1; i <= 5; i++) {
@@ -3391,11 +3400,13 @@
                                 }
                             }
 
-                            const textSnippet = r.text.length > 180 ? r.text.substring(0, 177) + '...' : r.text;
+                            const rawText = String(r.text || '');
+                            const textSnippet = escRev(rawText.length > 180 ? rawText.substring(0, 177) + '...' : rawText);
 
-                            const photosHtml = (r.photos && r.photos.length > 0)
+                            const validPhotos = (Array.isArray(r.photos) ? r.photos : []).map(safeRevUrl).filter(Boolean);
+                            const photosHtml = validPhotos.length > 0
                                 ? `<div class="review-photos">` +
-                                r.photos.map(pSrc => `<img src="${pSrc}" alt="Yatra Photo" class="review-photo-thumb" width="120" height="90" loading="lazy" decoding="async" onclick="openReviewLightbox(this.src)">`).join('') +
+                                validPhotos.map(pSrc => `<img src="${pSrc}" alt="Yatra Photo" class="review-photo-thumb" width="120" height="90" loading="lazy" decoding="async" onclick="openReviewLightbox(this.src)">`).join('') +
                                 `</div>`
                                 : '';
 
@@ -3406,8 +3417,8 @@
                                     ${avatarHtml}
                                 </div>
                                 <div class="reviewer-info">
-                                    <h4 class="review-title">${r.author_name}</h4>
-                                    <span class="reviewer-name">${r.relative_time_description}</span>
+                                    <h4 class="review-title">${safeAuthor}</h4>
+                                    <span class="reviewer-name">${escRev(r.relative_time_description || 'Verified Customer')}</span>
                                 </div>
                             </div>
                             <div class="review-rating">
@@ -3417,7 +3428,7 @@
                             </div>
                             <p class="review-text">${textSnippet}</p>
                             ${photosHtml}
-                            <a href="https://search.google.com/local/reviews?placeid=ChIJUaOjOEsloTkRjOLS3RK_S_A" class="read-more" target="_blank" rel="noopener noreferrer" aria-label="Read more.. review by ${r.author_name}">Read more..</a>
+                            <a href="https://search.google.com/local/reviews?placeid=ChIJUaOjOEsloTkRjOLS3RK_S_A" class="read-more" target="_blank" rel="noopener noreferrer" aria-label="Read more.. review by ${safeAuthor}">Read more..</a>
                         </div>`;
                         });
 

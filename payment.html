@@ -751,6 +751,10 @@
                         <i class="fa-solid fa-receipt"></i>
                         <input type="text" id="booking-id-input" class="lookup-input" placeholder="E.g., RY-2027-RAM-389" required autocomplete="off" style="text-transform: uppercase;">
                     </div>
+                    <div class="lookup-input-group">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                        <input type="text" id="booking-phone-last4" class="lookup-input" placeholder="Last 4 digits of registered phone" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" required autocomplete="off">
+                    </div>
                     <button type="submit" class="btn-lookup" id="btn-lookup-submit">
                         <span>Retrieve Invoice</span> <i class="fa-solid fa-arrow-right"></i>
                     </button>
@@ -908,7 +912,7 @@
                     </div>
                 </div>
 
-                <a href="" id="btn-download-pdf-receipt" class="btn-invoice-download" target="_blank">
+                <a href="" id="btn-download-pdf-receipt" class="btn-invoice-download" target="_blank" rel="noopener noreferrer">
                     <i class="fa-solid fa-file-pdf"></i> Download PDF Bill Receipt
                 </a>
 
@@ -1014,18 +1018,26 @@
         let selectedPaymentMode = 'full'; // 'full', 'token', or 'custom'
         let finalAmountToPay = 0;
         let activeDiscountPct = 0;
+        let activePromoCode = '';
+        let verifiedPhoneLast4 = '';
         let baseTotalPrice = 0;
         let netTotalPrice = 0;
 
         window.addEventListener('DOMContentLoaded', () => {
             const urlParams = new URLSearchParams(window.location.search);
-            const paramPackageName = urlParams.get('packageName');
-            const paramAmount = urlParams.get('amount');
-            const paramName = urlParams.get('name');
-            const paramPhone = urlParams.get('phone');
-            const paramEmail = urlParams.get('email');
-            const paramTravelers = urlParams.get('travelers');
-            const paramDate = urlParams.get('date');
+            let pendingData = null;
+            try {
+                const stored = sessionStorage.getItem('ry_pending_checkout');
+                if (stored) pendingData = JSON.parse(stored);
+            } catch (e) {}
+
+            const paramPackageName = (pendingData && pendingData.packageName) || urlParams.get('packageName');
+            const paramAmount = (pendingData && pendingData.amount) || urlParams.get('amount');
+            const paramName = (pendingData && pendingData.name) || urlParams.get('name');
+            const paramPhone = (pendingData && pendingData.phone) || urlParams.get('phone');
+            const paramEmail = (pendingData && pendingData.email) || urlParams.get('email');
+            const paramTravelers = (pendingData && pendingData.travelers) || urlParams.get('travelers');
+            const paramDate = (pendingData && pendingData.date) || urlParams.get('date');
 
             if (paramPackageName && paramAmount && paramName && paramPhone) {
                 // Skip lookup, show checkout directly
@@ -1114,15 +1126,19 @@
                 return;
             }
 
-            if (promoInput === 'WEB10') {
+            if (promoInput === 'WEB10' || promoInput === 'RUDRA10') {
                 activeDiscountPct = 10;
+                activePromoCode = promoInput;
                 statusMsg.style.color = '#22c55e';
                 statusMsg.innerText = 'Promo code applied! 10% Web Discount has been added.';
-            } else if (promoInput === 'RUDRAANSH') {
+            } else if (promoInput === 'RUDRAANSH' || promoInput === 'RUDRA5') {
                 activeDiscountPct = 5;
+                activePromoCode = promoInput;
                 statusMsg.style.color = '#22c55e';
                 statusMsg.innerText = 'Promo code applied! 5% Discount has been added.';
             } else {
+                activeDiscountPct = 0;
+                activePromoCode = '';
                 statusMsg.style.color = '#ef4444';
                 statusMsg.innerText = 'Invalid promo code. Please try another one.';
                 return;
@@ -1169,10 +1185,16 @@
             clearLookupError();
 
             const bookingIdInput = document.getElementById('booking-id-input');
-            const bookingId = bookingIdInput.value.trim().toUpperCase();
+            const phoneLast4Input = document.getElementById('booking-phone-last4');
+            const bookingId = bookingIdInput ? bookingIdInput.value.trim().toUpperCase() : '';
+            const phoneLast4 = phoneLast4Input ? phoneLast4Input.value.replace(/\D/g, '').slice(-4) : '';
 
             if (!bookingId) {
                 showLookupError("Please enter a valid Booking ID.");
+                return;
+            }
+            if (phoneLast4.length !== 4) {
+                showLookupError("Please enter the last 4 digits of your registered mobile number.");
                 return;
             }
 
@@ -1181,18 +1203,19 @@
             btnSubmit.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Retrieving...';
 
             try {
-                const response = await fetch(`/api/payment/lookup/${encodeURIComponent(bookingId)}`);
+                const response = await fetch(`/api/payment/lookup/${encodeURIComponent(bookingId)}?phone=${encodeURIComponent(phoneLast4)}`);
                 const data = await response.json();
 
                 if (!response.ok) {
                     throw new Error(data.error || 'Failed to locate booking record.');
                 }
 
+                verifiedPhoneLast4 = phoneLast4;
                 currentBill = data;
                 renderCheckoutState();
             } catch (err) {
                 console.error(err);
-                showLookupError(err.message || 'No record found. Please verify the Booking ID.');
+                showLookupError(err.message || 'No record found. Please verify your Booking ID and phone digits.');
                 currentBill = null;
             } finally {
                 btnSubmit.disabled = false;
@@ -1235,9 +1258,14 @@
             const payInputContainer = document.getElementById('payment-input-container');
             const alreadyPaidContainer = document.getElementById('already-paid-container');
 
-            if (balance <= 0 || currentBill.payment_status === 'Fully Paid') {
+            if (currentBill.payment_status === 'Cancelled') {
                 payInputContainer.style.display = 'none';
                 alreadyPaidContainer.style.display = 'block';
+                alreadyPaidContainer.innerHTML = '<i class="fa-solid fa-ban" style="font-size: 20px; margin-bottom: 8px; display: block; color: #ef4444;"></i> This booking has been CANCELLED. Please contact Rudraansh Yatra support before making any payment.';
+            } else if (balance <= 0 || currentBill.payment_status === 'Fully Paid') {
+                payInputContainer.style.display = 'none';
+                alreadyPaidContainer.style.display = 'block';
+                alreadyPaidContainer.innerHTML = '<i class="fa-solid fa-circle-check" style="font-size: 20px; margin-bottom: 8px; display: block; color: #22c55e;"></i> This booking is already FULLY PAID. No further payment is required.';
             } else {
                 payInputContainer.style.display = 'block';
                 alreadyPaidContainer.style.display = 'none';
@@ -1338,21 +1366,23 @@
             btnPay.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Initializing Checkout...';
 
             try {
-                // Request server to create Razorpay Order
+                // Request server to create Razorpay Order (server enforces catalog pricing & existing balance checks)
                 const orderResponse = await fetch('/api/create-order', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         bookingId: currentBill.booking_id,
                         amount: finalAmountToPay,
+                        paymentMode: selectedPaymentMode,
+                        promoCode: activePromoCode,
+                        verificationPhone: verifiedPhoneLast4 || currentBill.customer_phone,
                         // Add package fields if it's a new booking
                         customerName: currentBill.customer_name,
                         customerPhone: currentBill.customer_phone,
                         customerEmail: currentBill.customer_email,
                         packageName: currentBill.package_name,
                         groupSize: currentBill.group_size,
-                        tourStartDate: currentBill.tour_start_date,
-                        totalPackageAmount: (currentBill.booking_id === 'PENDING') ? netTotalPrice : undefined
+                        tourStartDate: currentBill.tour_start_date
                     })
                 });
 
@@ -1374,7 +1404,7 @@
                     prefill: {
                         name: currentBill.customer_name,
                         email: currentBill.customer_email || '',
-                        contact: currentBill.customer_phone || ''
+                        contact: (currentBill.booking_id === 'PENDING' ? currentBill.customer_phone : '') || ''
                     },
                     theme: {
                         color: '#0A192F' // Navy matching color-primary
@@ -1397,8 +1427,7 @@
                                     razorpay_payment_id: response.razorpay_payment_id,
                                     razorpay_order_id: response.razorpay_order_id,
                                     razorpay_signature: response.razorpay_signature,
-                                    bookingId: orderData.bookingId || currentBill.booking_id,
-                                    amountPaid: finalAmountToPay
+                                    bookingId: orderData.bookingId || currentBill.booking_id
                                 })
                             });
 
@@ -1408,8 +1437,10 @@
                                 throw new Error(verifyData.error || 'Signature verification failed.');
                             }
 
+                            try { sessionStorage.removeItem('ry_pending_checkout'); } catch (e) {}
+
                             // Show success state
-                            renderSuccessState(verifyData.receiptId, verifyData.bill);
+                            renderSuccessState(verifyData.receiptId, verifyData.bill, verifyData);
                         } catch (err) {
                             console.error(err);
                             showCheckoutError("Signature verification failed: " + err.message + ". If amount was debited, please contact us with details.");
@@ -1438,25 +1469,36 @@
         }
 
         // Show Success card
-        function renderSuccessState(receiptId, updatedBill) {
+        function renderSuccessState(receiptId, updatedBill, verifyData) {
             document.getElementById('checkout-state').style.display = 'none';
             document.getElementById('success-state').style.display = 'block';
 
-            document.getElementById('rec-booking-id').innerText = updatedBill.booking_id;
+            const paidVal = (verifyData && verifyData.verifiedAmount) ? verifyData.verifiedAmount : finalAmountToPay;
+            document.getElementById('rec-booking-id').innerText = updatedBill ? updatedBill.booking_id : '-';
             document.getElementById('rec-payment-id').innerText = receiptId;
-            document.getElementById('rec-amount-paid').innerText = '₹' + finalAmountToPay.toLocaleString('en-IN', { minimumFractionDigits: 2 });
-            document.getElementById('rec-balance-remaining').innerText = '₹' + parseFloat(updatedBill.balance_remaining).toLocaleString('en-IN', { minimumFractionDigits: 2 });
+            document.getElementById('rec-amount-paid').innerText = '₹' + Number(paidVal || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 });
+            document.getElementById('rec-balance-remaining').innerText = updatedBill ? ('₹' + parseFloat(updatedBill.balance_remaining).toLocaleString('en-IN', { minimumFractionDigits: 2 })) : '₹0.00';
 
-            // Set PDF receipt download link
+            // Set signed PDF receipt download link
             const pdfBtn = document.getElementById('btn-download-pdf-receipt');
-            pdfBtn.href = `/api/billing/${updatedBill.id}/pdf`;
+            if (verifyData && verifyData.pdfUrl) {
+                pdfBtn.href = verifyData.pdfUrl;
+                pdfBtn.style.display = 'inline-flex';
+            } else {
+                pdfBtn.style.display = 'none';
+            }
         }
 
         function resetPortal() {
             currentBill = null;
             selectedPaymentMode = 'full';
             finalAmountToPay = 0;
+            activeDiscountPct = 0;
+            activePromoCode = '';
+            verifiedPhoneLast4 = '';
             document.getElementById('booking-id-input').value = '';
+            const phoneLast4El = document.getElementById('booking-phone-last4');
+            if (phoneLast4El) phoneLast4El.value = '';
             clearLookupError();
             clearCheckoutError();
             

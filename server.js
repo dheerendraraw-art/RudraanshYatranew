@@ -1,4 +1,22 @@
-require('dotenv').config();
+const path = require('path');
+const fs = require('fs');
+const dotenv = require('dotenv');
+
+dotenv.config();
+for (const envCandidate of [
+    path.resolve(__dirname, '.env'),
+    path.resolve(__dirname, '../.env'),
+    path.resolve(__dirname, '../../nodejs/.env'),
+    path.resolve(__dirname, '../../../nodejs/.env'),
+    path.resolve(__dirname, '../../../../nodejs/.env'),
+    path.resolve(__dirname, '../../../../.env'),
+    path.resolve(__dirname, '../../../../public_html/.env'),
+    path.resolve(__dirname, '../../../public_html/.env')
+]) {
+    if (fs.existsSync(envCandidate)) {
+        dotenv.config({ path: envCandidate, override: false });
+    }
+}
 const HOSTINGER_PORT = process.env.PORT;
 
 // Catch uncaught exceptions and unhandled promise rejections to prevent process crash (503 Service Unavailable)
@@ -11,8 +29,6 @@ process.on('unhandledRejection', (reason, promise) => {
 });
 
 const express = require('express');
-const path = require('path');
-const fs = require('fs');
 const { createClient } = require('@supabase/supabase-js');
 const PDFDocument = require('pdfkit');
 const Razorpay = require('razorpay');
@@ -24,59 +40,283 @@ const compression = require('compression');
 const rateLimit = require('express-rate-limit');
 const { getBlogEnhancement } = require('./blog-enhancers');
 
-// Rate limiter for admin login — max 10 attempts per IP per 15 minutes
+// Rate limiter for admin login — max 10 failed attempts per IP per 15 minutes
 const adminLoginLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 15,
+    max: 10,
     skipSuccessfulRequests: true,
     message: { error: 'Too many failed login attempts. Please try again in 15 minutes.' },
     standardHeaders: true,
     legacyHeaders: false,
 });
 
-const JWT_SECRET = process.env.JWT_SECRET || '82ce0a52091a546568d17b9f12785894607510a3db4994452a45afee588e9554';
+// Rate limiters for public inquiry, lookup, and payment endpoints
+const publicFormLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 10,
+    message: { error: 'Too many submissions from this IP. Please try again later.' },
+    standardHeaders: true,
+    legacyHeaders: false,
+});
+
+const paymentLookupLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 15,
+    message: { error: 'Too many invoice lookup attempts. Please wait a few minutes and try again.' },
+    standardHeaders: true,
+    legacyHeaders: false,
+});
+
+const paymentOrderLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 15,
+    message: { error: 'Too many payment requests. Please wait a few minutes and try again.' },
+    standardHeaders: true,
+    legacyHeaders: false,
+});
+
+const reviewsLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 60,
+    message: { error: 'Rate limit exceeded. Please try again shortly.' },
+    standardHeaders: true,
+    legacyHeaders: false,
+});
+
+const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
+if (!process.env.JWT_SECRET) {
+    console.warn('[SECURITY] JWT_SECRET is not set in environment; generated ephemeral secret for this process.');
+}
+
+const ALLOWED_UPLOAD_BUCKETS = new Set(['blog-images', 'gallery-images']);
+const ALLOWED_IMAGE_MIMES = new Map([
+    ['image/jpeg', 'jpg'],
+    ['image/jpg', 'jpg'],
+    ['image/png', 'png'],
+    ['image/webp', 'webp'],
+    ['image/gif', 'gif']
+]);
+
+function hasValidImageSignature(buffer, mime) {
+    if (!Buffer.isBuffer(buffer) || buffer.length < 12) return false;
+    if (mime === 'image/jpeg' || mime === 'image/jpg') {
+        return buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+    }
+    if (mime === 'image/png') {
+        return buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47;
+    }
+    if (mime === 'image/gif') {
+        const hdr = buffer.slice(0, 6).toString('ascii');
+        return hdr === 'GIF87a' || hdr === 'GIF89a';
+    }
+    if (mime === 'image/webp') {
+        return buffer.slice(0, 4).toString('ascii') === 'RIFF' && buffer.slice(8, 12).toString('ascii') === 'WEBP';
+    }
+    return false;
+}
+
 const storage = multer.memoryStorage();
 const upload = multer({
     storage: storage,
-    limits: { fileSize: 10 * 1024 * 1024 }
+    limits: { fileSize: 10 * 1024 * 1024 },
+    fileFilter: (req, file, cb) => {
+        if (!ALLOWED_IMAGE_MIMES.has((file.mimetype || '').toLowerCase())) {
+            return cb(new Error('Only JPG, PNG, WebP, or GIF image uploads are permitted.'));
+        }
+        cb(null, true);
+    }
 });
 
 const app = express();
+app.disable('x-powered-by');
 // Trust reverse proxy (Hostinger / CDN) so rate-limiter uses real client IP instead of sharing one bucket
 app.set('trust proxy', 1);
 app.use(compression({ level: 6 }));
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ limit: '10mb', extended: true }));
+app.use(express.json({
+    limit: '2mb',
+    verify: (req, res, buf) => {
+        if (req.originalUrl && req.originalUrl.startsWith('/api/webhooks/')) {
+            req.rawBody = buf;
+        }
+    }
+}));
+app.use(express.urlencoded({ limit: '2mb', extended: true }));
 
-// Canonical Domain Enforcement: 301 Redirect www to apex domain
+// Canonical Domain Enforcement: 301 Redirect www.rudraanshyatra.com to apex domain (prevents open redirect via forged Host)
 app.use((req, res, next) => {
-    const host = req.headers.host || '';
-    if (host.startsWith('www.')) {
-        const cleanHost = host.replace(/^www\./i, '');
-        return res.redirect(301, `https://${cleanHost}${req.originalUrl || req.url}`);
+    const rawHost = (req.headers.host || '').toLowerCase().split(':')[0];
+    if (rawHost === 'www.rudraanshyatra.com') {
+        const safePath = (req.originalUrl || req.url || '/').replace(/^\/+/, '/');
+        return res.redirect(301, `https://rudraanshyatra.com${safePath}`);
     }
     next();
 });
 
-// HTTP Security & Static Cache Headers
+// HTTP Security Headers
 app.use((req, res, next) => {
-    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-XSS-Protection', '1; mode=block');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self), payment=(self)');
+    if (req.secure || req.headers['x-forwarded-proto'] === 'https') {
+        res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
     next();
 });
 
 // Serve static files with aggressive 1-year immutable cache headers for images, fonts, css, and js
 app.use('/assets', express.static(path.join(__dirname, 'assets'), {
     maxAge: '1y',
-    immutable: true
+    immutable: true,
+    dotfiles: 'deny'
 }));
 
-// Server-side Token Revocation / Blacklist (with 24-hour memory cleanup)
+// Server-side Token Revocation / Blacklist & short-lived live role cache
 const tokenBlacklist = new Set();
+const authUserCache = new Map(); // id -> { role, username, uuid_mapping, cachedAt }
+const AUTH_USER_CACHE_TTL_MS = 60 * 1000;
+
+function invalidateAuthUserCache(userId) {
+    if (userId) authUserCache.delete(String(userId));
+    else authUserCache.clear();
+}
+
+// Security Helpers
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function isValidUuid(val) {
+    return typeof val === 'string' && UUID_REGEX.test(val.trim());
+}
+
+function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
+function sanitizeImageUrl(url, fallback = '/assets/images/adi-kailash-hero.webp') {
+    if (!url || typeof url !== 'string') return fallback;
+    const trimmed = url.trim();
+    if (/^(javascript|data|vbscript):/i.test(trimmed)) return fallback;
+    if (trimmed.startsWith('https://') || trimmed.startsWith('http://') || trimmed.startsWith('/') || trimmed.startsWith('assets/')) {
+        return escapeHtml(trimmed);
+    }
+    return fallback;
+}
+
+function sanitizeSlugStrict(raw) {
+    return String(raw || '')
+        .trim()
+        .replace(/\.html$/i, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9-]/g, '');
+}
+
+function sanitizeBlogHtml(html) {
+    if (!html || typeof html !== 'string') return '';
+    // Preserve valid JSON-LD structured data scripts while stripping executable scripts/handlers/frames
+    return String(html)
+        .replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, (full, attrs, inner) => {
+            if (/type\s*=\s*["']application\/ld\+json["']/i.test(attrs || '')) {
+                try {
+                    const parsed = JSON.parse(inner);
+                    return `<script type="application/ld+json">${JSON.stringify(parsed)}</script>`;
+                } catch (e) {
+                    return '';
+                }
+            }
+            return '';
+        })
+        .replace(/<(iframe|object|embed|applet|base|meta|link)\b[\s\S]*?(?:<\/\1>|\/?>)/gi, '')
+        .replace(/<svg\b[\s\S]*?<\/svg>/gi, '')
+        .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+        .replace(/\b(href|src|action|formaction)\s*=\s*(["'])\s*(?:javascript|vbscript|data:text\/html)[^"']*\2/gi, '$1="#"');
+}
+
+function pickFields(source, allowedKeys) {
+    const out = {};
+    if (!source || typeof source !== 'object' || Array.isArray(source)) return out;
+    for (const key of allowedKeys) {
+        if (Object.prototype.hasOwnProperty.call(source, key) && source[key] !== undefined) {
+            out[key] = source[key];
+        }
+    }
+    return out;
+}
+
+function maskPhone(phone) {
+    const digits = String(phone || '').replace(/\D/g, '');
+    if (digits.length < 4) return '******';
+    return '******' + digits.slice(-4);
+}
+
+function getLast4Digits(phone) {
+    const digits = String(phone || '').replace(/\D/g, '');
+    return digits.length >= 4 ? digits.slice(-4) : '';
+}
+
+function signPdfToken(billId, bookingId) {
+    const exp = Date.now() + 2 * 60 * 60 * 1000; // 2 hours
+    const payload = `${billId}|${bookingId}|${exp}`;
+    const sig = crypto.createHmac('sha256', JWT_SECRET).update(payload).digest('hex');
+    return Buffer.from(`${payload}|${sig}`, 'utf8').toString('base64url');
+}
+
+function verifyPdfToken(token, billId, bookingId) {
+    try {
+        if (!token || typeof token !== 'string') return false;
+        const decoded = Buffer.from(token, 'base64url').toString('utf8');
+        const parts = decoded.split('|');
+        if (parts.length !== 4) return false;
+        const [tBillId, tBookingId, tExpStr, tSig] = parts;
+        if (String(tBillId) !== String(billId) || String(tBookingId) !== String(bookingId)) return false;
+        const exp = parseInt(tExpStr, 10);
+        if (!exp || Date.now() > exp) return false;
+        const expectedSig = crypto.createHmac('sha256', JWT_SECRET).update(`${tBillId}|${tBookingId}|${tExpStr}`).digest('hex');
+        return expectedSig.length === tSig.length &&
+            crypto.timingSafeEqual(Buffer.from(expectedSig, 'utf8'), Buffer.from(tSig, 'utf8'));
+    } catch (e) {
+        return false;
+    }
+}
+
+function getStaffOwnBookingsFilter(user) {
+    const uid = (user && user.uuid_mapping && isValidUuid(user.uuid_mapping)) ? user.uuid_mapping : null;
+    return uid;
+}
+
+function resolveCatalogPackageUnitPrice(packageName) {
+    const p = String(packageName || '').toLowerCase().trim();
+    if (!p) return null;
+    if (p.includes('mt. kailash') || p.includes('mount kailash')) return null; // Price on request
+    if (p.includes('adi kailash')) {
+        if (p.includes('pithoragarh')) return 18000;
+        if (p.includes('kathgodam')) return 30000;
+        if (p.includes('delhi')) return 35000;
+        return 35000;
+    }
+    if (p.includes('darma valley')) return 24999;
+    if (p.includes('khaliya top')) return 9500;
+    if (p.includes('panchachuli')) return 18500;
+    return null;
+}
+
+function resolvePromoDiscountPercent(rawCode) {
+    const code = String(rawCode || '').trim().toUpperCase();
+    if (!code) return 0;
+    const fullCoupon = (process.env.DISCOUNT_COUPON_CODE || 'RUDRA10').toUpperCase();
+    const partialCoupon = (process.env.DISCOUNT_PARTIAL_COUPON_CODE || 'RUDRA5').toUpperCase();
+    if (code === 'WEB10' || code === fullCoupon) return 10;
+    if (code === 'RUDRAANSH' || code === partialCoupon) return 5;
+    return 0;
+}
 
 // Authentication Middleware
-function authenticateToken(req, res, next) {
+async function authenticateToken(req, res, next) {
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1];
     if (!token) return res.status(401).json({ error: 'Access token required' });
@@ -84,11 +324,63 @@ function authenticateToken(req, res, next) {
         return res.status(401).json({ error: 'Token has been revoked. Please log in again.' });
     }
 
-    jwt.verify(token, JWT_SECRET, (err, user) => {
-        if (err) return res.status(401).json({ error: 'Invalid or expired token' });
-        req.user = user;
-        next();
-    });
+    let decoded;
+    try {
+        decoded = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
+    } catch (err) {
+        return res.status(401).json({ error: 'Invalid or expired token' });
+    }
+
+    // Re-validate account existence & current role from DB (cached briefly for 60s)
+    if (supabase && decoded && decoded.id) {
+        const cacheKey = String(decoded.id);
+        const cached = authUserCache.get(cacheKey);
+        if (cached && (Date.now() - cached.cachedAt < AUTH_USER_CACHE_TTL_MS)) {
+            if (!cached.exists) {
+                return res.status(401).json({ error: 'Account is no longer active. Please log in again.' });
+            }
+            req.user = {
+                ...decoded,
+                role: cached.role,
+                username: cached.username,
+                uuid_mapping: cached.uuid_mapping
+            };
+            return next();
+        }
+        try {
+            const { data: liveUser, error } = await supabase
+                .from('staff_credentials')
+                .select('id, username, role, uuid_mapping')
+                .eq('id', decoded.id)
+                .maybeSingle();
+            if (!error) {
+                if (!liveUser) {
+                    authUserCache.set(cacheKey, { exists: false, cachedAt: Date.now() });
+                    return res.status(401).json({ error: 'Account not found. Please log in again.' });
+                }
+                const normalizedRole = (liveUser.role || 'staff').toLowerCase().trim() === 'admin' ? 'admin' : 'staff';
+                authUserCache.set(cacheKey, {
+                    exists: true,
+                    role: normalizedRole,
+                    username: liveUser.username,
+                    uuid_mapping: liveUser.uuid_mapping || '',
+                    cachedAt: Date.now()
+                });
+                req.user = {
+                    ...decoded,
+                    role: normalizedRole,
+                    username: liveUser.username,
+                    uuid_mapping: liveUser.uuid_mapping || ''
+                };
+                return next();
+            }
+        } catch (dbCheckErr) {
+            console.warn('[Auth] DB verification fallback warning:', dbCheckErr.message);
+        }
+    }
+
+    req.user = decoded;
+    next();
 }
 
 function requireAdmin(req, res, next) {
@@ -117,21 +409,20 @@ if (razorpayKeyId && razorpayKeySecret) {
 }
 
 
-// Initialize Supabase Client (Singleton)
-const DEFAULT_SUPABASE_URL = 'https://ysnzxvvsegmkmkepclti.supabase.co';
-const DEFAULT_SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlzbnp4dnZzZWdta21rZXBjbHRpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA3NDY3NjMsImV4cCI6MjA5NjMyMjc2M30.V6q3OpJCf6PEu6JTM__6E7PJDrY5lY--FZfjyy_toLM';
-
+// Initialize Supabase Client (Singleton) — load credentials from environment
 let supabaseInstance = null;
 function getSupabase() {
     if (!supabaseInstance) {
-        const url = process.env.SUPABASE_URL || DEFAULT_SUPABASE_URL;
-        const key = process.env.SUPABASE_KEY || DEFAULT_SUPABASE_KEY;
+        const url = process.env.SUPABASE_URL;
+        const key = process.env.SUPABASE_KEY;
         if (url && key) {
             try {
                 supabaseInstance = createClient(url, key);
             } catch (e) {
                 console.error('Error initializing Supabase client:', e.message);
             }
+        } else {
+            console.warn('[SECURITY] SUPABASE_URL or SUPABASE_KEY environment variable missing.');
         }
     }
     return supabaseInstance;
@@ -250,7 +541,7 @@ function renderBlogsHtml(blogs) {
                 rawContent = prosePara + ' ' + rawContent.substring(rawContent.indexOf(prosePara) + prosePara.length).trim();
             }
         }
-        
+
         // Remove duplicate title heading from start of excerpt if present
         const titleClean = (blog.title || '').replace(/[^\w\s]/gi, '').toLowerCase();
         if (rawContent.toLowerCase().startsWith(titleClean)) {
@@ -278,25 +569,32 @@ function renderBlogsHtml(blogs) {
             category = 'Border News';
         }
 
-        const slug = blog.slug || slugify(blog.title);
-        const imageUrl = blog.image_url || 'assets/images/adi-kailash-hero.webp';
+        const slug = sanitizeSlugStrict(blog.slug || slugify(blog.title)) || 'article';
+        const imageUrl = sanitizeImageUrl(blog.image_url, 'assets/images/adi-kailash-hero.webp');
+        const safeId = escapeHtml(blog.id);
+        const safeTitle = escapeHtml(blog.title || '');
+        const safeTitleLc = escapeHtml((blog.title || '').toLowerCase());
+        const safeExcerptLc = escapeHtml(rawContent.toLowerCase());
+        const safeExcerpt = escapeHtml(excerpt);
+        const safeAuthor = escapeHtml(blog.author || 'Dheerendra Rautela');
+        const safeCategory = escapeHtml(category);
 
         html += `
-            <article class="blog-card" id="blog-post-${blog.id}" data-category="${category}" data-title="${(blog.title || '').toLowerCase()}" data-excerpt="${rawContent.toLowerCase()}">
+            <article class="blog-card" id="blog-post-${safeId}" data-category="${safeCategory}" data-title="${safeTitleLc}" data-excerpt="${safeExcerptLc}">
                 <div class="blog-card-img-wrap">
-                    <img src="${imageUrl}" alt="${blog.title} - Sacred Himalayan Travel Diary & Expedition in Kumaon Uttarakhand" class="blog-card-img" loading="lazy" onerror="this.src='assets/images/adi-kailash-hero.webp'">
-                    <span class="blog-card-badge">${category}</span>
+                    <img src="${imageUrl}" alt="${safeTitle} - Sacred Himalayan Travel Diary & Expedition in Kumaon Uttarakhand" class="blog-card-img" loading="lazy" onerror="this.src='assets/images/adi-kailash-hero.webp'">
+                    <span class="blog-card-badge">${safeCategory}</span>
                 </div>
                 <div class="blog-card-content">
                     <div class="blog-card-meta">
-                        <span><i class="fa-solid fa-user" style="color: var(--color-gold);"></i> By ${blog.author || 'Dheerendra Rautela'}</span>
+                        <span><i class="fa-solid fa-user" style="color: var(--color-gold);"></i> By ${safeAuthor}</span>
                         <span>•</span>
-                        <span><i class="fa-solid fa-calendar-days" style="color: var(--color-gold);"></i> Published: ${dateStr}</span>
+                        <span><i class="fa-solid fa-calendar-days" style="color: var(--color-gold);"></i> Published: ${escapeHtml(dateStr)}</span>
                         <span>•</span>
-                        <span><i class="fa-solid fa-clock" style="color: var(--color-gold);"></i> ${readTime}</span>
+                        <span><i class="fa-solid fa-clock" style="color: var(--color-gold);"></i> ${escapeHtml(readTime)}</span>
                     </div>
-                    <h3 class="blog-card-title"><a href="/blog/${slug}">${blog.title}</a></h3>
-                    <p class="blog-card-excerpt">${excerpt}</p>
+                    <h3 class="blog-card-title"><a href="/blog/${slug}">${safeTitle}</a></h3>
+                    <p class="blog-card-excerpt">${safeExcerpt}</p>
                     <div class="blog-card-footer">
                         <a href="/blog/${slug}" class="blog-card-link">Read Full Story <i class="fa-solid fa-arrow-right"></i></a>
                     </div>
@@ -327,7 +625,7 @@ app.get('/', async (req, res) => {
 
         // Load index.html template and inject blogs
         let indexHtml = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
-        
+
         const replacement = `<!-- Blogs Section -->
     <section id="homepage-blogs" class="section-padding" style="background-color: var(--color-bg-card); overflow: hidden;">
         <div class="container blog-section-container">
@@ -351,7 +649,7 @@ app.get('/', async (req, res) => {
 
         // Replace with regex to handle different OS line endings safely
         indexHtml = indexHtml.replace(/<!-- Blogs Section -->\s*<section id="homepage-blogs"[^>]*>[\s\S]*?<\/section>/i, replacement);
-        
+
         res.send(indexHtml);
     } catch (err) {
         console.error('SSR Homepage Error:', err);
@@ -390,8 +688,11 @@ app.get('/blogs', async (req, res) => {
 
 // 3. SSR Route for individual Blog Articles (/blog/:slug)
 app.get('/blog/:slug', async (req, res) => {
-    let rawSlug = req.params.slug || '';
-    const cleanSlug = rawSlug.replace(/\.html$/i, '');
+    const rawSlug = String(req.params.slug || '');
+    const cleanSlug = sanitizeSlugStrict(rawSlug);
+    if (!cleanSlug || rawSlug.includes('..') || rawSlug.includes('/') || rawSlug.includes('\\')) {
+        return res.status(404).send('<h1>404 - Article Not Found</h1><p>The travel diary you are looking for does not exist.</p><a href="/blogs">Go back to Blogs</a>');
+    }
 
     // Redirect legacy long slug or file names to clean optimized slug
     const legacySlugs = {
@@ -462,15 +763,19 @@ app.get('/blog/:slug', async (req, res) => {
                         adjacentBlogs.push(allBlogs[nextNextIndex]);
                     }
 
-                    // Render adjacent blogs HTML matching the sidebar link format
+                    // Render adjacent blogs HTML matching the sidebar link format (HTML-escaped to block XSS)
                     adjacentBlogsHtml = adjacentBlogs.map(ab => {
-                        const abImg = ab.image_url ? (ab.image_url.startsWith('http') || ab.image_url.startsWith('/') ? ab.image_url : '/' + ab.image_url) : '/assets/images/adi-kailash-hero.webp';
+                        const rawAbImg = ab.image_url ? (ab.image_url.startsWith('http') || ab.image_url.startsWith('/') ? ab.image_url : '/' + ab.image_url) : '/assets/images/adi-kailash-hero.webp';
+                        const abImg = sanitizeImageUrl(rawAbImg, '/assets/images/adi-kailash-hero.webp');
+                        const abSlug = sanitizeSlugStrict(ab.slug);
+                        const abTitle = escapeHtml(ab.title || '');
+                        const abAuthor = escapeHtml(ab.author || 'Dheerendra Rautela');
                         return `
                     <li class="sidebar-link-item">
-                        <img class="sidebar-link-img" src="${abImg}" alt="${ab.title} - Kumaon Himalayan Travel Diary" width="60" height="45" loading="lazy" decoding="async" onerror="this.src='/assets/images/adi-kailash-hero.webp'">
+                        <img class="sidebar-link-img" src="${abImg}" alt="${abTitle} - Kumaon Himalayan Travel Diary" width="60" height="45" loading="lazy" decoding="async" onerror="this.src='/assets/images/adi-kailash-hero.webp'">
                         <div class="sidebar-link-text">
-                            <a href="/blog/${ab.slug}" class="sidebar-link-name">${ab.title}</a>
-                            <span class="sidebar-link-price">By ${ab.author}</span>
+                            <a href="/blog/${abSlug}" class="sidebar-link-name">${abTitle}</a>
+                            <span class="sidebar-link-price">By ${abAuthor}</span>
                         </div>
                     </li>`;
                     }).join('\n');
@@ -479,22 +784,20 @@ app.get('/blog/:slug', async (req, res) => {
         }
 
         if (!blog) {
-            // Fallback: Check if static blog HTML file exists on disk in ./blog/
-            const staticFilePath = path.join(__dirname, 'blog', `${cleanSlug}.html`);
-            if (fs.existsSync(staticFilePath)) {
+            // Safe static blog HTML resolution strictly inside ./blog/*.html (blocks path traversal to .env / parent dirs)
+            const blogRootDir = path.resolve(__dirname, 'blog');
+            const staticFilePath = path.resolve(blogRootDir, `${cleanSlug}.html`);
+            if (staticFilePath.startsWith(blogRootDir + path.sep) && fs.existsSync(staticFilePath)) {
                 return res.sendFile(staticFilePath);
-            }
-            const directStaticPath = path.join(__dirname, 'blog', rawSlug);
-            if (fs.existsSync(directStaticPath)) {
-                return res.sendFile(directStaticPath);
             }
             return res.status(404).send('<h1>404 - Article Not Found</h1><p>The travel diary you are looking for does not exist.</p><a href="/blogs">Go back to Blogs</a>');
         }
 
-        // Render Paragraphs
+        // Render Paragraphs (sanitize stored HTML to strip unsafe executable tags/handlers)
         // Task 1.2: Detect FAQ JSON blocks & wrap as valid <script> JSON-LD (fixes broken schema)
         const paragraphsHtml = (function renderContent(rawContent) {
-            const lines = rawContent.split('\n');
+            const safeRawContent = sanitizeBlogHtml(rawContent || '');
+            const lines = safeRawContent.split('\n');
             const output = [];
             let inScriptBlock = false;
             let scriptBuffer = [];
@@ -575,7 +878,7 @@ app.get('/blog/:slug', async (req, res) => {
 
         // Load blog.html template and replace placeholders
         let blogHtml = fs.readFileSync(path.join(__dirname, 'blog.html'), 'utf8');
-        
+
         const dateStr = new Date(blog.created_at).toLocaleDateString('en-US', {
             year: 'numeric',
             month: 'long',
@@ -594,7 +897,7 @@ app.get('/blog/:slug', async (req, res) => {
         const metaDescriptionVal = blog.meta_description || `${plainTextContent.substring(0, 155)}...`;
 
         const resolvedMainImg = blog.image_url ? (blog.image_url.startsWith('http') || blog.image_url.startsWith('/') ? blog.image_url : '/' + blog.image_url) : '/assets/images/adi-kailash-hero.webp';
-        
+
         const ogImageUrl = resolvedMainImg.startsWith('http') ? resolvedMainImg : `https://rudraanshyatra.com${resolvedMainImg.startsWith('/') ? '' : '/'}${resolvedMainImg}`;
 
         // Each blog self-canonicalizes to its own URL for independent ranking
@@ -1259,32 +1562,32 @@ app.get('/blog/:slug', async (req, res) => {
         const finalBlogTitle = (parikramaMetaOverride && parikramaMetaOverride.title) ? parikramaMetaOverride.title : blog.title;
 
         blogHtml = blogHtml
-            .replace(/{{META_TITLE}}/g, ogTitle)
-            .replace(/{{OG_TITLE}}/g, ogTitle.replace(/"/g, '&quot;'))
-            .replace(/{{META_DESC}}/g, metaDescFinal.replace(/"/g, '&quot;'))
-            .replace(/{{CANONICAL_URL}}/g, canonicalUrl)
-            .replace(/{{OG_IMAGE}}/g, ogImageUrl)
-            .replace(/{{OG_IMAGE_ALT}}/g, ogImageAlt.replace(/"/g, '&quot;'))
-            .replace(/{{DATE_MODIFIED}}/g, dateModified)
-            .replace(/{{ARTICLE_SECTION}}/g, articleSection)
-            .replace(/{{ARTICLE_TAG}}/g, articleTag)
-            .replace(/{{TITLE}}/g, finalBlogTitle)
-            .replace(/{{AUTHOR}}/g, blog.author || 'Dheerendra Rautela')
-            .replace(/{{DATE}}/g, dateStr)
-            .replace(/{{IMAGE}}/g, resolvedMainImg)
-            .replace(/{{IMAGE_ALT}}/g, imageAlt)
+            .replace(/{{META_TITLE}}/g, escapeHtml(ogTitle))
+            .replace(/{{OG_TITLE}}/g, escapeHtml(ogTitle))
+            .replace(/{{META_DESC}}/g, escapeHtml(metaDescFinal))
+            .replace(/{{CANONICAL_URL}}/g, escapeHtml(canonicalUrl))
+            .replace(/{{OG_IMAGE}}/g, sanitizeImageUrl(ogImageUrl))
+            .replace(/{{OG_IMAGE_ALT}}/g, escapeHtml(ogImageAlt))
+            .replace(/{{DATE_MODIFIED}}/g, escapeHtml(dateModified))
+            .replace(/{{ARTICLE_SECTION}}/g, escapeHtml(articleSection))
+            .replace(/{{ARTICLE_TAG}}/g, escapeHtml(articleTag))
+            .replace(/{{TITLE}}/g, escapeHtml(finalBlogTitle))
+            .replace(/{{AUTHOR}}/g, escapeHtml(blog.author || 'Dheerendra Rautela'))
+            .replace(/{{DATE}}/g, escapeHtml(dateStr))
+            .replace(/{{IMAGE}}/g, sanitizeImageUrl(resolvedMainImg))
+            .replace(/{{IMAGE_ALT}}/g, escapeHtml(imageAlt))
             .replace(/{{CONTENT}}/g, contentHtml + extraSchemas)
             .replace(/{{ADJACENT_BLOGS}}/g, adjacentBlogsHtml)
-            .replace(/{{SLUG}}/g, `/blog/${blog.slug}`)
-            .replace(/{{CREATED_AT}}/g, blog.created_at);
+            .replace(/{{SLUG}}/g, `/blog/${sanitizeSlugStrict(blog.slug || targetSlug)}`)
+            .replace(/{{CREATED_AT}}/g, escapeHtml(blog.created_at));
 
         // ── Apply parikrama-specific meta & H1 overrides AFTER generic replacements ──
         // (parikramaMetaOverride title/desc are already baked in via ogTitle above;
         //  these regex passes catch any stale fallback values in the H1 and BlogPosting schema)
         if (parikramaMetaOverride) {
             blogHtml = blogHtml
-                .replace(/<title>[^<]*<\/title>/, `<title>${parikramaMetaOverride.title}<\/title>`)
-                .replace(/(<h1 class="blog-detail-title">)[^<]*(<\/h1>)/, `$1${parikramaMetaOverride.title}$2`);
+                .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(parikramaMetaOverride.title)}<\/title>`)
+                .replace(/(<h1 class="blog-detail-title">)[^<]*(<\/h1>)/, `$1${escapeHtml(parikramaMetaOverride.title)}$2`);
         }
 
         // Enable HTTP Edge Cache Control for fast TTFB & instant response
@@ -1313,11 +1616,15 @@ app.get('/blog', async (req, res) => {
                 .select('title, slug')
                 .eq('id', blogId)
                 .single();
-            
+
             if (data && !error) {
                 // Perform a 301 permanent redirect to the new SEO-friendly URL slug
-                const slug = data.slug || slugify(data.title);
-                return res.redirect(301, `/blog/${slug}`);
+                const rawRedirectSlug = data.slug || slugify(data.title);
+                const safeRedirectSlug = sanitizeSlugStrict(rawRedirectSlug);
+                if (safeRedirectSlug) {
+                    return res.redirect(301, `/blog/${safeRedirectSlug}`);
+                }
+                return res.redirect('/blogs');
             }
         }
         res.redirect('/blogs');
@@ -1331,7 +1638,7 @@ app.get('/blog', async (req, res) => {
 app.get('/sitemap.xml', async (req, res) => {
     try {
         const baseUrl = 'https://rudraanshyatra.com';
-        
+
         // Core pages of the website
         const staticPages = [
             '',
@@ -1345,7 +1652,7 @@ app.get('/sitemap.xml', async (req, res) => {
             '/darma-valley',
             '/panchachuli'
         ];
-        
+
         let urls = staticPages.map(page => {
             return `  <url>
     <loc>${baseUrl}${page}</loc>
@@ -1360,7 +1667,7 @@ app.get('/sitemap.xml', async (req, res) => {
                 .from('blogs')
                 .select('slug, updated_at, created_at')
                 .order('created_at', { ascending: false });
-            
+
             if (blogs && blogs.length > 0) {
                 blogs.forEach(blog => {
                     const slug = blog.slug || slugify(blog.title);
@@ -1405,7 +1712,7 @@ app.get('/api/version', authenticateToken, requireAdmin, (req, res) => {
     const { exec } = require('child_process');
     exec('git log -n 1 --oneline && git status --porcelain', (err, stdout, stderr) => {
         const gitInfo = err ? `Error: ${err.message}` : stdout;
-        
+
         const fs = require('fs');
         const path = require('path');
         const filesToCheck = ['admin.html', 'server.js', '.env', 'app.js'];
@@ -1465,18 +1772,18 @@ app.post('/api/admin/login', adminLoginLimiter, async (req, res) => {
         return res.status(400).json({ error: 'Username and passcode are required' });
     }
 
-    const cleanUsername = (username || '').toString().trim().toLowerCase();
-    const cleanPasscode = (passcode || '').toString().trim();
-    const rawPasscode = (passcode || '').toString();
+    const cleanUsername = String(username).trim().toLowerCase().slice(0, 64);
+    const rawPasscode = String(passcode);
+    const cleanPasscode = rawPasscode.trim();
 
     // Fallback credentials loaded from environment variables (never hardcode passwords in source)
     const fallbackCredentials = {
-        'admin':   { id: '8de78fbd-2bfe-48c8-a83b-0d971d68cb92', username: 'admin',   passcode: process.env.ADMIN_PASSCODE            || '', role: 'admin', uuid_mapping: 'c380f706-58c2-4f0d-a74e-cd3691b62dd5' },
-        'geetika': { id: '1e06f20b-51e9-4d5c-8c65-565393a13f7e', username: 'geetika', passcode: process.env.STAFF_GEETIKA_PASSCODE  || '', role: 'staff', uuid_mapping: '00000000-0000-0000-0000-000000000002' },
-        'mansi':   { id: '4bdd728f-cab9-4e14-88ac-8705eb6d8f90', username: 'mansi',   passcode: process.env.STAFF_MANSI_PASSCODE    || '', role: 'staff', uuid_mapping: '00000000-0000-0000-0000-000000000005' },
-        'sneha':   { id: '4edec443-bafe-430f-bdd7-0526585d4c76', username: 'sneha',   passcode: process.env.STAFF_SNEHA_PASSCODE    || '', role: 'staff', uuid_mapping: '00000000-0000-0000-0000-000000000003' },
-        'seema':   { id: 'a4a9bac7-3ba2-48b5-81c3-b362c6275647', username: 'seema',   passcode: process.env.STAFF_SEEMA_PASSCODE    || '', role: 'staff', uuid_mapping: '00000000-0000-0000-0000-000000000001' },
-        'simran':  { id: 'e22366e8-7e52-434a-b4c0-98caba13f187', username: 'simran',  passcode: process.env.STAFF_SIMRAN_PASSCODE   || '', role: 'staff', uuid_mapping: '00000000-0000-0000-0000-000000000004' }
+        'admin': { id: '8de78fbd-2bfe-48c8-a83b-0d971d68cb92', username: 'admin', passcode: process.env.ADMIN_PASSCODE || '', role: 'admin', uuid_mapping: 'c380f706-58c2-4f0d-a74e-cd3691b62dd5' },
+        'geetika': { id: '1e06f20b-51e9-4d5c-8c65-565393a13f7e', username: 'geetika', passcode: process.env.STAFF_GEETIKA_PASSCODE || '', role: 'staff', uuid_mapping: '00000000-0000-0000-0000-000000000002' },
+        'mansi': { id: '4bdd728f-cab9-4e14-88ac-8705eb6d8f90', username: 'mansi', passcode: process.env.STAFF_MANSI_PASSCODE || '', role: 'staff', uuid_mapping: '00000000-0000-0000-0000-000000000005' },
+        'sneha': { id: '4edec443-bafe-430f-bdd7-0526585d4c76', username: 'sneha', passcode: process.env.STAFF_SNEHA_PASSCODE || '', role: 'staff', uuid_mapping: '00000000-0000-0000-0000-000000000003' },
+        'seema': { id: 'a4a9bac7-3ba2-48b5-81c3-b362c6275647', username: 'seema', passcode: process.env.STAFF_SEEMA_PASSCODE || '', role: 'staff', uuid_mapping: '00000000-0000-0000-0000-000000000001' },
+        'simran': { id: 'e22366e8-7e52-434a-b4c0-98caba13f187', username: 'simran', passcode: process.env.STAFF_SIMRAN_PASSCODE || '', role: 'staff', uuid_mapping: '00000000-0000-0000-0000-000000000004' }
     };
 
     try {
@@ -1487,7 +1794,7 @@ app.post('/api/admin/login', adminLoginLimiter, async (req, res) => {
             try {
                 const { data, error } = await supabase
                     .from('staff_credentials')
-                    .select('*')
+                    .select('id, username, passcode, role, uuid_mapping')
                     .ilike('username', cleanUsername)
                     .limit(1);
 
@@ -1509,74 +1816,72 @@ app.post('/api/admin/login', adminLoginLimiter, async (req, res) => {
             userRecord = fallbackCredentials[cleanUsername];
         }
 
-        if (!userRecord) {
+        // Return uniform 401 message to prevent username enumeration and DB detail leakage
+        if (!userRecord || !userRecord.passcode) {
             if (dbConnError) {
-                return res.status(503).json({ error: 'Database unreachable (' + dbConnError + '). Please verify your Supabase project status.' });
+                return res.status(503).json({ error: 'Authentication service temporarily unavailable. Please try again.' });
             }
-            return res.status(400).json({ error: 'Invalid Username or Passcode.' });
+            return res.status(401).json({ error: 'Invalid Username or Passcode.' });
         }
 
         let isMatch = false;
-        const storedPass = (userRecord.passcode || '').toString();
-
-        if (!storedPass) {
-            return res.status(503).json({
-                error: dbConnError
-                    ? 'Database unreachable and fallback passcode environment variables are not configured on the server.'
-                    : 'Account passcode is not configured on the server.'
-            });
-        }
+        const storedPass = String(userRecord.passcode);
 
         if (storedPass.startsWith('$2a$') || storedPass.startsWith('$2b$')) {
             isMatch = (await bcrypt.compare(cleanPasscode, storedPass)) || (await bcrypt.compare(rawPasscode, storedPass));
         } else {
-            isMatch = (cleanPasscode === storedPass) ||
-                      (cleanPasscode === storedPass.trim()) ||
-                      (cleanPasscode.toLowerCase() === storedPass.toLowerCase()) ||
-                      (cleanPasscode.toLowerCase() === storedPass.trim().toLowerCase()) ||
-                      (rawPasscode === storedPass) ||
-                      (rawPasscode === storedPass.trim());
+            // Exact case-sensitive match using timing-safe comparison for legacy plaintext records
+            const expectedBuf = Buffer.from(storedPass, 'utf8');
+            const candidateBuf = Buffer.from(rawPasscode, 'utf8');
+            if (expectedBuf.length === candidateBuf.length && expectedBuf.length > 0) {
+                isMatch = crypto.timingSafeEqual(expectedBuf, candidateBuf);
+            }
         }
 
-        // Resilient Fallback: If DB hash didn't match, verify against environment-configured fallback passcodes
+        // Resilient Fallback: If DB hash didn't match, verify against environment-configured fallback passcodes (exact case-sensitive match)
         if (!isMatch && fallbackCredentials[cleanUsername]) {
-            const fallbackPass = (fallbackCredentials[cleanUsername].passcode || '').toString().trim();
-            if (fallbackPass && (cleanPasscode === fallbackPass || rawPasscode === fallbackPass || cleanPasscode.toLowerCase() === fallbackPass.toLowerCase())) {
-                isMatch = true;
-                // Auto-sync Supabase with the valid bcrypt hash of the environment passcode
-                if (supabase && userRecord.id) {
-                    try {
-                        const syncHash = await bcrypt.hash(cleanPasscode, 12);
-                        await supabase.from('staff_credentials').update({ passcode: syncHash }).eq('id', userRecord.id);
-                        console.log(`[Auth] Resynchronized Supabase password hash for ${cleanUsername}`);
-                    } catch (syncErr) {
-                        console.warn('[Auth] Failed to sync password hash:', syncErr.message);
+            const fallbackPass = String(fallbackCredentials[cleanUsername].passcode || '');
+            if (fallbackPass) {
+                const fbBuf = Buffer.from(fallbackPass, 'utf8');
+                const candBuf = Buffer.from(rawPasscode, 'utf8');
+                if (fbBuf.length === candBuf.length && crypto.timingSafeEqual(fbBuf, candBuf)) {
+                    isMatch = true;
+                    if (supabase && userRecord.id) {
+                        try {
+                            const syncHash = await bcrypt.hash(rawPasscode, 12);
+                            await supabase.from('staff_credentials').update({ passcode: syncHash }).eq('id', userRecord.id);
+                            console.log(`[Auth] Resynchronized Supabase password hash for ${cleanUsername}`);
+                        } catch (syncErr) {
+                            console.warn('[Auth] Failed to sync password hash:', syncErr.message);
+                        }
                     }
                 }
             }
         }
 
         if (!isMatch) {
-            return res.status(400).json({ error: 'Invalid Username or Passcode.' });
+            return res.status(401).json({ error: 'Invalid Username or Passcode.' });
         }
 
         // Auto-upgrade legacy plaintext passcodes to bcrypt hashes on successful login
         if (supabase && userRecord.id && !storedPass.startsWith('$2a$') && !storedPass.startsWith('$2b$')) {
             try {
-                const upgradedHash = await bcrypt.hash(cleanPasscode, 12);
+                const upgradedHash = await bcrypt.hash(rawPasscode, 12);
                 await supabase.from('staff_credentials').update({ passcode: upgradedHash }).eq('id', userRecord.id);
             } catch (upgradeErr) {
                 console.warn('[Security] Failed to auto-upgrade password hash:', upgradeErr.message);
             }
         }
 
+        const safeRole = (userRecord.role || 'staff').toLowerCase().trim() === 'admin' ? 'admin' : 'staff';
         const userPayload = {
             id: userRecord.id,
             username: userRecord.username,
-            role: userRecord.role || 'staff',
+            role: safeRole,
             uuid_mapping: userRecord.uuid_mapping || ''
         };
-        const token = jwt.sign(userPayload, JWT_SECRET, { expiresIn: '7d' });
+        const token = jwt.sign(userPayload, JWT_SECRET, { algorithm: 'HS256', expiresIn: '24h' });
+        invalidateAuthUserCache(userPayload.id);
 
         res.json({
             token,
@@ -1648,44 +1953,49 @@ app.get('/api/bookings/next-id', authenticateToken, async (req, res) => {
 });
 
 // Create Website Inquiry Lead from Public page (saves directly to LEADS table)
-app.post('/api/bookings', async (req, res) => {
-    const { packageName, name, phone, date, travelers, message } = req.body;
-    if (!name || !phone) {
+app.post('/api/bookings', publicFormLimiter, async (req, res) => {
+    const body = (req.body && typeof req.body === 'object' && !Array.isArray(req.body)) ? req.body : {};
+    const { packageName, name, phone, date, travelers, message } = body;
+    if (!name || !phone || typeof name !== 'string' || typeof phone !== 'string') {
         return res.status(400).json({ error: 'Name and Phone are required' });
     }
     try {
-        if (!supabase) return res.status(500).json({ error: 'Supabase client not initialized' });
+        if (!supabase) return res.status(500).json({ error: 'Database service unavailable' });
 
-        const cleanName = name.trim();
-        const cleanPhone = phone.trim();
-        const cleanEmail = (req.body.email || '').trim();
-        const cleanDate = date || null;
-        const cleanTravelers = travelers ? (parseInt(travelers) || 1) : 1;
+        const cleanName = name.trim().slice(0, 120);
+        const cleanPhone = phone.trim().slice(0, 32);
+        const cleanEmail = String(body.email || '').trim().slice(0, 160);
+        const cleanPackage = packageName ? String(packageName).trim().slice(0, 160) : '';
+        const cleanDate = date ? String(date).trim().slice(0, 32) : null;
+        const cleanTravelers = Math.min(50, Math.max(1, parseInt(travelers, 10) || 1));
+        const cleanMessage = message ? String(message).trim().slice(0, 1000) : '';
+
+        if (!cleanName || cleanPhone.replace(/\D/g, '').length < 7) {
+            return res.status(400).json({ error: 'Please provide a valid name and phone number.' });
+        }
 
         let remarksContent = '';
-        if (packageName) {
-            remarksContent += `Package: ${packageName}`;
+        if (cleanPackage) {
+            remarksContent += `Package: ${cleanPackage}`;
         }
-        if (message && message.trim()) {
+        if (cleanMessage) {
             if (remarksContent) remarksContent += ' | ';
-            remarksContent += `Special Notes: ${message.trim()}`;
+            remarksContent += `Special Notes: ${cleanMessage}`;
         }
 
         // Permanent deduplication: suppress if a lead with the same phone already exists
-        if (cleanPhone) {
-            const normalizePhone = (p) => (p || '').replace(/\D/g, '').replace(/^0+/, '').slice(-10);
-            const normPhone = normalizePhone(cleanPhone);
-            if (normPhone.length >= 7) {
-                const { data: existing } = await supabase
-                    .from('leads')
-                    .select('id, phone')
-                    .limit(5000);
-                const isDup = (existing || []).some(l => normalizePhone(l.phone) === normPhone);
-                if (isDup) {
-                    const match = (existing || []).find(l => normalizePhone(l.phone) === normPhone);
-                    console.log('Duplicate website lead suppressed (existing phone):', match ? match.id : '?');
-                    return res.status(200).json({ success: true, lead_id: match ? match.id : null, duplicate: true });
-                }
+        const normalizePhone = (p) => (p || '').replace(/\D/g, '').replace(/^0+/, '').slice(-10);
+        const normPhone = normalizePhone(cleanPhone);
+        if (normPhone.length >= 7) {
+            const { data: existing } = await supabase
+                .from('leads')
+                .select('id, phone')
+                .ilike('phone', `%${normPhone.slice(-7)}%`)
+                .limit(20);
+            const match = (existing || []).find(l => normalizePhone(l.phone) === normPhone);
+            if (match) {
+                console.log('Duplicate website lead suppressed (existing phone):', match.id);
+                return res.status(200).json({ success: true, lead_id: match.id, duplicate: true });
             }
         }
 
@@ -1706,138 +2016,172 @@ app.post('/api/bookings', async (req, res) => {
         if (error) throw error;
         res.status(201).json({ success: true, lead_id: newLead ? newLead.id : null });
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[POST /api/bookings Error]:', err);
+        res.status(500).json({ error: 'Unable to submit booking inquiry.' });
     }
 });
 
 // Create Custom Requests from Wizard
-app.post('/api/custom-requests', async (req, res) => {
+app.post('/api/custom-requests', publicFormLimiter, async (req, res) => {
     try {
-        if (!supabase) return res.status(500).json({ error: 'Supabase client not initialized' });
-        const requestData = Array.isArray(req.body) ? req.body : [req.body];
+        if (!supabase) return res.status(500).json({ error: 'Database service unavailable' });
+        if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+            return res.status(400).json({ error: 'Invalid request payload' });
+        }
+
+        const name = String(req.body.name || '').trim().slice(0, 120);
+        const phone = String(req.body.phone || '').trim().slice(0, 32);
+        const email = String(req.body.email || '').trim().toLowerCase().slice(0, 160);
+        const destination = String(req.body.destination || 'Custom Yatra').trim().slice(0, 120);
+        const days = Math.min(60, Math.max(1, parseInt(req.body.days, 10) || 6));
+        const requests = String(req.body.requests || '').trim().slice(0, 1000);
+
+        if (!name || (!phone && !email)) {
+            return res.status(400).json({ error: 'Name and phone or email are required.' });
+        }
+
+        const sanitizedRequest = { name, phone, email, destination, days, requests };
         const { error } = await supabase
             .from('custom_requests')
-            .insert(requestData);
+            .insert([sanitizedRequest]);
         if (error) throw error;
 
-        // Also insert into leads table so it appears in Leads Manager (with dedup)
+        // Also insert into leads table (with dedup)
         const normPhoneFn = (p) => (p || '').replace(/\D/g, '').replace(/^0+/, '').slice(-10);
-        let existingPhonesForWizard = new Set();
-        try {
-            const { data: allLeads } = await supabase.from('leads').select('phone').limit(5000);
-            (allLeads || []).forEach(l => { const n = normPhoneFn(l.phone); if (n.length >= 7) existingPhonesForWizard.add(n); });
-        } catch(e) {}
-        for (const item of requestData) {
-            if (item.name || item.phone) {
-                const normPhone = normPhoneFn(item.phone || '');
-                if (normPhone.length >= 7 && existingPhonesForWizard.has(normPhone)) {
-                    console.log('Custom request lead deduped (existing phone):', normPhone);
-                    continue;
-                }
-                const remarksStr = `Destination: ${item.destination || 'Custom'} | Duration: ${item.days || 6} days | Notes: ${item.requests || ''}`;
-                await supabase.from('leads').insert([{
-                    name: (item.name || 'Website Visitor').trim(),
-                    phone: (item.phone || '').trim(),
-                    email: (item.email || '').trim(),
-                    source: 'Website Custom Trip Wizard',
-                    status: 'NEW',
-                    remarks: remarksStr,
-                    created_at: new Date().toISOString()
-                }]);
-                if (normPhone.length >= 7) existingPhonesForWizard.add(normPhone);
-            }
+        const normPhone = normPhoneFn(phone);
+        let isDup = false;
+        if (normPhone.length >= 7) {
+            try {
+                const { data: matchedLeads } = await supabase
+                    .from('leads')
+                    .select('phone')
+                    .ilike('phone', `%${normPhone.slice(-7)}%`)
+                    .limit(20);
+                isDup = (matchedLeads || []).some(l => normPhoneFn(l.phone) === normPhone);
+            } catch (e) { }
+        }
+        if (!isDup) {
+            const remarksStr = `Destination: ${destination} | Duration: ${days} days | Notes: ${requests}`;
+            await supabase.from('leads').insert([{
+                name: name || 'Website Visitor',
+                phone,
+                email,
+                source: 'Website Custom Trip Wizard',
+                status: 'NEW',
+                assigned_to: null,
+                remarks: remarksStr,
+                created_at: new Date().toISOString()
+            }]);
         }
 
         res.status(201).json({ success: true });
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[POST /api/custom-requests Error]:', err);
+        res.status(500).json({ error: 'Unable to submit custom trip request.' });
     }
 });
 
 // Create Discount Registrations & issue coupon code server-side
-app.post('/api/discount-registrations', async (req, res) => {
+app.post('/api/discount-registrations', publicFormLimiter, async (req, res) => {
     try {
-        if (!supabase) return res.status(500).json({ error: 'Supabase client not initialized' });
-        const rawItems = Array.isArray(req.body) ? req.body : [req.body];
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!supabase) return res.status(500).json({ error: 'Database service unavailable' });
+        if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+            return res.status(400).json({ error: 'Invalid registration payload' });
+        }
 
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const fullCouponCode = process.env.DISCOUNT_COUPON_CODE || 'RUDRA10';
         const partialCouponCode = process.env.DISCOUNT_PARTIAL_COUPON_CODE || 'RUDRA5';
 
-        const sanitizedRows = [];
-        const evaluatedResults = [];
+        const name = String(req.body.name || '').trim().slice(0, 120);
+        const phone = String(req.body.phone || '').trim().slice(0, 32);
+        const email = String(req.body.email || '').trim().toLowerCase().slice(0, 160);
+        const travelers = Math.min(50, Math.max(1, parseInt(req.body.travelers, 10) || 1));
+        const destination = String(req.body.destination || 'Adi Kailash & Om Parvat Yatra').trim().slice(0, 160);
 
-        for (const raw of rawItems) {
-            const name = String(raw?.name || '').trim();
-            const phone = String(raw?.phone || '').trim();
-            const email = String(raw?.email || '').trim().toLowerCase();
-            const travelers = Math.max(1, parseInt(raw?.travelers, 10) || 1);
-            const destination = String(raw?.destination || 'Adi Kailash & Om Parvat Yatra').trim();
+        const hasEmail = emailRegex.test(email);
+        const hasPhone = phone.replace(/\D/g, '').length >= 10;
+        const discountPercent = (hasEmail ? 5 : 0) + (hasPhone ? 5 : 0);
 
-            const hasEmail = emailRegex.test(email);
-            const hasPhone = phone.replace(/\D/g, '').length >= 10;
-            const discountPercent = (hasEmail ? 5 : 0) + (hasPhone ? 5 : 0);
-
-            if (!name || discountPercent === 0) {
-                return res.status(400).json({
-                    error: 'Please provide your name and a valid email or WhatsApp phone number.'
-                });
-            }
-
-            const couponCode = discountPercent >= 10 ? fullCouponCode : partialCouponCode;
-            sanitizedRows.push({
-                name,
-                phone,
-                email,
-                travelers,
-                destination,
-                verified: true
+        if (!name || discountPercent === 0) {
+            return res.status(400).json({
+                error: 'Please provide your name and a valid email or WhatsApp phone number.'
             });
-            evaluatedResults.push({ discountPercent, couponCode, destination, travelers });
         }
 
-        const { error } = await supabase
-            .from('discount_registrations')
-            .insert(sanitizedRows);
-        if (error) throw error;
-
-        // Also insert into leads table so it appears in Leads Manager (with dedup)
+        const couponCode = discountPercent >= 10 ? fullCouponCode : partialCouponCode;
         const normDiscountFn = (p) => (p || '').replace(/\D/g, '').replace(/^0+/, '').slice(-10);
-        let existingPhonesForDiscount = new Set();
+        const normPhone = normDiscountFn(phone);
+
+        // Deduplicate repeat discount claims per phone/email to prevent DB flooding
+        let alreadyClaimed = false;
         try {
-            const { data: allLeads2 } = await supabase.from('leads').select('phone').limit(5000);
-            (allLeads2 || []).forEach(l => { const n = normDiscountFn(l.phone); if (n.length >= 7) existingPhonesForDiscount.add(n); });
-        } catch(e) {}
-        for (let i = 0; i < sanitizedRows.length; i++) {
-            const item = sanitizedRows[i];
-            const meta = evaluatedResults[i];
-            if (item.name || item.phone) {
-                const normPhone = normDiscountFn(item.phone || '');
-                if (normPhone.length >= 7 && existingPhonesForDiscount.has(normPhone)) {
-                    console.log('Discount reg lead deduped (existing phone):', normPhone);
-                    continue;
+            if (normPhone.length >= 10) {
+                const { data: existingPhone } = await supabase
+                    .from('discount_registrations')
+                    .select('phone')
+                    .ilike('phone', `%${normPhone.slice(-7)}%`)
+                    .limit(10);
+                if ((existingPhone || []).some(r => normDiscountFn(r.phone) === normPhone)) {
+                    alreadyClaimed = true;
                 }
+            }
+            if (!alreadyClaimed && hasEmail) {
+                const { data: existingEmail } = await supabase
+                    .from('discount_registrations')
+                    .select('id')
+                    .eq('email', email)
+                    .limit(1);
+                if (existingEmail && existingEmail.length > 0) alreadyClaimed = true;
+            }
+        } catch (e) { }
+
+        if (!alreadyClaimed) {
+            const { error } = await supabase
+                .from('discount_registrations')
+                .insert([{
+                    name,
+                    phone,
+                    email,
+                    travelers,
+                    destination,
+                    verified: true
+                }]);
+            if (error) throw error;
+
+            let leadDup = false;
+            if (normPhone.length >= 7) {
+                try {
+                    const { data: matchedLeads } = await supabase
+                        .from('leads')
+                        .select('phone')
+                        .ilike('phone', `%${normPhone.slice(-7)}%`)
+                        .limit(20);
+                    leadDup = (matchedLeads || []).some(l => normDiscountFn(l.phone) === normPhone);
+                } catch (e) { }
+            }
+            if (!leadDup) {
                 await supabase.from('leads').insert([{
-                    name: (item.name || 'Website Visitor').trim(),
-                    phone: (item.phone || '').trim(),
-                    email: (item.email || '').trim(),
+                    name: name || 'Website Visitor',
+                    phone,
+                    email,
                     source: 'Website Discount Popup',
                     status: 'NEW',
-                    remarks: `Discount: ${meta.discountPercent}% | Coupon Code: ${meta.couponCode} | Destination: ${meta.destination} | Travelers: ${meta.travelers}`,
+                    assigned_to: null,
+                    remarks: `Discount: ${discountPercent}% | Coupon Code: ${couponCode} | Destination: ${destination} | Travelers: ${travelers}`,
                     created_at: new Date().toISOString()
                 }]);
-                if (normPhone.length >= 7) existingPhonesForDiscount.add(normPhone);
             }
         }
 
-        const primary = evaluatedResults[0] || { discountPercent: 5, couponCode: partialCouponCode };
-        res.status(201).json({
+        res.status(alreadyClaimed ? 200 : 201).json({
             success: true,
-            discountPercent: primary.discountPercent,
-            couponCode: primary.couponCode
+            discountPercent,
+            couponCode
         });
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[POST /api/discount-registrations Error]:', err);
+        res.status(500).json({ error: 'Unable to process discount registration.' });
     }
 });
 
@@ -1883,11 +2227,12 @@ function enrichBookingYatraStatus(row) {
 app.get('/api/admin/bookings', authenticateToken, async (req, res) => {
     try {
         let query = supabase.from('bookings').select('*');
-        if (req.user.role === 'staff') {
-            const agentUuid = req.user.uuid_mapping;
-            if (agentUuid) {
-                query = query.or(`assigned_to.eq.${agentUuid},user_id.eq.${agentUuid}`);
+        if (req.user.role !== 'admin') {
+            const agentUuid = getStaffOwnBookingsFilter(req.user);
+            if (!agentUuid) {
+                return res.json([]);
             }
+            query = query.or(`assigned_to.eq.${agentUuid},user_id.eq.${agentUuid}`);
         }
         const { data, error } = await query.order('created_at', { ascending: false });
         if (error) throw error;
@@ -1954,11 +2299,24 @@ app.get('/api/admin/bookings', authenticateToken, async (req, res) => {
     }
 });
 
-app.post('/api/admin/bookings', authenticateToken, async (req, res) => {
+const ALLOWED_BOOKING_ADMIN_FIELDS = [
+    'booking_id', 'lead_id', 'name', 'phone', 'email', 'package_name', 'destination',
+    'travel_date', 'travelers', 'pickup_point', 'message', 'user_id', 'assigned_to',
+    'yatra_status', 'completed_at', 'created_at'
+];
+const ALLOWED_BOOKING_STAFF_FIELDS = [
+    'name', 'package_name', 'destination', 'travel_date', 'travelers', 'message'
+];
+
+app.post('/api/admin/bookings', authenticateToken, requireAdmin, async (req, res) => {
     try {
-        let items = Array.isArray(req.body) ? req.body : [req.body];
+        const rawItems = Array.isArray(req.body) ? req.body : [req.body];
+        const items = rawItems.map(item => pickFields(item, ALLOWED_BOOKING_ADMIN_FIELDS)).filter(o => Object.keys(o).length > 0);
+        if (items.length === 0) {
+            return res.status(400).json({ error: 'No valid booking fields provided.' });
+        }
         const { error } = await supabase.from('bookings').insert(items);
-        
+
         if (error && error.message && (error.message.includes('pickup_point') || error.message.includes('destination'))) {
             console.warn('[Bookings POST] Schema cache error detected, applying fallback:', error.message);
             const safeItems = items.map(item => {
@@ -1985,21 +2343,46 @@ app.post('/api/admin/bookings', authenticateToken, async (req, res) => {
         res.status(201).json({ success: true });
     } catch (err) {
         console.error('[Bookings POST Error]:', err);
-        res.status(500).json({ error: err.message });
+        res.status(500).json({ error: 'Failed to create booking.' });
     }
 });
 
 app.put('/api/admin/bookings/:id', authenticateToken, async (req, res) => {
     try {
-        let payload = { ...req.body };
+        const { data: existingBooking, error: fetchErr } = await supabase
+            .from('bookings')
+            .select('id, booking_id, assigned_to, user_id')
+            .eq('id', req.params.id)
+            .maybeSingle();
+        if (fetchErr) throw fetchErr;
+        if (!existingBooking) {
+            return res.status(404).json({ error: 'Booking not found' });
+        }
+
+        const isAdmin = req.user.role === 'admin';
+        if (!isAdmin) {
+            const agentUuid = getStaffOwnBookingsFilter(req.user);
+            if (!agentUuid || (existingBooking.assigned_to !== agentUuid && existingBooking.user_id !== agentUuid)) {
+                return res.status(403).json({ error: 'Permission denied' });
+            }
+        }
+
+        const payload = pickFields(
+            req.body,
+            isAdmin ? ALLOWED_BOOKING_ADMIN_FIELDS : ALLOWED_BOOKING_STAFF_FIELDS
+        );
+        if (Object.keys(payload).length === 0) {
+            return res.status(400).json({ error: 'No updatable fields provided.' });
+        }
+
         const { error } = await supabase.from('bookings').update(payload).eq('id', req.params.id);
-        
+
         // If pickup_point or destination column does not exist in Supabase bookings table
         if (error && error.message && (error.message.includes('pickup_point') || error.message.includes('destination'))) {
             console.warn('[Bookings PUT] Schema cache error detected, applying fallback:', error.message);
             const safePayload = { ...payload };
             const pickup = safePayload.pickup_point;
-            
+
             if (error.message.includes('pickup_point')) {
                 delete safePayload.pickup_point;
                 if (pickup) {
@@ -2014,23 +2397,20 @@ app.put('/api/admin/bookings/:id', authenticateToken, async (req, res) => {
             const { error: retryErr } = await supabase.from('bookings').update(safePayload).eq('id', req.params.id);
             if (retryErr) throw retryErr;
 
-            if (payload.yatra_status === 'Yatra Completed') {
-                const bRow = await supabase.from('bookings').select('booking_id').eq('id', req.params.id).single();
-                if (bRow?.data?.booking_id) await syncBillToFullyPaid(bRow.data.booking_id);
-            } else if (payload.yatra_status === 'Cancelled') {
-                const bRow = await supabase.from('bookings').select('booking_id').eq('id', req.params.id).single();
-                if (bRow?.data?.booking_id) await syncBillToCancelled(bRow.data.booking_id);
+            if (isAdmin && payload.yatra_status === 'Yatra Completed' && existingBooking.booking_id) {
+                await syncBillToFullyPaid(existingBooking.booking_id);
+            } else if (isAdmin && payload.yatra_status === 'Cancelled' && existingBooking.booking_id) {
+                await syncBillToCancelled(existingBooking.booking_id);
             }
 
             // Sync date, travelers, pickup point to linked invoice in booking_bills
             try {
-                const bRow = await supabase.from('bookings').select('booking_id').eq('id', req.params.id).single();
-                const bId = bRow?.data?.booking_id;
+                const bId = existingBooking.booking_id;
                 if (bId) {
                     const billSync = {};
                     if (payload.travel_date) billSync.tour_start_date = payload.travel_date;
-                    if (payload.travelers) billSync.group_size = parseInt(payload.travelers) || 1;
-                    if (payload.pickup_point) billSync.pickup_point = payload.pickup_point;
+                    if (payload.travelers) billSync.group_size = parseInt(payload.travelers, 10) || 1;
+                    if (isAdmin && payload.pickup_point) billSync.pickup_point = payload.pickup_point;
                     if (Object.keys(billSync).length > 0) {
                         await supabase.from('booking_bills').update(billSync).eq('booking_id', bId);
                     }
@@ -2044,23 +2424,20 @@ app.put('/api/admin/bookings/:id', authenticateToken, async (req, res) => {
 
         if (error) throw error;
 
-        if (payload.yatra_status === 'Yatra Completed') {
-            const bRow = await supabase.from('bookings').select('booking_id').eq('id', req.params.id).single();
-            if (bRow?.data?.booking_id) await syncBillToFullyPaid(bRow.data.booking_id);
-        } else if (payload.yatra_status === 'Cancelled') {
-            const bRow = await supabase.from('bookings').select('booking_id').eq('id', req.params.id).single();
-            if (bRow?.data?.booking_id) await syncBillToCancelled(bRow.data.booking_id);
+        if (isAdmin && payload.yatra_status === 'Yatra Completed' && existingBooking.booking_id) {
+            await syncBillToFullyPaid(existingBooking.booking_id);
+        } else if (isAdmin && payload.yatra_status === 'Cancelled' && existingBooking.booking_id) {
+            await syncBillToCancelled(existingBooking.booking_id);
         }
 
         // Sync date, travelers, pickup point to linked invoice in booking_bills
         try {
-            const bRow = await supabase.from('bookings').select('booking_id').eq('id', req.params.id).single();
-            const bId = bRow?.data?.booking_id;
+            const bId = existingBooking.booking_id;
             if (bId) {
                 const billSync = {};
                 if (payload.travel_date) billSync.tour_start_date = payload.travel_date;
-                if (payload.travelers) billSync.group_size = parseInt(payload.travelers) || 1;
-                if (payload.pickup_point) billSync.pickup_point = payload.pickup_point;
+                if (payload.travelers) billSync.group_size = parseInt(payload.travelers, 10) || 1;
+                if (isAdmin && payload.pickup_point) billSync.pickup_point = payload.pickup_point;
                 if (Object.keys(billSync).length > 0) {
                     await supabase.from('booking_bills').update(billSync).eq('booking_id', bId);
                 }
@@ -2072,11 +2449,11 @@ app.put('/api/admin/bookings/:id', authenticateToken, async (req, res) => {
         res.json({ success: true });
     } catch (err) {
         console.error('[Bookings PUT Error]:', err);
-        res.status(500).json({ error: err.message });
+        res.status(500).json({ error: 'Failed to update booking.' });
     }
 });
 
-app.delete('/api/admin/bookings/:id', authenticateToken, async (req, res) => {
+app.delete('/api/admin/bookings/:id', authenticateToken, requireAdmin, async (req, res) => {
     try {
         const bRow = await supabase.from('bookings').select('booking_id').eq('id', req.params.id).single();
         if (bRow?.data?.booking_id) {
@@ -2086,7 +2463,8 @@ app.delete('/api/admin/bookings/:id', authenticateToken, async (req, res) => {
         if (error) throw error;
         res.json({ success: true });
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[Bookings DELETE Error]:', err);
+        res.status(500).json({ error: 'Failed to delete booking.' });
     }
 });
 
@@ -2098,7 +2476,7 @@ async function syncBillToFullyPaid(bookingId) {
             .from('booking_bills')
             .select('*')
             .eq('booking_id', bookingId);
-            
+
         if (error || !bills || bills.length === 0) return;
 
         for (const bill of bills) {
@@ -2147,7 +2525,7 @@ async function syncBillToCancelled(bookingId) {
             .from('booking_bills')
             .select('*')
             .eq('booking_id', bookingId);
-            
+
         if (error || !bills || bills.length === 0) return;
 
         for (const bill of bills) {
@@ -2166,8 +2544,8 @@ async function syncBillToCancelled(bookingId) {
     }
 }
 
-// PATCH /api/admin/bookings/:id/yatra-status — update booking lifecycle status
-app.patch('/api/admin/bookings/:id/yatra-status', authenticateToken, async (req, res) => {
+// PATCH /api/admin/bookings/:id/yatra-status — update booking lifecycle status (admin only)
+app.patch('/api/admin/bookings/:id/yatra-status', authenticateToken, requireAdmin, async (req, res) => {
     try {
         if (!supabase) return res.status(500).json({ error: 'Supabase not initialized' });
         const { yatra_status } = req.body;
@@ -2231,12 +2609,20 @@ app.patch('/api/admin/bookings/:id/yatra-status', authenticateToken, async (req,
 // GET /api/analytics/completed-yatras — fetch completed yatras with optional filters
 app.get('/api/analytics/completed-yatras', authenticateToken, async (req, res) => {
     try {
-        if (!supabase) return res.status(500).json({ error: 'Supabase not initialized' });
+        if (!supabase) return res.status(500).json({ error: 'Database service unavailable' });
         const { month, year, staff_id } = req.query;
 
         let query = supabase.from('bookings').select('*');
-        if (staff_id) {
-            query = query.or(`assigned_to.eq.${staff_id},user_id.eq.${staff_id}`);
+        if (req.user.role !== 'admin') {
+            const ownUuid = getStaffOwnBookingsFilter(req.user);
+            if (!ownUuid) return res.json([]);
+            query = query.or(`assigned_to.eq.${ownUuid},user_id.eq.${ownUuid}`);
+        } else if (staff_id) {
+            const safeStaffId = String(staff_id).trim();
+            if (!/^[a-zA-Z0-9_-]{1,64}$/.test(safeStaffId)) {
+                return res.status(400).json({ error: 'Invalid staff_id parameter' });
+            }
+            query = query.or(`assigned_to.eq.${safeStaffId},user_id.eq.${safeStaffId}`);
         }
 
         const { data, error } = await query;
@@ -2294,7 +2680,11 @@ app.get('/api/analytics/monthly-incentives', authenticateToken, async (req, res)
         const { data: allBookings, error: bErr } = await supabase.from('bookings').select('*');
         if (bErr) throw bErr;
 
-        const targetStaffCanon = staff_id ? getCanonicalKey(staff_id) : null;
+        // Staff users may ONLY inspect their own incentive metrics
+        const effectiveStaffFilter = (req.user.role === 'admin')
+            ? staff_id
+            : (req.user.uuid_mapping || req.user.username);
+        const targetStaffCanon = effectiveStaffFilter ? getCanonicalKey(effectiveStaffFilter) : null;
 
         // Enrich all bookings for the specified year (keep non-cancelled to evaluate monthly qualification)
         const yearBookings = (allBookings || [])
@@ -2347,7 +2737,7 @@ app.get('/api/analytics/monthly-incentives', authenticateToken, async (req, res)
         });
 
         // Build 12-month structure
-        const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         const monthlyData = Array.from({ length: 12 }, (_, i) => ({
             month: i + 1,
             month_name: MONTHS[i],
@@ -2373,7 +2763,7 @@ app.get('/api/analytics/monthly-incentives', authenticateToken, async (req, res)
 
             if (booking.yatra_status === 'Yatra Completed') {
                 monthlyData[m].yatras_completed += 1;
-                monthlyData[m].net_revenue      += billingInfo.net;
+                monthlyData[m].net_revenue += billingInfo.net;
                 if (qualified) {
                     monthlyData[m].incentive_earned += incAmt;
                 } else {
@@ -2394,53 +2784,133 @@ app.get('/api/analytics/monthly-incentives', authenticateToken, async (req, res)
 // ───────────────────────────────────────────────────────────────────────────
 
 // Lead History Log Endpoints
+const ALLOWED_LEAD_HISTORY_FIELDS = ['lead_id', 'action', 'activity_type', 'description', 'notes', 'created_by'];
+const ALLOWED_LEAD_ADMIN_FIELDS = [
+    'name', 'phone', 'email', 'destination', 'source', 'status', 'final_status',
+    'assigned_to', 'remarks', 'notes', 'follow_up_1', 'follow_up_2', 'travel_date',
+    'travelers', 'created_at'
+];
+const ALLOWED_LEAD_STAFF_FIELDS = [
+    'name', 'destination', 'status', 'final_status',
+    'remarks', 'notes', 'follow_up_1', 'follow_up_2', 'travel_date', 'travelers'
+];
+
 app.get('/api/admin/leads-history', authenticateToken, async (req, res) => {
     try {
-        let query = supabase
-            .from('lead_history')
-            .select('*')
-            .order('created_at', { ascending: false });
+        const isAdmin = req.user.role === 'admin';
+        const agentUuid = getStaffOwnBookingsFilter(req.user);
 
-        if (req.query.lead_id) {
-            query = query.eq('lead_id', req.query.lead_id);
-        } else {
-            query = query.limit(1000);
+        if (!isAdmin && !agentUuid) {
+            return res.json([]);
         }
 
-        const { data, error } = await query;
+        if (req.query.lead_id) {
+            if (!isAdmin) {
+                const { data: leadRow } = await supabase
+                    .from('leads')
+                    .select('assigned_to')
+                    .eq('id', req.query.lead_id)
+                    .maybeSingle();
+                if (!leadRow || leadRow.assigned_to !== agentUuid) {
+                    return res.status(403).json({ error: 'Permission denied' });
+                }
+            }
+            const { data, error } = await supabase
+                .from('lead_history')
+                .select('*')
+                .eq('lead_id', req.query.lead_id)
+                .order('created_at', { ascending: false });
+            if (error) throw error;
+            return res.json(data || []);
+        }
+
+        if (!isAdmin) {
+            const { data: ownLeads, error: leadsErr } = await supabase
+                .from('leads')
+                .select('id')
+                .eq('assigned_to', agentUuid);
+            if (leadsErr) throw leadsErr;
+            const ownIds = (ownLeads || []).map(l => l.id).filter(Boolean);
+            if (ownIds.length === 0) return res.json([]);
+            const { data, error } = await supabase
+                .from('lead_history')
+                .select('*')
+                .in('lead_id', ownIds.slice(0, 500))
+                .order('created_at', { ascending: false })
+                .limit(1000);
+            if (error) throw error;
+            return res.json(data || []);
+        }
+
+        const { data, error } = await supabase
+            .from('lead_history')
+            .select('*')
+            .order('created_at', { ascending: false })
+            .limit(1000);
         if (error) throw error;
         res.json(data || []);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[GET /api/admin/leads-history Error]:', err);
+        res.status(500).json({ error: 'Failed to load lead history.' });
     }
 });
 
 app.post('/api/admin/leads-history', authenticateToken, async (req, res) => {
     try {
+        const rawEntries = Array.isArray(req.body) ? req.body : [req.body];
+        const entries = rawEntries
+            .map(entry => {
+                const clean = pickFields(entry, ALLOWED_LEAD_HISTORY_FIELDS);
+                clean.created_by = req.user.username || 'staff';
+                return clean;
+            })
+            .filter(e => e.lead_id);
+        if (entries.length === 0) {
+            return res.status(400).json({ error: 'lead_id is required.' });
+        }
+
+        if (req.user.role !== 'admin') {
+            const agentUuid = getStaffOwnBookingsFilter(req.user);
+            if (!agentUuid) return res.status(403).json({ error: 'Permission denied' });
+            const uniqueLeadIds = [...new Set(entries.map(e => e.lead_id))];
+            const { data: leadRows } = await supabase
+                .from('leads')
+                .select('id, assigned_to')
+                .in('id', uniqueLeadIds);
+            const allowedIds = new Set((leadRows || []).filter(l => l.assigned_to === agentUuid).map(l => String(l.id)));
+            if (uniqueLeadIds.some(id => !allowedIds.has(String(id)))) {
+                return res.status(403).json({ error: 'Permission denied' });
+            }
+        }
+
         const { error } = await supabase
             .from('lead_history')
-            .insert(Array.isArray(req.body) ? req.body : [req.body]);
+            .insert(entries);
         if (error) throw error;
         res.status(201).json({ success: true });
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[POST /api/admin/leads-history Error]:', err);
+        res.status(500).json({ error: 'Failed to save lead history.' });
     }
 });
 
 // Leads CRUD
 app.get('/api/admin/leads', authenticateToken, async (req, res) => {
     try {
+        const isAdmin = req.user.role === 'admin';
+        const agentUuid = getStaffOwnBookingsFilter(req.user);
+        if (!isAdmin && !agentUuid) {
+            return res.json([]);
+        }
+
         let allLeads = [];
         let page = 0;
         const PG_SIZE = 1000;
         const MAX_PAGES = 5; // Cap at 5000 leads to guarantee fast sub-second execution & prevent 504 timeouts
         while (page < MAX_PAGES) {
             let query = supabase.from('leads').select('*');
-            if (req.user.role === 'staff') {
-                const agentUuid = req.user.uuid_mapping;
-                if (agentUuid) {
-                    query = query.eq('assigned_to', agentUuid);
-                }
+            if (!isAdmin) {
+                query = query.eq('assigned_to', agentUuid);
             }
             const { data, error } = await query
                 .order('created_at', { ascending: false })
@@ -2453,49 +2923,81 @@ app.get('/api/admin/leads', authenticateToken, async (req, res) => {
         }
         res.json(allLeads || []);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[GET /api/admin/leads Error]:', err);
+        res.status(500).json({ error: 'Failed to load leads.' });
     }
 });
 
 app.get('/api/admin/leads/:id', authenticateToken, async (req, res) => {
     try {
-        const { data, error } = await supabase.from('leads').select('*').eq('id', req.params.id).single();
+        const { data, error } = await supabase.from('leads').select('*').eq('id', req.params.id).maybeSingle();
         if (error) throw error;
         if (!data) return res.status(404).json({ error: 'Lead not found' });
-        if (req.user.role === 'staff' && data.assigned_to && req.user.uuid_mapping && data.assigned_to !== req.user.uuid_mapping) {
-            return res.status(403).json({ error: 'Permission denied' });
+        if (req.user.role !== 'admin') {
+            const agentUuid = getStaffOwnBookingsFilter(req.user);
+            if (!agentUuid || data.assigned_to !== agentUuid) {
+                return res.status(403).json({ error: 'Permission denied' });
+            }
         }
         res.json(data);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[GET /api/admin/leads/:id Error]:', err);
+        res.status(500).json({ error: 'Failed to load lead.' });
     }
 });
 
-app.post('/api/admin/leads', authenticateToken, async (req, res) => {
+app.post('/api/admin/leads', authenticateToken, requireAdmin, async (req, res) => {
     try {
-        const { error } = await supabase.from('leads').insert(Array.isArray(req.body) ? req.body : [req.body]);
+        const rawItems = Array.isArray(req.body) ? req.body : [req.body];
+        const items = rawItems
+            .map(item => pickFields(item, ALLOWED_LEAD_ADMIN_FIELDS))
+            .filter(o => Object.keys(o).length > 0);
+        if (items.length === 0) {
+            return res.status(400).json({ error: 'No valid lead fields provided.' });
+        }
+        const { error } = await supabase.from('leads').insert(items);
         if (error) throw error;
         res.status(201).json({ success: true });
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[POST /api/admin/leads Error]:', err);
+        res.status(500).json({ error: 'Failed to create lead.' });
     }
 });
 
 app.put('/api/admin/leads/:id', authenticateToken, async (req, res) => {
     try {
-        if (req.user.role === 'staff') {
-            const { data: lead } = await supabase.from('leads').select('assigned_to').eq('id', req.params.id).single();
-            if (lead && lead.assigned_to && req.user.uuid_mapping && lead.assigned_to !== req.user.uuid_mapping) {
+        const isAdmin = req.user.role === 'admin';
+        const { data: existingLead, error: fetchErr } = await supabase
+            .from('leads')
+            .select('assigned_to')
+            .eq('id', req.params.id)
+            .maybeSingle();
+        if (fetchErr) throw fetchErr;
+        if (!existingLead) {
+            return res.status(404).json({ error: 'Lead not found' });
+        }
+        if (!isAdmin) {
+            const agentUuid = getStaffOwnBookingsFilter(req.user);
+            if (!agentUuid || existingLead.assigned_to !== agentUuid) {
                 return res.status(403).json({ error: 'Permission denied' });
             }
         }
-        const { error } = await supabase.from('leads').update(req.body).eq('id', req.params.id);
+
+        const safeUpdate = pickFields(
+            req.body,
+            isAdmin ? ALLOWED_LEAD_ADMIN_FIELDS : ALLOWED_LEAD_STAFF_FIELDS
+        );
+        if (Object.keys(safeUpdate).length === 0) {
+            return res.status(400).json({ error: 'No updatable lead fields provided.' });
+        }
+
+        const { error } = await supabase.from('leads').update(safeUpdate).eq('id', req.params.id);
         if (error) throw error;
 
         // ── Auto-create Booking when lead is marked as "Booking confirmed" ──────
         // If the update sets final_status to "Booking confirmed", automatically
         // create a record in the bookings table (if one doesn't already exist).
-        if (req.body.final_status === 'Booking confirmed') {
+        if (safeUpdate.final_status === 'Booking confirmed') {
             try {
                 // Check if a booking already exists for this lead
                 const { data: existingBooking } = await supabase
@@ -2530,17 +3032,17 @@ app.put('/api/admin/leads/:id', authenticateToken, async (req, res) => {
                         }
                         const bookingId = `RY-${year}-${namePrefix}-${suffix}`;
 
-                        // Use updated fields from req.body if present, else fallback to fullLead
-                        const mergedLead = { ...fullLead, ...req.body };
+                        // Use sanitized updated fields if present, else fallback to fullLead
+                        const mergedLead = { ...fullLead, ...safeUpdate };
 
                         // Infer travel date from remarks if missing, otherwise fallback to today
-                        const inferredTravelDate = mergedLead.travel_date || (function(text) {
+                        const inferredTravelDate = mergedLead.travel_date || (function (text) {
                             if (!text || typeof text !== 'string') return null;
                             const isoMatch = text.match(/\b(202\d)-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])\b/);
                             if (isoMatch) return isoMatch[0];
                             const ddmmyyyy = text.match(/\b([0-2]?\d|3[01])[-/.](0?[1-9]|1[0-2])[-/.](202\d)\b/);
                             if (ddmmyyyy) return `${ddmmyyyy[3]}-${ddmmyyyy[2].padStart(2, '0')}-${ddmmyyyy[1].padStart(2, '0')}`;
-                            const months = { jan:'01', feb:'02', mar:'03', apr:'04', may:'05', jun:'06', jul:'07', aug:'08', sep:'09', oct:'10', nov:'11', dec:'12' };
+                            const months = { jan: '01', feb: '02', mar: '03', apr: '04', may: '05', jun: '06', jul: '07', aug: '08', sep: '09', oct: '10', nov: '11', dec: '12' };
                             const named = text.match(/\b([0-2]?\d|3[01])(?:st|nd|rd|th)?\s+([a-zA-Z]{3,9})(?:\s+(202\d))?\b/i);
                             if (named) {
                                 const m = months[named[2].toLowerCase().slice(0, 3)];
@@ -2550,18 +3052,18 @@ app.put('/api/admin/leads/:id', authenticateToken, async (req, res) => {
                         })(mergedLead.remarks || mergedLead.notes);
 
                         const bookingData = {
-                            booking_id:   bookingId,
-                            lead_id:      req.params.id,
-                            name:         mergedLead.name || '',
-                            phone:        mergedLead.phone || '',
-                            email:        mergedLead.email || '',
+                            booking_id: bookingId,
+                            lead_id: req.params.id,
+                            name: mergedLead.name || '',
+                            phone: mergedLead.phone || '',
+                            email: mergedLead.email || '',
                             package_name: mergedLead.destination || 'Confirmed Lead Booking',
-                            destination:  mergedLead.destination || null,
-                            travel_date:  inferredTravelDate || new Date().toISOString().split('T')[0],
-                            travelers:    String(mergedLead.travelers || 1),
-                            message:      mergedLead.remarks || '',
-                            user_id:      mergedLead.assigned_to || null,
-                            assigned_to:  mergedLead.assigned_to || null,
+                            destination: mergedLead.destination || null,
+                            travel_date: inferredTravelDate || new Date().toISOString().split('T')[0],
+                            travelers: String(mergedLead.travelers || 1),
+                            message: mergedLead.remarks || '',
+                            user_id: mergedLead.assigned_to || null,
+                            assigned_to: mergedLead.assigned_to || null,
                         };
 
                         const { error: bookingErr } = await supabase.from('bookings').insert(bookingData);
@@ -2581,7 +3083,8 @@ app.put('/api/admin/leads/:id', authenticateToken, async (req, res) => {
 
         res.json({ success: true });
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[PUT /api/admin/leads/:id Error]:', err);
+        res.status(500).json({ error: 'Failed to update lead.' });
     }
 });
 
@@ -2619,14 +3122,27 @@ function saveLocalReminders(list) {
     }
 }
 
+const ALLOWED_REMINDER_FIELDS = ['note', 'due_date', 'due_time', 'priority', 'status', 'assigned_to', 'lead_id', 'lead_name', 'lead_phone'];
+
+function canAccessReminder(reminder, user) {
+    if (!reminder) return false;
+    if (user.role === 'admin') return true;
+    const agentUuid = getStaffOwnBookingsFilter(user);
+    return (agentUuid && reminder.assigned_to === agentUuid) || (user.username && reminder.created_by === user.username);
+}
+
 app.get('/api/admin/reminders', authenticateToken, async (req, res) => {
     try {
+        const isAdmin = req.user.role === 'admin';
+        const agentUuid = getStaffOwnBookingsFilter(req.user);
+
         if (supabase) {
             let query = supabase.from('reminders').select('*');
-            if (req.user.role === 'staff') {
-                const agentUuid = req.user.uuid_mapping;
+            if (!isAdmin) {
                 if (agentUuid) {
                     query = query.or(`assigned_to.eq.${agentUuid},created_by.eq.${req.user.username}`);
+                } else {
+                    query = query.eq('created_by', req.user.username || '__none__');
                 }
             }
             const { data, error } = await query.order('due_date', { ascending: true });
@@ -2634,33 +3150,50 @@ app.get('/api/admin/reminders', authenticateToken, async (req, res) => {
                 return res.json(data);
             }
         }
-        
+
         // Fallback local store if Supabase table does not exist
         let list = getLocalReminders();
-        if (req.user.role === 'staff' && req.user.uuid_mapping) {
-            list = list.filter(r => r.assigned_to === req.user.uuid_mapping || r.created_by === req.user.username);
+        if (!isAdmin) {
+            list = list.filter(r => canAccessReminder(r, req.user));
         }
         res.json(list);
     } catch (err) {
         console.error('GET Reminders Error:', err);
-        res.json(getLocalReminders());
+        let list = getLocalReminders();
+        if (req.user.role !== 'admin') {
+            list = list.filter(r => canAccessReminder(r, req.user));
+        }
+        res.json(list);
     }
 });
 
 app.post('/api/admin/reminders', authenticateToken, async (req, res) => {
     try {
-        const item = Array.isArray(req.body) ? req.body[0] : req.body;
+        const item = Array.isArray(req.body) ? req.body[0] : (req.body || {});
+        const isAdmin = req.user.role === 'admin';
+        const assignedTo = isAdmin
+            ? (item.assigned_to || null)
+            : (getStaffOwnBookingsFilter(req.user) || null);
+
+        if (!isAdmin && item.lead_id && supabase) {
+            const agentUuid = getStaffOwnBookingsFilter(req.user);
+            const { data: leadRow } = await supabase.from('leads').select('assigned_to').eq('id', item.lead_id).maybeSingle();
+            if (leadRow && (!agentUuid || leadRow.assigned_to !== agentUuid)) {
+                return res.status(403).json({ error: 'Permission denied' });
+            }
+        }
+
         const newItem = {
-            id: item.id || `rem_${Date.now()}_${Math.floor(Math.random()*1000)}`,
+            id: `rem_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
             lead_id: item.lead_id || null,
-            lead_name: item.lead_name || 'General',
-            lead_phone: item.lead_phone || '',
-            note: item.note || '',
+            lead_name: String(item.lead_name || 'General').slice(0, 120),
+            lead_phone: String(item.lead_phone || '').slice(0, 32),
+            note: String(item.note || '').slice(0, 500),
             due_date: item.due_date || new Date().toISOString().split('T')[0],
             due_time: item.due_time || '10:00',
-            priority: item.priority || 'Medium',
-            assigned_to: item.assigned_to || null,
-            status: item.status || 'Pending',
+            priority: ['High', 'Medium', 'Low', 'Normal'].includes(item.priority) ? item.priority : 'Medium',
+            assigned_to: assignedTo,
+            status: ['Pending', 'Completed'].includes(item.status) ? item.status : 'Pending',
             created_by: req.user.username || 'staff',
             created_at: new Date().toISOString()
         };
@@ -2694,75 +3227,115 @@ app.post('/api/admin/reminders', authenticateToken, async (req, res) => {
         res.status(201).json(newItem);
     } catch (err) {
         console.error('POST Reminder Error:', err);
-        res.status(500).json({ error: err.message });
+        res.status(500).json({ error: 'Failed to create reminder.' });
     }
 });
 
 app.put('/api/admin/reminders/:id', authenticateToken, async (req, res) => {
     try {
         const id = req.params.id;
-        const updates = req.body;
+        const isAdmin = req.user.role === 'admin';
+        const list = getLocalReminders();
+        const localIndex = list.findIndex(r => r.id === id || String(r.id) === String(id));
+        let existingReminder = localIndex !== -1 ? list[localIndex] : null;
+
+        if (supabase) {
+            try {
+                const { data: dbRem } = await supabase.from('reminders').select('*').eq('id', id).maybeSingle();
+                if (dbRem) existingReminder = dbRem;
+            } catch (e) { }
+        }
+
+        if (!existingReminder) {
+            return res.status(404).json({ error: 'Reminder not found' });
+        }
+        if (!canAccessReminder(existingReminder, req.user)) {
+            return res.status(403).json({ error: 'Permission denied' });
+        }
+
+        const updates = pickFields(req.body, ALLOWED_REMINDER_FIELDS);
+        if (!isAdmin) {
+            delete updates.assigned_to;
+        }
+        if (Object.keys(updates).length === 0) {
+            return res.status(400).json({ error: 'No valid update fields provided.' });
+        }
 
         if (supabase) {
             try {
                 const { error: updErr } = await supabase.from('reminders').update(updates).eq('id', id);
                 if (updErr) console.warn('Supabase reminders update failed:', updErr.message);
-            } catch (e) {}
+            } catch (e) { }
         }
 
-        const list = getLocalReminders();
-        const index = list.findIndex(r => r.id === id || r.id == id);
-        if (index !== -1) {
-            list[index] = { ...list[index], ...updates };
+        if (localIndex !== -1) {
+            list[localIndex] = { ...list[localIndex], ...updates };
             saveLocalReminders(list);
 
-            if (updates.status === 'Completed' && list[index].lead_id && supabase) {
+            if (updates.status === 'Completed' && list[localIndex].lead_id && supabase) {
                 try {
                     const { error: hErr } = await supabase.from('lead_history').insert([{
-                        lead_id: list[index].lead_id,
-                        action: `✅ Follow-up Reminder completed: "${list[index].note}" by ${req.user.username}`
+                        lead_id: list[localIndex].lead_id,
+                        action: `✅ Follow-up Reminder completed: "${list[localIndex].note}" by ${req.user.username}`
                     }]);
                     if (hErr) console.warn('History log for reminder completion failed:', hErr.message);
-                } catch (e) {}
+                } catch (e) { }
             }
         }
 
         res.json({ success: true });
     } catch (err) {
         console.error('PUT Reminder Error:', err);
-        res.status(500).json({ error: err.message });
+        res.status(500).json({ error: 'Failed to update reminder.' });
     }
 });
 
 app.delete('/api/admin/reminders/:id', authenticateToken, async (req, res) => {
     try {
         const id = req.params.id;
+        let list = getLocalReminders();
+        let existingReminder = list.find(r => r.id === id || String(r.id) === String(id)) || null;
+
+        if (supabase) {
+            try {
+                const { data: dbRem } = await supabase.from('reminders').select('*').eq('id', id).maybeSingle();
+                if (dbRem) existingReminder = dbRem;
+            } catch (e) { }
+        }
+
+        if (!existingReminder) {
+            return res.status(404).json({ error: 'Reminder not found' });
+        }
+        if (!canAccessReminder(existingReminder, req.user)) {
+            return res.status(403).json({ error: 'Permission denied' });
+        }
+
         if (supabase) {
             try {
                 const { error: delErr } = await supabase.from('reminders').delete().eq('id', id);
                 if (delErr) console.warn('Supabase reminders delete failed:', delErr.message);
-            } catch (e) {}
+            } catch (e) { }
         }
 
-        let list = getLocalReminders();
-        list = list.filter(r => r.id !== id && r.id != id);
+        list = list.filter(r => r.id !== id && String(r.id) !== String(id));
         saveLocalReminders(list);
 
         res.json({ success: true });
     } catch (err) {
         console.error('DELETE Reminder Error:', err);
-        res.status(500).json({ error: err.message });
+        res.status(500).json({ error: 'Failed to delete reminder.' });
     }
 });
 
-// Users/Assignees Mapping
-app.get('/api/admin/users', authenticateToken, async (req, res) => {
+// Users/Assignees Mapping (admin only)
+app.get('/api/admin/users', authenticateToken, requireAdmin, async (req, res) => {
     try {
         const { data, error } = await supabase.from('users_view').select('*');
         if (error) throw error;
         res.json(data || []);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[GET /api/admin/users Error]:', err);
+        res.status(500).json({ error: 'Failed to load users.' });
     }
 });
 
@@ -2773,7 +3346,8 @@ app.get('/api/admin/custom-requests', authenticateToken, requireAdmin, async (re
         if (error) throw error;
         res.json(data || []);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[GET /api/admin/custom-requests Error]:', err);
+        res.status(500).json({ error: 'Failed to load custom requests.' });
     }
 });
 
@@ -2783,7 +3357,8 @@ app.delete('/api/admin/custom-requests/:id', authenticateToken, requireAdmin, as
         if (error) throw error;
         res.json({ success: true });
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[DELETE /api/admin/custom-requests Error]:', err);
+        res.status(500).json({ error: 'Failed to delete custom request.' });
     }
 });
 
@@ -2794,7 +3369,8 @@ app.get('/api/admin/discount-registrations', authenticateToken, requireAdmin, as
         if (error) throw error;
         res.json(data || []);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[GET /api/admin/discount-registrations Error]:', err);
+        res.status(500).json({ error: 'Failed to load discount registrations.' });
     }
 });
 
@@ -2804,26 +3380,41 @@ app.delete('/api/admin/discount-registrations/:id', authenticateToken, requireAd
         if (error) throw error;
         res.json({ success: true });
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[DELETE /api/admin/discount-registrations Error]:', err);
+        res.status(500).json({ error: 'Failed to delete discount registration.' });
     }
 });
 
 // Blogs CRUD
+const ALLOWED_BLOG_FIELDS = ['title', 'author', 'content', 'image_url', 'slug', 'meta_description'];
+
 app.get('/api/admin/blogs', authenticateToken, async (req, res) => {
     try {
-        if (!supabase) return res.status(500).json({ error: 'Supabase client not initialized' });
+        if (!supabase) return res.status(500).json({ error: 'Database service unavailable' });
         const { data, error } = await supabase.from('blogs').select('*').order('created_at', { ascending: false });
         if (error) throw error;
         res.json(data || []);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[GET /api/admin/blogs Error]:', err);
+        res.status(500).json({ error: 'Failed to load blogs.' });
     }
 });
 
 app.post('/api/admin/blogs', authenticateToken, async (req, res) => {
     try {
-        if (!supabase) return res.status(500).json({ error: 'Supabase client not initialized' });
-        const blogsToInsert = Array.isArray(req.body) ? req.body : [req.body];
+        if (!supabase) return res.status(500).json({ error: 'Database service unavailable' });
+        const rawList = Array.isArray(req.body) ? req.body : [req.body];
+        const blogsToInsert = rawList.map(b => {
+            const clean = pickFields(b, ALLOWED_BLOG_FIELDS);
+            if (clean.content) clean.content = sanitizeBlogHtml(clean.content);
+            if (clean.slug) clean.slug = sanitizeSlugStrict(clean.slug) || slugify(clean.title || 'article');
+            return clean;
+        }).filter(b => b.title);
+
+        if (blogsToInsert.length === 0) {
+            return res.status(400).json({ error: 'Blog title and valid fields are required.' });
+        }
+
         const { data, error } = await supabase.from('blogs').insert(blogsToInsert).select();
         if (error) throw error;
         res.status(201).json(data || { success: true });
@@ -2831,89 +3422,115 @@ app.post('/api/admin/blogs', authenticateToken, async (req, res) => {
         if (data && data.length > 0) {
             const urls = data
                 .filter(b => b.slug)
-                .map(b => `https://rudraanshyatra.com/blog/${b.slug}`);
+                .map(b => `https://rudraanshyatra.com/blog/${sanitizeSlugStrict(b.slug)}`);
             if (urls.length > 0) {
                 urls.push('https://rudraanshyatra.com/blogs');
-                pingIndexNow(urls).catch(() => {});
+                pingIndexNow(urls).catch(() => { });
             }
         }
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[POST /api/admin/blogs Error]:', err);
+        res.status(500).json({ error: 'Failed to save blog article.' });
     }
 });
 
 app.put('/api/admin/blogs/:id', authenticateToken, async (req, res) => {
     try {
-        if (!supabase) return res.status(500).json({ error: 'Supabase client not initialized' });
-        const { data, error } = await supabase.from('blogs').update(req.body).eq('id', req.params.id).select();
+        if (!supabase) return res.status(500).json({ error: 'Database service unavailable' });
+        const safeBlog = pickFields(req.body, ALLOWED_BLOG_FIELDS);
+        if (safeBlog.content) safeBlog.content = sanitizeBlogHtml(safeBlog.content);
+        if (safeBlog.slug) safeBlog.slug = sanitizeSlugStrict(safeBlog.slug) || slugify(safeBlog.title || 'article');
+        if (Object.keys(safeBlog).length === 0) {
+            return res.status(400).json({ error: 'No valid blog fields provided.' });
+        }
+
+        const { data, error } = await supabase.from('blogs').update(safeBlog).eq('id', req.params.id).select();
         if (error) throw error;
         res.json(data || { success: true });
         // Ping Bing/ChatGPT IndexNow for instant re-indexing of updated blog
         if (data && data.length > 0 && data[0].slug) {
             pingIndexNow([
-                `https://rudraanshyatra.com/blog/${data[0].slug}`,
+                `https://rudraanshyatra.com/blog/${sanitizeSlugStrict(data[0].slug)}`,
                 'https://rudraanshyatra.com/blogs'
-            ]).catch(() => {});
+            ]).catch(() => { });
         }
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[PUT /api/admin/blogs Error]:', err);
+        res.status(500).json({ error: 'Failed to update blog article.' });
     }
 });
 
-app.delete('/api/admin/blogs/:id', authenticateToken, async (req, res) => {
+app.delete('/api/admin/blogs/:id', authenticateToken, requireAdmin, async (req, res) => {
     try {
-        if (!supabase) return res.status(500).json({ error: 'Supabase client not initialized' });
+        if (!supabase) return res.status(500).json({ error: 'Database service unavailable' });
         const { error } = await supabase.from('blogs').delete().eq('id', req.params.id);
         if (error) throw error;
         res.json({ success: true });
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[DELETE /api/admin/blogs Error]:', err);
+        res.status(500).json({ error: 'Failed to delete blog article.' });
     }
 });
 
 // Gallery CRUD
+const ALLOWED_GALLERY_FIELDS = ['image_url', 'caption', 'category'];
+
 app.get('/api/admin/gallery', authenticateToken, async (req, res) => {
     try {
-        if (!supabase) return res.status(500).json({ error: 'Supabase client not initialized' });
+        if (!supabase) return res.status(500).json({ error: 'Database service unavailable' });
         const { data, error } = await supabase.from('gallery').select('*').order('created_at', { ascending: false });
         if (error) throw error;
         res.json(data || []);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[GET /api/admin/gallery Error]:', err);
+        res.status(500).json({ error: 'Failed to load gallery.' });
     }
 });
 
 app.post('/api/admin/gallery', authenticateToken, async (req, res) => {
     try {
-        if (!supabase) return res.status(500).json({ error: 'Supabase client not initialized' });
-        const itemsToInsert = Array.isArray(req.body) ? req.body : [req.body];
+        if (!supabase) return res.status(500).json({ error: 'Database service unavailable' });
+        const rawItems = Array.isArray(req.body) ? req.body : [req.body];
+        const itemsToInsert = rawItems
+            .map(i => pickFields(i, ALLOWED_GALLERY_FIELDS))
+            .filter(i => i.image_url);
+        if (itemsToInsert.length === 0) {
+            return res.status(400).json({ error: 'image_url is required.' });
+        }
         const { data, error } = await supabase.from('gallery').insert(itemsToInsert).select();
         if (error) throw error;
         res.status(201).json(data || { success: true });
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[POST /api/admin/gallery Error]:', err);
+        res.status(500).json({ error: 'Failed to save gallery item.' });
     }
 });
 
 app.put('/api/admin/gallery/:id', authenticateToken, async (req, res) => {
     try {
-        if (!supabase) return res.status(500).json({ error: 'Supabase client not initialized' });
-        const { data, error } = await supabase.from('gallery').update(req.body).eq('id', req.params.id).select();
+        if (!supabase) return res.status(500).json({ error: 'Database service unavailable' });
+        const safeGallery = pickFields(req.body, ALLOWED_GALLERY_FIELDS);
+        if (Object.keys(safeGallery).length === 0) {
+            return res.status(400).json({ error: 'No valid gallery fields provided.' });
+        }
+        const { data, error } = await supabase.from('gallery').update(safeGallery).eq('id', req.params.id).select();
         if (error) throw error;
         res.json(data || { success: true });
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[PUT /api/admin/gallery Error]:', err);
+        res.status(500).json({ error: 'Failed to update gallery item.' });
     }
 });
 
-app.delete('/api/admin/gallery/:id', authenticateToken, async (req, res) => {
+app.delete('/api/admin/gallery/:id', authenticateToken, requireAdmin, async (req, res) => {
     try {
-        if (!supabase) return res.status(500).json({ error: 'Supabase client not initialized' });
+        if (!supabase) return res.status(500).json({ error: 'Database service unavailable' });
         const { error } = await supabase.from('gallery').delete().eq('id', req.params.id);
         if (error) throw error;
         res.json({ success: true });
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[DELETE /api/admin/gallery Error]:', err);
+        res.status(500).json({ error: 'Failed to delete gallery item.' });
     }
 });
 
@@ -2921,22 +3538,21 @@ app.delete('/api/admin/gallery/:id', authenticateToken, async (req, res) => {
 app.get('/api/admin/profile', authenticateToken, async (req, res) => {
     try {
         if (!supabase) {
-            return res.status(500).json({ error: 'Supabase client not initialized' });
+            return res.status(500).json({ error: 'Database service unavailable' });
         }
         const { data, error } = await supabase
             .from('staff_credentials')
-            .select('*')
+            .select('id, username, role, uuid_mapping, name, phone, email, designation, photo')
             .eq('id', req.user.id)
             .maybeSingle();
 
         if (error) throw error;
         if (!data) return res.status(404).json({ error: 'Profile not found' });
 
-        // Mask passcode hash for safety
-        const profile = { ...data, passcode: '********' };
-        res.json(profile);
+        res.json({ ...data, passcode: '********' });
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[GET /api/admin/profile Error]:', err);
+        res.status(500).json({ error: 'Failed to load profile.' });
     }
 });
 
@@ -2944,7 +3560,7 @@ app.get('/api/admin/profile', authenticateToken, async (req, res) => {
 app.get('/api/admin/staff-mapping', authenticateToken, async (req, res) => {
     try {
         if (!supabase) {
-            return res.status(500).json({ error: 'Supabase client not initialized' });
+            return res.status(500).json({ error: 'Database service unavailable' });
         }
         const { data, error } = await supabase
             .from('staff_credentials')
@@ -2954,123 +3570,178 @@ app.get('/api/admin/staff-mapping', authenticateToken, async (req, res) => {
         if (error) throw error;
         res.json(data || []);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[GET /api/admin/staff-mapping Error]:', err);
+        res.status(500).json({ error: 'Failed to load staff mapping.' });
     }
 });
 
-// Credentials CRUD
-app.get('/api/admin/credentials', authenticateToken, async (req, res) => {
+// Credentials CRUD (Admin-only list/create/delete; masked passcode on list)
+const ALLOWED_CREDENTIAL_ADMIN_FIELDS = ['username', 'passcode', 'role', 'uuid_mapping', 'name', 'phone', 'email', 'designation', 'photo'];
+const ALLOWED_CREDENTIAL_SELF_FIELDS = ['passcode', 'name', 'phone', 'email', 'photo'];
+
+app.get('/api/admin/credentials', authenticateToken, requireAdmin, async (req, res) => {
     try {
-        const { data, error } = await supabase.from('staff_credentials').select('*').order('username', { ascending: true });
+        const { data, error } = await supabase
+            .from('staff_credentials')
+            .select('id, username, role, uuid_mapping, name, phone, email, designation, photo, created_at')
+            .order('username', { ascending: true });
         if (error) throw error;
-        res.json(data || []);
+        const safeRows = (data || []).map(row => ({
+            ...row,
+            passcode: '********',
+            is_hashed: true
+        }));
+        res.json(safeRows);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[GET /api/admin/credentials Error]:', err);
+        res.status(500).json({ error: 'Failed to load credentials.' });
     }
 });
 
 app.post('/api/admin/credentials', authenticateToken, requireAdmin, async (req, res) => {
     try {
-        const credentialData = { ...req.body };
-        if (credentialData.passcode) {
-            credentialData.passcode = await bcrypt.hash(credentialData.passcode.toString().trim(), 12);
+        const credentialData = pickFields(req.body, ALLOWED_CREDENTIAL_ADMIN_FIELDS);
+        if (!credentialData.username || !credentialData.passcode) {
+            return res.status(400).json({ error: 'Username and passcode are required.' });
         }
+        const cleanPass = String(credentialData.passcode).trim();
+        if (cleanPass.length < 6) {
+            return res.status(400).json({ error: 'Passcode must be at least 6 characters.' });
+        }
+        credentialData.username = String(credentialData.username).trim().toLowerCase().slice(0, 64);
+        credentialData.role = credentialData.role === 'admin' ? 'admin' : 'staff';
+        credentialData.passcode = await bcrypt.hash(cleanPass, 12);
+
         const { error } = await supabase.from('staff_credentials').insert([credentialData]);
         if (error) throw error;
         res.status(201).json({ success: true });
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[POST /api/admin/credentials Error]:', err);
+        res.status(500).json({ error: 'Failed to create credential.' });
     }
 });
 
 app.put('/api/admin/credentials/:id', authenticateToken, async (req, res) => {
     try {
-        const isSelf = req.user.id === req.params.id;
+        const isSelf = String(req.user.id) === String(req.params.id);
         const isAdmin = req.user.role === 'admin';
         if (!isSelf && !isAdmin) {
             return res.status(403).json({ error: 'Permission denied' });
         }
 
-        const updates = { ...req.body };
-        if (!isAdmin) {
-            delete updates.role;
-            delete updates.uuid_mapping;
-            delete updates.username;
+        const updates = pickFields(
+            req.body,
+            isAdmin ? ALLOWED_CREDENTIAL_ADMIN_FIELDS : ALLOWED_CREDENTIAL_SELF_FIELDS
+        );
+
+        if (isAdmin && updates.role !== undefined) {
+            updates.role = updates.role === 'admin' ? 'admin' : 'staff';
+        }
+        if (isAdmin && updates.username !== undefined) {
+            updates.username = String(updates.username).trim().toLowerCase().slice(0, 64);
         }
 
         if (updates.passcode === '********' || !updates.passcode) {
             delete updates.passcode;
         } else {
-            const isAlreadyHashed = updates.passcode.startsWith('$2a$') || updates.passcode.startsWith('$2b$');
-            if (!isAlreadyHashed) {
-                updates.passcode = await bcrypt.hash(updates.passcode.toString().trim(), 12);
+            const rawPass = String(updates.passcode).trim();
+            if (rawPass.length < 6) {
+                return res.status(400).json({ error: 'Passcode must be at least 6 characters.' });
             }
+            updates.passcode = await bcrypt.hash(rawPass, 12);
+        }
+
+        if (Object.keys(updates).length === 0) {
+            return res.status(400).json({ error: 'No valid credential fields provided.' });
         }
 
         const { error } = await supabase.from('staff_credentials').update(updates).eq('id', req.params.id);
         if (error) throw error;
+        invalidateAuthUserCache(req.params.id);
         res.json({ success: true });
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[PUT /api/admin/credentials Error]:', err);
+        res.status(500).json({ error: 'Failed to update credential.' });
     }
 });
 
 app.delete('/api/admin/credentials/:id', authenticateToken, requireAdmin, async (req, res) => {
     try {
+        if (String(req.user.id) === String(req.params.id)) {
+            return res.status(400).json({ error: 'You cannot delete your own active administrator account.' });
+        }
         const { error } = await supabase.from('staff_credentials').delete().eq('id', req.params.id);
         if (error) throw error;
+        invalidateAuthUserCache(req.params.id);
         res.json({ success: true });
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('[DELETE /api/admin/credentials Error]:', err);
+        res.status(500).json({ error: 'Failed to delete credential.' });
     }
 });
 
-// Secure image upload streaming endpoint
+// Secure image upload streaming endpoint (validated MIME + magic bytes + allowlisted bucket/folder)
 app.post('/api/admin/upload', authenticateToken, upload.single('file'), async (req, res) => {
     if (!req.file) {
         return res.status(400).json({ error: 'No file provided' });
     }
-    
-    const bucket = req.body.bucket || 'blog-images';
-    const folder = req.body.folder ? req.body.folder + '/' : '';
-    const fileExt = req.file.originalname.split('.').pop();
-    const fileName = `${folder}file_${Date.now()}_${Math.floor(Math.random() * 1000)}.${fileExt}`;
+
+    const mime = String(req.file.mimetype || '').toLowerCase();
+    const fileExt = ALLOWED_IMAGE_MIMES.get(mime);
+    if (!fileExt || !hasValidImageSignature(req.file.buffer, mime)) {
+        return res.status(400).json({ error: 'Invalid or unsupported image file. Allowed types: JPG, PNG, WebP, GIF.' });
+    }
+
+    const requestedBucket = String(req.body.bucket || 'blog-images').trim();
+    if (!ALLOWED_UPLOAD_BUCKETS.has(requestedBucket)) {
+        return res.status(400).json({ error: 'Invalid storage bucket.' });
+    }
+
+    const rawFolder = String(req.body.folder || '').trim();
+    const safeFolder = rawFolder.replace(/[^a-zA-Z0-9_-]/g, '');
+    const folderPrefix = safeFolder ? `${safeFolder}/` : '';
+    const fileName = `${folderPrefix}file_${Date.now()}_${Math.floor(Math.random() * 1000)}.${fileExt}`;
 
     try {
         if (!supabase) {
-            return res.status(500).json({ error: 'Supabase client not initialized' });
+            return res.status(500).json({ error: 'Database service unavailable' });
         }
 
         const { error } = await supabase.storage
-            .from(bucket)
+            .from(requestedBucket)
             .upload(fileName, req.file.buffer, {
-                contentType: req.file.mimetype,
+                contentType: mime,
                 cacheControl: '3600',
-                upsert: true
+                upsert: false
             });
 
         if (error) throw error;
 
         const { data: urlData } = supabase.storage
-            .from(bucket)
+            .from(requestedBucket)
             .getPublicUrl(fileName);
 
         res.json({ publicUrl: urlData.publicUrl });
     } catch (err) {
         console.error('File upload error:', err);
-        res.status(500).json({ error: err.message });
+        res.status(500).json({ error: 'File upload failed.' });
     }
 });
 
 // ==========================================
-// BILLING & PAYMENT TRACKING API ENDPOINTS
+// BILLING & PAYMENT TRACKING API ENDPOINTS (Admin Only)
 // ==========================================
+const ALLOWED_BILL_FIELDS = [
+    'booking_id', 'booking_uuid', 'customer_name', 'customer_phone', 'customer_email',
+    'group_size', 'tour_start_date', 'package_name', 'pickup_point', 'total_package_amount',
+    'discount', 'payments_received', 'balance_remaining', 'payment_status'
+];
 
 // 1. Fetch all billing records with optional search & status filter
-app.get('/api/billing', authenticateToken, async (req, res) => {
+app.get('/api/billing', authenticateToken, requireAdmin, async (req, res) => {
     try {
         if (!supabase) {
-            return res.status(500).json({ error: 'Supabase client not initialized' });
+            return res.status(500).json({ error: 'Database service unavailable' });
         }
         const { search, status } = req.query;
         let query = supabase.from('booking_bills').select('*');
@@ -3086,27 +3757,27 @@ app.get('/api/billing', authenticateToken, async (req, res) => {
         let result = data || [];
         if (search) {
             const term = search.toLowerCase().trim();
-            result = result.filter(bill => 
-                bill.customer_name.toLowerCase().includes(term) || 
-                bill.booking_id.toLowerCase().includes(term)
+            result = result.filter(bill =>
+                (bill.customer_name || '').toLowerCase().includes(term) ||
+                (bill.booking_id || '').toLowerCase().includes(term)
             );
         }
 
         res.json(result);
     } catch (err) {
         console.error('API GET Billing Error:', err);
-        res.status(500).json({ error: err.message });
+        res.status(500).json({ error: 'Failed to load billing records.' });
     }
 });
 
-// 2. Create a new billing record
-app.post('/api/billing', authenticateToken, async (req, res) => {
+// 2. Create a new billing record (Admin Only)
+app.post('/api/billing', authenticateToken, requireAdmin, async (req, res) => {
     try {
         if (!supabase) {
-            return res.status(500).json({ error: 'Supabase client not initialized' });
+            return res.status(500).json({ error: 'Database service unavailable' });
         }
 
-        // Support direct table insert format (e.g. from mock client)
+        // Support direct table insert format with strict sanitization & amount validation
         let directBills = null;
         if (Array.isArray(req.body)) {
             directBills = req.body;
@@ -3115,14 +3786,34 @@ app.post('/api/billing', authenticateToken, async (req, res) => {
         }
 
         if (directBills && directBills.length > 0) {
+            const sanitizedBills = [];
+            for (const raw of directBills) {
+                const bill = pickFields(raw, ALLOWED_BILL_FIELDS);
+                const gross = parseFloat(bill.total_package_amount);
+                const disc = parseFloat(bill.discount || 0);
+                if (isNaN(gross) || gross <= 0 || isNaN(disc) || disc < 0 || disc > gross) {
+                    return res.status(400).json({ error: 'Invalid total_package_amount or discount value.' });
+                }
+                const payments = Array.isArray(bill.payments_received)
+                    ? bill.payments_received.filter(p => p && parseFloat(p.amountPaid) > 0)
+                    : [];
+                const paid = payments.reduce((sum, p) => sum + parseFloat(p.amountPaid), 0);
+                const net = Math.max(0, gross - disc);
+                bill.total_package_amount = gross;
+                bill.discount = disc;
+                bill.payments_received = payments;
+                bill.balance_remaining = bill.payment_status === 'Cancelled' ? 0 : Math.max(0, net - paid);
+                sanitizedBills.push(bill);
+            }
+
             const { data, error } = await supabase
                 .from('booking_bills')
-                .insert(directBills)
+                .insert(sanitizedBills)
                 .select();
             if (error) throw error;
 
             // Sync date, travelers, pickup point to bookings table
-            for (const b of directBills) {
+            for (const b of sanitizedBills) {
                 if (b.booking_id) {
                     try {
                         const bkSync = {};
@@ -3141,10 +3832,10 @@ app.post('/api/billing', authenticateToken, async (req, res) => {
             return res.status(201).json(data);
         }
 
-        const { 
-            bookingId, 
-            customerDetails, 
-            packageName, 
+        const {
+            bookingId,
+            customerDetails,
+            packageName,
             totalPackageAmount,
             initialPayment
         } = req.body;
@@ -3172,7 +3863,7 @@ app.post('/api/billing', authenticateToken, async (req, res) => {
         }
 
         const totalPaid = payments.reduce((sum, p) => sum + p.amountPaid, 0);
-        const balanceRemaining = amount - totalPaid;
+        const balanceRemaining = Math.max(0, amount - totalPaid);
 
         let paymentStatus = 'Pending';
         if (totalPaid > 0) {
@@ -3184,7 +3875,7 @@ app.post('/api/billing', authenticateToken, async (req, res) => {
             customer_name: customerDetails.name,
             customer_phone: customerDetails.phone,
             customer_email: customerDetails.email || '',
-            group_size: parseInt(customerDetails.groupSize) || 1,
+            group_size: parseInt(customerDetails.groupSize, 10) || 1,
             tour_start_date: customerDetails.tourStartDate,
             package_name: packageName,
             total_package_amount: amount,
@@ -3219,15 +3910,15 @@ app.post('/api/billing', authenticateToken, async (req, res) => {
         res.status(201).json(data);
     } catch (err) {
         console.error('API POST Billing Error:', err);
-        res.status(500).json({ error: err.message });
+        res.status(500).json({ error: 'Failed to create billing record.' });
     }
 });
 
-// 3. Log a new payment transaction on an existing bill
-app.post('/api/billing/:id/payment', authenticateToken, async (req, res) => {
+// 3. Log a new payment transaction on an existing bill (Admin Only)
+app.post('/api/billing/:id/payment', authenticateToken, requireAdmin, async (req, res) => {
     try {
         if (!supabase) {
-            return res.status(500).json({ error: 'Supabase client not initialized' });
+            return res.status(500).json({ error: 'Database service unavailable' });
         }
 
         const billId = req.params.id;
@@ -3248,6 +3939,10 @@ app.post('/api/billing/:id/payment', authenticateToken, async (req, res) => {
             return res.status(404).json({ error: 'Billing record not found' });
         }
 
+        if (bill.payment_status === 'Cancelled') {
+            return res.status(400).json({ error: 'Cannot record payment on a cancelled booking bill.' });
+        }
+
         const receiptId = 'REC-' + Date.now() + Math.floor(Math.random() * 10);
         const newPayment = {
             receiptId,
@@ -3257,10 +3952,10 @@ app.post('/api/billing/:id/payment', authenticateToken, async (req, res) => {
             paymentType: paymentType || 'Second Installment'
         };
 
-        const discount = parseFloat(bill.discount || 0);
-        const netAmount = parseFloat(bill.total_package_amount) - discount;
+        const discount = Math.max(0, parseFloat(bill.discount || 0));
+        const netAmount = Math.max(0, parseFloat(bill.total_package_amount || 0) - discount);
         const updatedPayments = [...(bill.payments_received || []), newPayment];
-        const totalPaid = updatedPayments.reduce((sum, p) => sum + p.amountPaid, 0);
+        const totalPaid = updatedPayments.reduce((sum, p) => sum + (parseFloat(p.amountPaid) || 0), 0);
         const newBalance = Math.max(0, netAmount - totalPaid);
 
         let newStatus = 'Pending';
@@ -3335,12 +4030,24 @@ app.post('/api/billing/:id/payment', authenticateToken, async (req, res) => {
     }
 });
 
-// 4. Generate non-GST Bill of Supply PDF using PDFKit
-app.get('/api/billing/:id/pdf', async (req, res) => {
+// 4. Generate non-GST Bill of Supply PDF using PDFKit (Admin JWT OR scoped signed receipt token)
+app.get('/api/billing/:id/pdf', (req, res, next) => {
+    if (typeof req.query.token === 'string' && req.query.token.trim()) {
+        return next();
+    }
+    return authenticateToken(req, res, () => requireAdmin(req, res, next));
+}, async (req, res) => {
     try {
+        const receiptToken = typeof req.query.token === 'string' ? req.query.token.trim() : '';
+        const authorizedViaAdmin = Boolean(req.user && req.user.role === 'admin');
+
+        if (!authorizedViaAdmin && !receiptToken) {
+            return res.status(401).send('Authentication required to download invoice');
+        }
+
         const db = getSupabase();
         if (!db) {
-            return res.status(500).send('Supabase client not initialized');
+            return res.status(500).send('Database service unavailable');
         }
 
         const billId = req.params.id;
@@ -3350,16 +4057,21 @@ app.get('/api/billing/:id/pdf', async (req, res) => {
             .eq('id', billId)
             .single();
 
-        if (error || !bill) {
+        if (!authorizedViaAdmin) {
+            if (error || !bill || !verifyPdfToken(receiptToken, bill.id, bill.booking_id)) {
+                return res.status(403).send('Invalid or expired invoice access token');
+            }
+        } else if (error || !bill) {
             return res.status(404).send('Invoice not found');
         }
 
+        const safeFileBookingId = String(bill.booking_id || 'Bill').replace(/[^a-zA-Z0-9_-]/g, '');
         const doc = new PDFDocument({ margin: 0, size: 'A4' });
         const chunks = [];
         doc.on('data', chunk => chunks.push(chunk));
         doc.on('end', () => {
             const pdfBuffer = Buffer.concat(chunks);
-            res.setHeader('Content-Disposition', `attachment; filename="Invoice_${bill.booking_id}.pdf"`);
+            res.setHeader('Content-Disposition', `attachment; filename="Invoice_${safeFileBookingId}.pdf"`);
             res.setHeader('Content-Type', 'application/pdf');
             res.setHeader('Content-Length', pdfBuffer.length);
             res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
@@ -3369,14 +4081,14 @@ app.get('/api/billing/:id/pdf', async (req, res) => {
         });
 
         // ─── DESIGN TOKENS ───────────────────────────────────────────────────
-        const navy      = '#0B1F3A';   // Deep navy – header bg, headings
-        const gold      = '#C9A84C';   // Rich gold – accents & highlights
+        const navy = '#0B1F3A';   // Deep navy – header bg, headings
+        const gold = '#C9A84C';   // Rich gold – accents & highlights
         const goldLight = '#F5E9C8';   // Pale gold – balance-due box bg
-        const white     = '#FFFFFF';
-        const ink       = '#1A2742';   // Dark body text
-        const slate     = '#5A6A7E';   // Muted body text / labels
-        const silver    = '#E8EDF4';   // Light rule / row separator
-        const rowAlt    = '#F7F9FC';   // Alternating table row bg
+        const white = '#FFFFFF';
+        const ink = '#1A2742';   // Dark body text
+        const slate = '#5A6A7E';   // Muted body text / labels
+        const silver = '#E8EDF4';   // Light rule / row separator
+        const rowAlt = '#F7F9FC';   // Alternating table row bg
         const redAccent = '#C0392B';   // Discount / negative amount
         const greenText = '#1A6B3A';   // Paid amounts
 
@@ -3410,7 +4122,7 @@ app.get('/api/billing/:id/pdf', async (req, res) => {
 
         const hrLine = (y, color = silver, lw = 0.75) => {
             doc.moveTo(gutter, y).lineTo(pageW - gutter, y)
-               .strokeColor(color).lineWidth(lw).stroke();
+                .strokeColor(color).lineWidth(lw).stroke();
         };
 
         const fmt = (num, decimals = 2) =>
@@ -3433,51 +4145,51 @@ app.get('/api/billing/:id/pdf', async (req, res) => {
 
         // Brand name
         doc.fillColor(white)
-           .font('Helvetica-Bold')
-           .fontSize(22)
-           .text('RUDRAANSH YATRA', gutter + 72, 22);
+            .font('Helvetica-Bold')
+            .fontSize(22)
+            .text('RUDRAANSH YATRA', gutter + 72, 22);
 
         doc.fillColor(gold)
-           .font('Helvetica-Oblique')
-           .fontSize(10)
-           .text('Connecting Souls to the Divine', gutter + 72, 47);
+            .font('Helvetica-Oblique')
+            .fontSize(10)
+            .text('Connecting Souls to the Divine', gutter + 72, 47);
 
         // Tagline separator line
         doc.moveTo(gutter + 72, 62).lineTo(gutter + 72 + 170, 62)
-           .strokeColor(gold).lineWidth(0.5).stroke();
+            .strokeColor(gold).lineWidth(0.5).stroke();
 
         // Contact block on right
         doc.fillColor('#A8BBCF')
-           .font('Helvetica')
-           .fontSize(7.5)
-           .text('1st Floor Above Maniram Punetha & Sons,', pageW - gutter - 220, 20, { align: 'right', width: 220 })
-           .text('Simalgair Bazaar, Pithoragarh, Uttarakhand – 262501', pageW - gutter - 220, 31, { align: 'right', width: 220 });
+            .font('Helvetica')
+            .fontSize(7.5)
+            .text('1st Floor Above Maniram Punetha & Sons,', pageW - gutter - 220, 20, { align: 'right', width: 220 })
+            .text('Simalgair Bazaar, Pithoragarh, Uttarakhand – 262501', pageW - gutter - 220, 31, { align: 'right', width: 220 });
 
         doc.fillColor(gold)
-           .font('Helvetica-Bold')
-           .fontSize(8)
-           .text('+91 7617617651', pageW - gutter - 220, 46, { align: 'right', width: 220 })
-           .fillColor('#A8BBCF')
-           .font('Helvetica')
-           .fontSize(7.5)
-           .text('info@rudraanshyatra.com', pageW - gutter - 220, 57, { align: 'right', width: 220 })
-           .text('www.rudraanshyatra.com', pageW - gutter - 220, 68, { align: 'right', width: 220 });
+            .font('Helvetica-Bold')
+            .fontSize(8)
+            .text('+91 7617617651', pageW - gutter - 220, 46, { align: 'right', width: 220 })
+            .fillColor('#A8BBCF')
+            .font('Helvetica')
+            .fontSize(7.5)
+            .text('info@rudraanshyatra.com', pageW - gutter - 220, 57, { align: 'right', width: 220 })
+            .text('www.rudraanshyatra.com', pageW - gutter - 220, 68, { align: 'right', width: 220 });
 
         // Invoice type badge bottom of header
         doc.save();
         doc.roundedRect(gutter, 82, 175, 20, 4).fillColor('#1D3557').fill();
         doc.restore();
         doc.fillColor(gold)
-           .font('Helvetica-Bold')
-           .fontSize(8)
-           .text('BILL OF SUPPLY  ·  NON-GST INVOICE', gutter + 8, 87.5);
+            .font('Helvetica-Bold')
+            .fontSize(8)
+            .text('BILL OF SUPPLY  ·  NON-GST INVOICE', gutter + 8, 87.5);
 
         // Invoice number & date on right side of header bar
         doc.fillColor('#A8BBCF')
-           .font('Helvetica')
-           .fontSize(7.5)
-           .text(`Invoice No: BILL-${bill.booking_id}`, pageW - gutter - 220, 82, { align: 'right', width: 220 })
-           .text(`Invoice Date: ${new Date(bill.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`, pageW - gutter - 220, 93, { align: 'right', width: 220 });
+            .font('Helvetica')
+            .fontSize(7.5)
+            .text(`Invoice No: BILL-${bill.booking_id}`, pageW - gutter - 220, 82, { align: 'right', width: 220 })
+            .text(`Invoice Date: ${new Date(bill.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`, pageW - gutter - 220, 93, { align: 'right', width: 220 });
 
         // ─── 2. BOOKING ID RIBBON ─────────────────────────────────────────────
         const ribbonY = headerH;
@@ -3486,38 +4198,38 @@ app.get('/api/billing/:id/pdf', async (req, res) => {
         doc.moveTo(0, ribbonY + 26).lineTo(pageW, ribbonY + 26).strokeColor(silver).lineWidth(1).stroke();
 
         doc.fillColor(slate)
-           .font('Helvetica')
-           .fontSize(8)
-           .text('BOOKING REFERENCE:', gutter, ribbonY + 8);
+            .font('Helvetica')
+            .fontSize(8)
+            .text('BOOKING REFERENCE:', gutter, ribbonY + 8);
 
         doc.fillColor(navy)
-           .font('Helvetica-Bold')
-           .fontSize(9)
-           .text(bill.booking_id, gutter + 115, ribbonY + 7);
+            .font('Helvetica-Bold')
+            .fontSize(9)
+            .text(bill.booking_id, gutter + 115, ribbonY + 7);
 
         // Dot separator
         doc.fillColor(silver)
-           .circle(gutter + 285, ribbonY + 13, 2).fill();
+            .circle(gutter + 285, ribbonY + 13, 2).fill();
 
         doc.fillColor(slate)
-           .font('Helvetica')
-           .fontSize(8)
-           .text('PAYMENT STATUS:', gutter + 298, ribbonY + 8);
+            .font('Helvetica')
+            .fontSize(8)
+            .text('PAYMENT STATUS:', gutter + 298, ribbonY + 8);
 
         const statusLabel = bill.payment_status || 'Pending';
         const statusColor = statusLabel === 'Fully Paid' ? '#1A6B3A' : statusLabel === 'Partially Paid' ? '#92400E' : statusLabel === 'Cancelled' ? '#DC2626' : '#7C3AED';
-        const statusBg    = statusLabel === 'Fully Paid' ? '#D1FAE5' : statusLabel === 'Partially Paid' ? '#FEF3C7' : statusLabel === 'Cancelled' ? '#FEE2E2' : '#EDE9FE';
-        const statusW     = doc.widthOfString(statusLabel, { fontSize: 8 }) + 16;
+        const statusBg = statusLabel === 'Fully Paid' ? '#D1FAE5' : statusLabel === 'Partially Paid' ? '#FEF3C7' : statusLabel === 'Cancelled' ? '#FEE2E2' : '#EDE9FE';
+        const statusW = doc.widthOfString(statusLabel, { fontSize: 8 }) + 16;
 
         drawRoundRect(gutter + 385, ribbonY + 5, statusW, 16, 3, statusBg, null);
         doc.fillColor(statusColor)
-           .font('Helvetica-Bold')
-           .fontSize(7.5)
-           .text(statusLabel, gutter + 393, ribbonY + 9);
+            .font('Helvetica-Bold')
+            .fontSize(7.5)
+            .text(statusLabel, gutter + 393, ribbonY + 9);
 
         // ─── 3. CLIENT + TOUR CARDS ───────────────────────────────────────────
         const cardsY = ribbonY + 26 + 16;
-        const halfW  = (contentW - 14) / 2;
+        const halfW = (contentW - 14) / 2;
 
         // Left card – Billed To
         drawRoundRect(gutter, cardsY, halfW, 90, 6, white, silver, 0.75);
@@ -3526,20 +4238,20 @@ app.get('/api/billing/:id/pdf', async (req, res) => {
         drawRect(gutter, cardsY, 3, 90, gold, null);
 
         doc.fillColor(slate)
-           .font('Helvetica-Bold')
-           .fontSize(7)
-           .text('BILLED TO', gutter + 14, cardsY + 12);
+            .font('Helvetica-Bold')
+            .fontSize(7)
+            .text('BILLED TO', gutter + 14, cardsY + 12);
 
         doc.fillColor(navy)
-           .font('Helvetica-Bold')
-           .fontSize(13)
-           .text(bill.customer_name || 'Guest', gutter + 14, cardsY + 24, { width: halfW - 20 });
+            .font('Helvetica-Bold')
+            .fontSize(13)
+            .text(bill.customer_name || 'Guest', gutter + 14, cardsY + 24, { width: halfW - 20 });
 
         const afterNameY = doc.y + 4;
         doc.fillColor(slate)
-           .font('Helvetica')
-           .fontSize(8)
-           .text(`Phone: ${bill.customer_phone || 'N/A'}`, gutter + 14, afterNameY, { width: halfW - 20 });
+            .font('Helvetica')
+            .fontSize(8)
+            .text(`Phone: ${bill.customer_phone || 'N/A'}`, gutter + 14, afterNameY, { width: halfW - 20 });
         doc.text(`Email: ${bill.customer_email || 'N/A'}`, gutter + 14, doc.y + 2, { width: halfW - 20 });
 
         // Right card – Tour Details
@@ -3548,35 +4260,35 @@ app.get('/api/billing/:id/pdf', async (req, res) => {
         drawRect(rightCardX, cardsY, 3, 90, gold, null);
 
         doc.fillColor(slate)
-           .font('Helvetica-Bold')
-           .fontSize(7)
-           .text('YATRA & TOUR DETAILS', rightCardX + 14, cardsY + 12);
+            .font('Helvetica-Bold')
+            .fontSize(7)
+            .text('YATRA & TOUR DETAILS', rightCardX + 14, cardsY + 12);
 
         doc.fillColor(navy)
-           .font('Helvetica-Bold')
-           .fontSize(12)
-           .text(bill.package_name || 'Yatra Package', rightCardX + 14, cardsY + 24, { width: halfW - 20 });
+            .font('Helvetica-Bold')
+            .fontSize(12)
+            .text(bill.package_name || 'Yatra Package', rightCardX + 14, cardsY + 24, { width: halfW - 20 });
 
         const afterPkgY = doc.y + 6;
         const startDateStr = new Date(bill.tour_start_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
         doc.fillColor(slate)
-           .font('Helvetica')
-           .fontSize(8)
-           .text(`Group Size:`, rightCardX + 14, afterPkgY, { continued: true, width: halfW - 20 })
-           .fillColor(ink).font('Helvetica-Bold')
-           .text(`  ${bill.group_size || 1} Pax`);
+            .font('Helvetica')
+            .fontSize(8)
+            .text(`Group Size:`, rightCardX + 14, afterPkgY, { continued: true, width: halfW - 20 })
+            .fillColor(ink).font('Helvetica-Bold')
+            .text(`  ${bill.group_size || 1} Pax`);
 
         doc.fillColor(slate).font('Helvetica').fontSize(8)
-           .text(`Travel / Reporting Date:`, rightCardX + 14, doc.y + 2, { continued: true, width: halfW - 20 })
-           .fillColor(ink).font('Helvetica-Bold')
-           .text(`  ${startDateStr}`);
+            .text(`Travel / Reporting Date:`, rightCardX + 14, doc.y + 2, { continued: true, width: halfW - 20 })
+            .fillColor(ink).font('Helvetica-Bold')
+            .text(`  ${startDateStr}`);
 
         if (bill.pickup_point) {
             doc.fillColor(slate).font('Helvetica').fontSize(8)
-               .text(`Pickup:`, rightCardX + 14, doc.y + 2, { continued: true, width: halfW - 20 })
-               .fillColor(ink).font('Helvetica-Bold')
-               .text(`  ${bill.pickup_point}`);
+                .text(`Pickup:`, rightCardX + 14, doc.y + 2, { continued: true, width: halfW - 20 })
+                .fillColor(ink).font('Helvetica-Bold')
+                .text(`  ${bill.pickup_point}`);
         }
 
         // ─── 4. BOOKING CHARGES TABLE ─────────────────────────────────────────
@@ -3584,26 +4296,26 @@ app.get('/api/billing/:id/pdf', async (req, res) => {
 
         // Section heading with gold rule
         doc.fillColor(navy).font('Helvetica-Bold').fontSize(10)
-           .text('BOOKING CHARGES', gutter, tblY);
+            .text('BOOKING CHARGES', gutter, tblY);
         doc.moveTo(gutter + 118, tblY + 7).lineTo(pageW - gutter, tblY + 7)
-           .strokeColor(gold).lineWidth(1).stroke();
+            .strokeColor(gold).lineWidth(1).stroke();
 
         // Table header
         const thY = tblY + 16;
         drawRect(gutter, thY, contentW, 22, navy, null);
 
         doc.fillColor(white).font('Helvetica-Bold').fontSize(8.5)
-           .text('Package Description', gutter + 12, thY + 7)
-           .text('Rate (INR)', pageW - gutter - 12, thY + 7, { align: 'right', width: 100 });
+            .text('Package Description', gutter + 12, thY + 7)
+            .text('Rate (INR)', pageW - gutter - 12, thY + 7, { align: 'right', width: 100 });
 
         // Table row
         const trY = thY + 22;
         drawRect(gutter, trY, contentW, 28, rowAlt, silver, 0.5);
 
         doc.fillColor(ink).font('Helvetica').fontSize(9)
-           .text(`Expedition Package: ${bill.package_name} (Group of ${bill.group_size} Pax)`, gutter + 12, trY + 9, { width: contentW - 130 });
+            .text(`Expedition Package: ${bill.package_name} (Group of ${bill.group_size} Pax)`, gutter + 12, trY + 9, { width: contentW - 130 });
         doc.fillColor(navy).font('Helvetica-Bold').fontSize(9)
-           .text(`₹ ${fmt(bill.total_package_amount)}`, pageW - gutter - 12, trY + 9, { align: 'right', width: 100 });
+            .text(`₹ ${fmt(bill.total_package_amount)}`, pageW - gutter - 12, trY + 9, { align: 'right', width: 100 });
 
         hrLine(trY + 28, silver, 0.5);
 
@@ -3611,24 +4323,24 @@ app.get('/api/billing/:id/pdf', async (req, res) => {
         const paySecY = trY + 28 + 18;
 
         doc.fillColor(navy).font('Helvetica-Bold').fontSize(10)
-           .text('PAYMENT HISTORY', gutter, paySecY);
+            .text('PAYMENT HISTORY', gutter, paySecY);
         doc.moveTo(gutter + 108, paySecY + 7).lineTo(pageW - gutter, paySecY + 7)
-           .strokeColor(gold).lineWidth(1).stroke();
+            .strokeColor(gold).lineWidth(1).stroke();
 
         const phY = paySecY + 16;
         drawRect(gutter, phY, contentW, 22, navy, null);
 
         const phCols = [
-            { label: 'Receipt ID',      x: gutter + 12,  w: 130 },
-            { label: 'Date',            x: gutter + 150,  w: 75  },
-            { label: 'Type',            x: gutter + 228,  w: 110 },
-            { label: 'Method',          x: gutter + 340,  w: 70  },
-            { label: 'Amount (INR)',     x: pageW - gutter - 12, w: 100, align: 'right' }
+            { label: 'Receipt ID', x: gutter + 12, w: 130 },
+            { label: 'Date', x: gutter + 150, w: 75 },
+            { label: 'Type', x: gutter + 228, w: 110 },
+            { label: 'Method', x: gutter + 340, w: 70 },
+            { label: 'Amount (INR)', x: pageW - gutter - 12, w: 100, align: 'right' }
         ];
 
         phCols.forEach(col => {
             doc.fillColor(white).font('Helvetica-Bold').fontSize(8)
-               .text(col.label, col.x, phY + 7, { width: col.w, align: col.align || 'left' });
+                .text(col.label, col.x, phY + 7, { width: col.w, align: col.align || 'left' });
         });
 
         const payments = bill.payments_received || [];
@@ -3637,7 +4349,7 @@ app.get('/api/billing/:id/pdf', async (req, res) => {
         if (payments.length === 0) {
             drawRect(gutter, curY, contentW, 24, rowAlt, silver, 0.5);
             doc.fillColor(slate).font('Helvetica-Oblique').fontSize(8.5)
-               .text('No payment transactions logged yet.', gutter + 12, curY + 7);
+                .text('No payment transactions logged yet.', gutter + 12, curY + 7);
             curY += 24;
         } else {
             payments.forEach((pay, idx) => {
@@ -3649,13 +4361,13 @@ app.get('/api/billing/:id/pdf', async (req, res) => {
                     : '—';
 
                 doc.fillColor(ink).font('Helvetica').fontSize(7.8)
-                   .text(pay.receiptId || '—',           gutter + 12,  curY + 7, { width: 130 })
-                   .text(payDate,                         gutter + 150, curY + 7, { width: 75  })
-                   .text(pay.paymentType || 'Advance',    gutter + 228, curY + 7, { width: 110 })
-                   .text(pay.paymentMode  || 'UPI',       gutter + 340, curY + 7, { width: 70  });
+                    .text(pay.receiptId || '—', gutter + 12, curY + 7, { width: 130 })
+                    .text(payDate, gutter + 150, curY + 7, { width: 75 })
+                    .text(pay.paymentType || 'Advance', gutter + 228, curY + 7, { width: 110 })
+                    .text(pay.paymentMode || 'UPI', gutter + 340, curY + 7, { width: 70 });
 
                 doc.fillColor(greenText).font('Helvetica-Bold').fontSize(8)
-                   .text(`₹ ${fmt(pay.amountPaid)}`, pageW - gutter - 12, curY + 7, { align: 'right', width: 100 });
+                    .text(`₹ ${fmt(pay.amountPaid)}`, pageW - gutter - 12, curY + 7, { align: 'right', width: 100 });
 
                 curY += 22;
             });
@@ -3670,20 +4382,20 @@ app.get('/api/billing/:id/pdf', async (req, res) => {
 
         // --- Terms column ---
         doc.fillColor(navy).font('Helvetica-Bold').fontSize(9)
-           .text('TERMS & CONDITIONS', gutter, summaryY);
+            .text('TERMS & CONDITIONS', gutter, summaryY);
         doc.moveTo(gutter + 133, summaryY + 6).lineTo(gutter + termColW, summaryY + 6)
-           .strokeColor(gold).lineWidth(0.75).stroke();
+            .strokeColor(gold).lineWidth(0.75).stroke();
 
         const terms = [
-            { t: 'Conduct',      d: 'Safety rules violators can be removed without refund.' },
-            { t: 'Damage',       d: 'Any loss/damage to hotels or homestays is chargeable.' },
-            { t: 'Belongings',   d: 'We are not responsible for loss or theft of items.' },
-            { t: 'Delays',       d: 'Not liable for delays due to weather or landslides.' },
-            { t: 'Amenities',    d: 'Facilities availability varies by location.' },
-            { t: 'Itinerary',    d: 'Plans subject to change due to weather or safety.' },
-            { t: 'Booking',      d: 'Confirmed bookings are non-refundable/non-cancellable.' },
-            { t: 'Cleanliness',  d: 'Maintain cleanliness and cooperate with team members.' },
-            { t: 'Spirit',       d: 'Travel responsibly, respect others, enjoy the journey.' }
+            { t: 'Conduct', d: 'Safety rules violators can be removed without refund.' },
+            { t: 'Damage', d: 'Any loss/damage to hotels or homestays is chargeable.' },
+            { t: 'Belongings', d: 'We are not responsible for loss or theft of items.' },
+            { t: 'Delays', d: 'Not liable for delays due to weather or landslides.' },
+            { t: 'Amenities', d: 'Facilities availability varies by location.' },
+            { t: 'Itinerary', d: 'Plans subject to change due to weather or safety.' },
+            { t: 'Booking', d: 'Confirmed bookings are non-refundable/non-cancellable.' },
+            { t: 'Cleanliness', d: 'Maintain cleanliness and cooperate with team members.' },
+            { t: 'Spirit', d: 'Travel responsibly, respect others, enjoy the journey.' }
         ];
 
         const termBoxH = terms.length * 14 + 14;
@@ -3692,28 +4404,28 @@ app.get('/api/billing/:id/pdf', async (req, res) => {
         let termItemY = summaryY + 20;
         terms.forEach(term => {
             doc.fillColor(navy).font('Helvetica-Bold').fontSize(6.5)
-               .text(`${term.t}:`, gutter + 8, termItemY, { continued: true, width: termColW - 16 })
-               .fillColor(slate).font('Helvetica').fontSize(6.5)
-               .text(` ${term.d}`, { width: termColW - 16 });
+                .text(`${term.t}:`, gutter + 8, termItemY, { continued: true, width: termColW - 16 })
+                .fillColor(slate).font('Helvetica').fontSize(6.5)
+                .text(` ${term.d}`, { width: termColW - 16 });
             termItemY += 14;
         });
 
         // --- Summary column ---
         const totalPackage = parseFloat(bill.total_package_amount || 0);
-        const discount     = parseFloat(bill.discount || 0);
-        const netAmount    = totalPackage - discount;
-        const isCancelled  = bill.payment_status === 'Cancelled';
-        const totalPaid    = payments.reduce((s, p) => s + parseFloat(p.amountPaid || 0), 0);
-        const balance      = isCancelled ? 0 : Math.max(0, netAmount - totalPaid);
+        const discount = parseFloat(bill.discount || 0);
+        const netAmount = totalPackage - discount;
+        const isCancelled = bill.payment_status === 'Cancelled';
+        const totalPaid = payments.reduce((s, p) => s + parseFloat(p.amountPaid || 0), 0);
+        const balance = isCancelled ? 0 : Math.max(0, netAmount - totalPaid);
 
         const summLineH = 22;
         let sY = summaryY;
 
         const drawSummaryRow = (label, value, labelCol, valCol, isBold = false) => {
             doc.fillColor(slate).font(isBold ? 'Helvetica-Bold' : 'Helvetica').fontSize(8.5)
-               .text(label, summColX, sY, { width: summColW * 0.58 });
+                .text(label, summColX, sY, { width: summColW * 0.58 });
             doc.fillColor(isBold ? navy : ink).font('Helvetica-Bold').fontSize(8.5)
-               .text(value, summColX + summColW * 0.58, sY, { align: 'right', width: summColW * 0.42 });
+                .text(value, summColX + summColW * 0.58, sY, { align: 'right', width: summColW * 0.42 });
             sY += summLineH;
         };
 
@@ -3722,24 +4434,24 @@ app.get('/api/billing/:id/pdf', async (req, res) => {
 
         if (discount > 0) {
             doc.fillColor(slate).font('Helvetica').fontSize(8.5)
-               .text('Discount:', summColX, sY, { width: summColW * 0.58 });
+                .text('Discount:', summColX, sY, { width: summColW * 0.58 });
             doc.fillColor(redAccent).font('Helvetica-Bold').fontSize(8.5)
-               .text(`– ₹ ${fmt(discount)}`, summColX + summColW * 0.58, sY, { align: 'right', width: summColW * 0.42 });
+                .text(`– ₹ ${fmt(discount)}`, summColX + summColW * 0.58, sY, { align: 'right', width: summColW * 0.42 });
             sY += summLineH;
             hrLine(sY - 6, silver, 0.4);
 
             doc.fillColor(slate).font('Helvetica').fontSize(8.5)
-               .text('Net Package Price:', summColX, sY, { width: summColW * 0.58 });
+                .text('Net Package Price:', summColX, sY, { width: summColW * 0.58 });
             doc.fillColor(ink).font('Helvetica-Bold').fontSize(8.5)
-               .text(`₹ ${fmt(netAmount)}`, summColX + summColW * 0.58, sY, { align: 'right', width: summColW * 0.42 });
+                .text(`₹ ${fmt(netAmount)}`, summColX + summColW * 0.58, sY, { align: 'right', width: summColW * 0.42 });
             sY += summLineH;
             hrLine(sY - 6, silver, 0.4);
         }
 
         doc.fillColor(slate).font('Helvetica').fontSize(8.5)
-           .text('Total Amount Paid:', summColX, sY, { width: summColW * 0.58 });
+            .text('Total Amount Paid:', summColX, sY, { width: summColW * 0.58 });
         doc.fillColor(greenText).font('Helvetica-Bold').fontSize(8.5)
-           .text(`₹ ${fmt(totalPaid)}`, summColX + summColW * 0.58, sY, { align: 'right', width: summColW * 0.42 });
+            .text(`₹ ${fmt(totalPaid)}`, summColX + summColW * 0.58, sY, { align: 'right', width: summColW * 0.42 });
         sY += summLineH + 6;
 
         // Balance Due box – premium design
@@ -3750,44 +4462,44 @@ app.get('/api/billing/:id/pdf', async (req, res) => {
         drawRoundRect(summColX, sY, summColW, balBoxH, 6, isCancelled ? '#FEE2E2' : goldLight, isCancelled ? '#EF4444' : gold, 1.5);
 
         doc.fillColor(isCancelled ? '#991B1B' : '#7A5C00').font('Helvetica').fontSize(8)
-           .text(isCancelled ? 'BALANCE DUE (BOOKING CANCELLED)' : 'BALANCE DUE', summColX + 12, sY + 8);
+            .text(isCancelled ? 'BALANCE DUE (BOOKING CANCELLED)' : 'BALANCE DUE', summColX + 12, sY + 8);
         doc.fillColor(isCancelled ? '#DC2626' : '#4A3500').font('Helvetica-Bold').fontSize(16)
-           .text(isCancelled ? '₹ 0 (Cleared)' : `₹ ${fmt(balance)}`, summColX + 12, sY + 18, { width: summColW - 24, align: 'right' });
+            .text(isCancelled ? '₹ 0 (Cleared)' : `₹ ${fmt(balance)}`, summColX + 12, sY + 18, { width: summColW - 24, align: 'right' });
 
         // ─── 7. DECORATIVE MOUNTAIN DIVIDER ──────────────────────────────────
         const footDivY = 760;
         // Full-width thin gold line
         doc.moveTo(0, footDivY).lineTo(pageW, footDivY)
-           .strokeColor(gold).lineWidth(0.75).stroke();
+            .strokeColor(gold).lineWidth(0.75).stroke();
 
         // Mountain silhouette (simple polygon)
         doc.save()
-           .fillColor(navy)
-           .opacity(0.06)
-           .moveTo(gutter, footDivY)
-           .lineTo(gutter + 40, footDivY - 18)
-           .lineTo(gutter + 70, footDivY - 8)
-           .lineTo(gutter + 100, footDivY - 28)
-           .lineTo(gutter + 145, footDivY - 12)
-           .lineTo(gutter + 170, footDivY)
-           .fill()
-           .restore();
+            .fillColor(navy)
+            .opacity(0.06)
+            .moveTo(gutter, footDivY)
+            .lineTo(gutter + 40, footDivY - 18)
+            .lineTo(gutter + 70, footDivY - 8)
+            .lineTo(gutter + 100, footDivY - 28)
+            .lineTo(gutter + 145, footDivY - 12)
+            .lineTo(gutter + 170, footDivY)
+            .fill()
+            .restore();
 
         // ─── 8. FOOTER ────────────────────────────────────────────────────────
         doc.fillColor(slate)
-           .font('Helvetica-Oblique')
-           .fontSize(7)
-           .text('This is a computer generated invoice and requires no physical signature.', 0, footDivY + 8, { align: 'center', width: pageW });
+            .font('Helvetica-Oblique')
+            .fontSize(7)
+            .text('This is a computer generated invoice and requires no physical signature.', 0, footDivY + 8, { align: 'center', width: pageW });
 
         doc.fillColor(navy)
-           .font('Helvetica-Bold')
-           .fontSize(6.5)
-           .text('This is a non-GST Bill of Supply issued by a non-registered supplier operating within the statutory threshold exemption limits.', 0, footDivY + 20, { align: 'center', width: pageW });
+            .font('Helvetica-Bold')
+            .fontSize(6.5)
+            .text('This is a non-GST Bill of Supply issued by a non-registered supplier operating within the statutory threshold exemption limits.', 0, footDivY + 20, { align: 'center', width: pageW });
 
         // Page number badge
         drawRoundRect(pageW / 2 - 24, footDivY + 33, 48, 14, 3, navy, null);
         doc.fillColor(gold).font('Helvetica-Bold').fontSize(7)
-           .text('Page 1 of 1', pageW / 2 - 22, footDivY + 37);
+            .text('Page 1 of 1', pageW / 2 - 22, footDivY + 37);
 
         doc.end();
     } catch (err) {
@@ -3800,13 +4512,18 @@ app.get('/api/billing/:id/pdf', async (req, res) => {
 // ONLINE PAYMENT GATEWAY ROUTES (RAZORPAY)
 // ==========================================
 
-// 1. Lookup Booking Bill Details for Payment
-app.get('/api/payment/lookup/:bookingId', async (req, res) => {
+// 1. Lookup Booking Bill Details for Payment (Rate-limited + Last-4 Phone verification + Masked PII)
+app.get('/api/payment/lookup/:bookingId', paymentLookupLimiter, async (req, res) => {
     try {
         if (!supabase) {
-            return res.status(500).json({ error: 'Supabase client not initialized' });
+            return res.status(500).json({ error: 'Database service unavailable' });
         }
-        const bookingId = req.params.bookingId.toUpperCase().trim();
+        const bookingId = String(req.params.bookingId || '').toUpperCase().trim().slice(0, 64);
+        const phoneCheck = getLast4Digits(req.query.phone);
+        if (!bookingId || !phoneCheck) {
+            return res.status(400).json({ error: 'Booking ID and last 4 digits of registered phone number are required.' });
+        }
+
         const { data: bill, error } = await supabase
             .from('booking_bills')
             .select('*')
@@ -3814,113 +4531,173 @@ app.get('/api/payment/lookup/:bookingId', async (req, res) => {
             .maybeSingle();
 
         if (error) throw error;
-        if (!bill) {
-            return res.status(404).json({ error: 'Booking ID not found' });
+        const billLast4 = bill ? getLast4Digits(bill.customer_phone) : '';
+        if (!bill || !billLast4 || billLast4 !== phoneCheck) {
+            return res.status(404).json({ error: 'Booking record not found or phone digits did not match.' });
         }
 
-        const discount = parseFloat(bill.discount || 0);
-        const gross = parseFloat(bill.total_package_amount || 0);
+        const discount = Math.max(0, parseFloat(bill.discount || 0));
+        const gross = Math.max(0, parseFloat(bill.total_package_amount || 0));
         const netAmount = Math.max(0, gross - discount);
-        const payments = bill.payments_received || [];
-        const totalPaid = payments.length > 0 
+        const payments = Array.isArray(bill.payments_received) ? bill.payments_received : [];
+        const totalPaid = payments.length > 0
             ? payments.reduce((sum, p) => sum + (parseFloat(p.amountPaid) || 0), 0)
             : Math.max(0, netAmount - parseFloat(bill.balance_remaining || 0));
+        const balanceRemaining = bill.payment_status === 'Cancelled' ? 0 : Math.max(0, netAmount - totalPaid);
 
         res.json({
-            id: bill.id,
             booking_id: bill.booking_id,
             customer_name: bill.customer_name,
-            customer_phone: bill.customer_phone,
-            customer_email: bill.customer_email,
+            customer_phone: maskPhone(bill.customer_phone),
             group_size: bill.group_size,
             tour_start_date: bill.tour_start_date,
             package_name: bill.package_name,
             total_package_amount: gross,
             discount: discount,
             net_package_amount: netAmount,
-            balance_remaining: parseFloat(bill.balance_remaining),
+            balance_remaining: balanceRemaining,
             payment_status: bill.payment_status,
             total_paid: totalPaid
         });
     } catch (err) {
         console.error('API Payment Lookup Error:', err);
-        res.status(500).json({ error: err.message });
+        res.status(500).json({ error: 'Failed to look up booking details.' });
     }
 });
 
-// 2. Create Razorpay Order
-app.post('/api/create-order', async (req, res) => {
+// 2. Create Razorpay Order (Server-authoritative pricing & existing bill bounds)
+app.post('/api/create-order', paymentOrderLimiter, async (req, res) => {
     try {
-        const { bookingId, amount, currency = 'INR', receipt } = req.body;
-        if (!amount && amount !== 0) {
-            return res.status(400).json({ error: 'Missing required field: amount' });
-        }
+        const body = req.body || {};
+        const bookingId = String(body.bookingId || '').trim();
+        const currency = 'INR';
 
-        // Amount calculation (minimum 100 paise):
-        // If bookingId is provided (from website checkout), amount is in INR Rupees
-        // Otherwise, amount is treated as paise directly
-        let amountInPaise;
-        const parsedAmount = parseFloat(amount);
-        if (isNaN(parsedAmount)) {
-            return res.status(400).json({ error: 'Invalid amount value' });
-        }
-
-        if (bookingId) {
-            amountInPaise = Math.round(parsedAmount * 100);
-        } else {
-            amountInPaise = Math.round(parsedAmount);
-        }
-
-        if (amountInPaise < 100) {
-            return res.status(400).json({ error: 'Amount must be at least 100 paise (₹1)' });
+        if (!bookingId) {
+            return res.status(400).json({ error: 'Booking ID is required to create a payment order.' });
         }
 
         if (!razorpayKeyId || !razorpayKeySecret || !razorpay) {
-            return res.status(500).json({ error: 'Razorpay environment credentials missing or invalid' });
+            return res.status(500).json({ error: 'Razorpay payment gateway is not configured.' });
+        }
+
+        if (!supabase) {
+            return res.status(500).json({ error: 'Database service unavailable' });
         }
 
         let actualBookingId = bookingId;
+        let expectedAmountInr = 0;
 
         if (bookingId === 'PENDING') {
-            if (supabase) {
-                // Generate a clean unique Booking ID for this instant online booking
-                actualBookingId = 'RY-ONL-' + Date.now().toString().slice(-6) + Math.floor(Math.random() * 10);
-                const packagePrice = req.body.totalPackageAmount ? parseFloat(req.body.totalPackageAmount) : (amountInPaise / 100);
-                
-                const newBill = {
-                    booking_id: actualBookingId,
-                    customer_name: req.body.customerName || 'Instant Customer',
-                    customer_phone: req.body.customerPhone || '',
-                    customer_email: req.body.customerEmail || '',
-                    group_size: parseInt(req.body.groupSize) || 1,
-                    tour_start_date: req.body.tourStartDate || new Date().toISOString().split('T')[0],
-                    package_name: req.body.packageName || 'Online Package',
-                    total_package_amount: packagePrice,
-                    payments_received: [],
-                    balance_remaining: packagePrice,
-                    payment_status: 'Pending'
-                };
-
-                const { error: dbError } = await supabase
-                    .from('booking_bills')
-                    .insert([newBill]);
-
-                if (dbError) {
-                    console.error('Error creating pending booking bill in Supabase:', dbError);
-                }
-            } else {
-                actualBookingId = 'RY-ONL-' + Date.now().toString().slice(-6);
+            const packageName = String(body.packageName || '').trim().slice(0, 160);
+            const unitPrice = resolveCatalogPackageUnitPrice(packageName);
+            if (!unitPrice) {
+                return res.status(400).json({ error: 'Selected package requires a custom quote before online payment.' });
             }
+
+            const customerName = String(body.customerName || '').trim().slice(0, 120);
+            const customerPhone = String(body.customerPhone || '').trim().slice(0, 32);
+            const customerEmail = String(body.customerEmail || '').trim().toLowerCase().slice(0, 160);
+            if (!customerName || customerPhone.replace(/\D/g, '').length < 10) {
+                return res.status(400).json({ error: 'Valid traveler name and 10-digit mobile number are required.' });
+            }
+
+            const groupSize = Math.min(50, Math.max(1, parseInt(body.groupSize, 10) || 1));
+            const grossTotal = unitPrice * groupSize;
+            const discountPct = resolvePromoDiscountPercent(body.promoCode);
+            const discountVal = Math.round(grossTotal * (discountPct / 100));
+            const netTotal = Math.max(0, grossTotal - discountVal);
+            const paymentMode = String(body.paymentMode || 'full').toLowerCase() === 'token' ? 'token' : 'full';
+            expectedAmountInr = paymentMode === 'token' ? Math.round(netTotal * 0.1) : netTotal;
+
+            if (expectedAmountInr < 100) {
+                return res.status(400).json({ error: 'Minimum online payment amount is ₹100.' });
+            }
+
+            actualBookingId = 'RY-ONL-' + Date.now().toString().slice(-6) + Math.floor(Math.random() * 10);
+            const newBill = {
+                booking_id: actualBookingId,
+                customer_name: customerName,
+                customer_phone: customerPhone,
+                customer_email: customerEmail,
+                group_size: groupSize,
+                tour_start_date: String(body.tourStartDate || new Date().toISOString().split('T')[0]).slice(0, 32),
+                package_name: packageName,
+                total_package_amount: grossTotal,
+                discount: discountVal,
+                payments_received: [],
+                balance_remaining: netTotal,
+                payment_status: 'Pending'
+            };
+
+            const { error: dbError } = await supabase
+                .from('booking_bills')
+                .insert([newBill]);
+
+            if (dbError) {
+                console.error('Error creating pending booking bill in Supabase:', dbError);
+                return res.status(500).json({ error: 'Failed to create booking invoice record.' });
+            }
+        } else {
+            const cleanBookingId = bookingId.toUpperCase().slice(0, 64);
+            const phoneLast4 = getLast4Digits(body.verificationPhone || body.customerPhone);
+            const { data: bill, error: billErr } = await supabase
+                .from('booking_bills')
+                .select('*')
+                .eq('booking_id', cleanBookingId)
+                .maybeSingle();
+
+            if (billErr) throw billErr;
+            if (!bill) {
+                return res.status(404).json({ error: 'Booking record not found.' });
+            }
+            const billLast4 = getLast4Digits(bill.customer_phone);
+            if (!billLast4 || billLast4 !== phoneLast4) {
+                return res.status(403).json({ error: 'Phone verification mismatch for this booking.' });
+            }
+            if (bill.payment_status === 'Cancelled') {
+                return res.status(400).json({ error: 'This booking has been cancelled and cannot accept payments.' });
+            }
+
+            const gross = Math.max(0, parseFloat(bill.total_package_amount || 0));
+            const disc = Math.max(0, parseFloat(bill.discount || 0));
+            const netAmount = Math.max(0, gross - disc);
+            const payments = Array.isArray(bill.payments_received) ? bill.payments_received : [];
+            const alreadyPaid = payments.reduce((sum, p) => sum + (parseFloat(p.amountPaid) || 0), 0);
+            const remaining = Math.max(0, netAmount - alreadyPaid);
+
+            if (remaining <= 0 || bill.payment_status === 'Fully Paid') {
+                return res.status(400).json({ error: 'This booking is already fully paid.' });
+            }
+
+            const requestedAmount = parseFloat(body.amount);
+            if (isNaN(requestedAmount) || requestedAmount <= 0) {
+                return res.status(400).json({ error: 'Invalid payment amount.' });
+            }
+            if (requestedAmount > remaining + 0.01) {
+                return res.status(400).json({ error: 'Payment amount exceeds remaining balance.' });
+            }
+            if (requestedAmount < 100 && remaining >= 100) {
+                return res.status(400).json({ error: 'Minimum online payment amount is ₹100.' });
+            }
+
+            actualBookingId = bill.booking_id;
+            expectedAmountInr = requestedAmount;
         }
 
-        // Generate receipt identifier (max 40 chars per Razorpay requirements)
-        const orderReceipt = (receipt || ('rcpt_' + (actualBookingId ? actualBookingId.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 16) : 'gen') + '_' + Date.now().toString().slice(-6))).slice(0, 40);
+        const amountInPaise = Math.round(expectedAmountInr * 100);
+        if (amountInPaise < 100) {
+            return res.status(400).json({ error: 'Amount must be at least ₹1 (100 paise).' });
+        }
 
-        // Call Razorpay API to create order
+        const orderReceipt = ('rcpt_' + actualBookingId.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 16) + '_' + Date.now().toString().slice(-6)).slice(0, 40);
         const options = {
             amount: amountInPaise,
-            currency: currency,
-            receipt: orderReceipt
+            currency,
+            receipt: orderReceipt,
+            notes: {
+                bookingId: actualBookingId,
+                expectedAmountInr: String(expectedAmountInr)
+            }
         };
 
         let order;
@@ -3931,7 +4708,7 @@ app.post('/api/create-order', async (req, res) => {
             if (err.statusCode === 401 || (err.error && err.error.code === 'BAD_REQUEST_ERROR' && String(err.message).toLowerCase().includes('auth'))) {
                 return res.status(401).json({ error: 'Razorpay authentication failed' });
             }
-            return res.status(500).json({ error: err.error?.description || err.message || 'Razorpay API error' });
+            return res.status(500).json({ error: 'Payment gateway failed to create order.' });
         }
 
         res.json({
@@ -3946,20 +4723,18 @@ app.post('/api/create-order', async (req, res) => {
         });
     } catch (err) {
         console.error('API Create Order Error:', err);
-        res.status(500).json({ error: err.message || 'Failed to create order' });
+        res.status(500).json({ error: 'Failed to initialize payment order.' });
     }
 });
 
-// 3. Verify Razorpay Payment Signature
-app.post('/api/verify-payment', async (req, res) => {
+// 3. Verify Razorpay Payment Signature + Fetch Authoritative Razorpay Payment + Replay Guard
+app.post('/api/verify-payment', paymentOrderLimiter, async (req, res) => {
     try {
-        const orderId = req.body.razorpay_order_id || req.body.order_id;
-        const paymentId = req.body.razorpay_payment_id || req.body.payment_id;
-        const signature = req.body.razorpay_signature || req.body.signature;
-        const bookingId = req.body.bookingId;
-        const amountPaid = req.body.amountPaid;
+        const orderId = String(req.body?.razorpay_order_id || req.body?.order_id || '').trim();
+        const paymentId = String(req.body?.razorpay_payment_id || req.body?.payment_id || '').trim();
+        const signature = String(req.body?.razorpay_signature || req.body?.signature || '').trim();
+        const clientBookingId = String(req.body?.bookingId || '').trim();
 
-        // Check required fields
         if (!orderId || !paymentId || !signature) {
             return res.status(400).json({
                 success: false,
@@ -3967,7 +4742,7 @@ app.post('/api/verify-payment', async (req, res) => {
             });
         }
 
-        if (!razorpayKeySecret) {
+        if (!razorpayKeySecret || !razorpay) {
             return res.status(500).json({
                 success: false,
                 error: 'Razorpay key secret not configured on server'
@@ -3984,7 +4759,7 @@ app.post('/api/verify-payment', async (req, res) => {
         let isMatch = false;
         try {
             isMatch = (expectedSignature.length === signature.length) &&
-                crypto.timingSafeEqual(Buffer.from(expectedSignature, 'utf-8'), Buffer.from(signature, 'utf-8'));
+                crypto.timingSafeEqual(Buffer.from(expectedSignature, 'utf8'), Buffer.from(signature, 'utf8'));
         } catch (e) {
             isMatch = false;
         }
@@ -3996,55 +4771,107 @@ app.post('/api/verify-payment', async (req, res) => {
             });
         }
 
-        // Signature verified successfully!
+        // Fetch authoritative order & payment record from Razorpay (prevents client amountPaid spoofing)
+        const [rzpOrder, rzpPayment] = await Promise.all([
+            razorpay.orders.fetch(orderId),
+            razorpay.payments.fetch(paymentId)
+        ]);
+
+        if (!rzpPayment || rzpPayment.order_id !== orderId || rzpPayment.currency !== 'INR') {
+            return res.status(400).json({
+                success: false,
+                error: 'Payment record does not match the specified order.'
+            });
+        }
+
+        if (rzpPayment.status !== 'captured' && rzpPayment.status !== 'authorized') {
+            return res.status(400).json({
+                success: false,
+                error: `Payment is not completed (status: ${rzpPayment.status}).`
+            });
+        }
+
+        const verifiedPaidInr = (Number(rzpPayment.amount) || 0) / 100;
+        if (verifiedPaidInr <= 0) {
+            return res.status(400).json({ success: false, error: 'Verified payment amount must be positive.' });
+        }
+
+        const orderBookingId = rzpOrder?.notes?.bookingId ? String(rzpOrder.notes.bookingId).trim() : '';
+        if (orderBookingId && clientBookingId && orderBookingId.toUpperCase() !== clientBookingId.toUpperCase()) {
+            return res.status(400).json({
+                success: false,
+                error: 'Booking reference mismatch for verified payment order.'
+            });
+        }
+        const targetBookingId = orderBookingId || clientBookingId;
+
         const receiptId = paymentId;
         let updatedBill = null;
+        let pdfUrl = null;
 
-        // Update database if bookingId and Supabase are present
-        if (bookingId && supabase) {
-            try {
-                const { data: bill } = await supabase
-                    .from('booking_bills')
-                    .select('*')
-                    .eq('booking_id', bookingId)
-                    .maybeSingle();
+        if (targetBookingId && supabase) {
+            const { data: bill, error: fetchErr } = await supabase
+                .from('booking_bills')
+                .select('*')
+                .eq('booking_id', targetBookingId)
+                .maybeSingle();
 
-                if (bill) {
-                    const additionalPaid = parseFloat(amountPaid) || 0;
-                    const newPayment = {
+            if (fetchErr) throw fetchErr;
+            if (bill) {
+                const existingPayments = Array.isArray(bill.payments_received) ? bill.payments_received : [];
+                // Replay protection: never credit the same Razorpay paymentId twice
+                const alreadyLogged = existingPayments.some(p => p && String(p.receiptId) === String(receiptId));
+                if (alreadyLogged) {
+                    const existingToken = signPdfToken(bill.id, bill.booking_id);
+                    return res.json({
+                        success: true,
+                        alreadyVerified: true,
+                        message: 'Payment already verified and recorded',
                         receiptId,
-                        amountPaid: additionalPaid,
-                        date: new Date().toISOString().split('T')[0],
-                        paymentMode: 'Online (Razorpay)',
-                        paymentType: bill.payments_received && bill.payments_received.length === 0 ? 'Online Advance' : 'Online Installment'
-                    };
-
-                    const updatedPayments = [...(bill.payments_received || []), newPayment];
-                    const totalPaid = updatedPayments.reduce((sum, p) => sum + (parseFloat(p.amountPaid) || 0), 0);
-                    const discount = parseFloat(bill.discount || 0);
-                    const netAmount = Math.max(0, parseFloat(bill.total_package_amount || 0) - discount);
-                    const newBalance = Math.max(0, netAmount - totalPaid);
-
-                    let newStatus = 'Pending';
-                    if (totalPaid > 0) {
-                        newStatus = totalPaid >= netAmount ? 'Fully Paid' : 'Partially Paid';
-                    }
-
-                    const { data: billResult } = await supabase
-                        .from('booking_bills')
-                        .update({
-                            payments_received: updatedPayments,
-                            balance_remaining: newBalance,
-                            payment_status: newStatus
-                        })
-                        .eq('id', bill.id)
-                        .select()
-                        .single();
-
-                    updatedBill = billResult;
+                        order_id: orderId,
+                        payment_id: paymentId,
+                        verifiedAmount: verifiedPaidInr,
+                        bill,
+                        pdfUrl: `/api/billing/${bill.id}/pdf?token=${encodeURIComponent(existingToken)}`
+                    });
                 }
-            } catch (dbErr) {
-                console.error('[Verify Payment] Error updating Supabase billing record:', dbErr);
+
+                const newPayment = {
+                    receiptId,
+                    amountPaid: verifiedPaidInr,
+                    date: new Date().toISOString().split('T')[0],
+                    paymentMode: 'Online (Razorpay)',
+                    paymentType: existingPayments.length === 0 ? 'Online Advance' : 'Online Installment'
+                };
+
+                const updatedPayments = [...existingPayments, newPayment];
+                const totalPaid = updatedPayments.reduce((sum, p) => sum + (parseFloat(p.amountPaid) || 0), 0);
+                const discount = Math.max(0, parseFloat(bill.discount || 0));
+                const netAmount = Math.max(0, parseFloat(bill.total_package_amount || 0) - discount);
+                const newBalance = Math.max(0, netAmount - totalPaid);
+
+                let newStatus = 'Pending';
+                if (totalPaid > 0) {
+                    newStatus = totalPaid >= netAmount ? 'Fully Paid' : 'Partially Paid';
+                }
+
+                const { data: billResult, error: updErr } = await supabase
+                    .from('booking_bills')
+                    .update({
+                        payments_received: updatedPayments,
+                        balance_remaining: newBalance,
+                        payment_status: newStatus
+                    })
+                    .eq('id', bill.id)
+                    .select()
+                    .single();
+
+                if (updErr) throw updErr;
+                updatedBill = billResult;
+                if (updatedBill && updatedBill.id) {
+                    const pdfToken = signPdfToken(updatedBill.id, updatedBill.booking_id);
+                    pdfUrl = `/api/billing/${updatedBill.id}/pdf?token=${encodeURIComponent(pdfToken)}`;
+                }
             }
         }
 
@@ -4054,16 +4881,22 @@ app.post('/api/verify-payment', async (req, res) => {
             receiptId,
             order_id: orderId,
             payment_id: paymentId,
-            bill: updatedBill
+            verifiedAmount: verifiedPaidInr,
+            bill: updatedBill,
+            pdfUrl
         });
     } catch (err) {
         console.error('API Payment Verification Error:', err);
-        res.status(500).json({ success: false, error: err.message || 'Internal verification error' });
+        res.status(500).json({ success: false, error: 'Internal payment verification error' });
     }
 });
 
-// Serve payment.html with clean URL support
+// Serve payment.html with clean URL support + no-store cache headers
 app.get(['/payment', '/payment.html'], (req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet');
     res.sendFile(path.join(__dirname, 'payment.html'));
 });
 
@@ -4093,12 +4926,23 @@ let googleReviewsCache = {
 };
 const CACHE_DURATION = 6 * 60 * 60 * 1000; // 6 hours — auto-refreshes live rating/count
 
-app.get('/api/google-reviews', async (req, res) => {
-    const apiKey = process.env.GOOGLE_MAPS_API_KEY || 'AIzaSyDBaTteTkLdacsSnkiM0XGrL7U9hyibuOM';
+app.get('/api/google-reviews', reviewsLimiter, async (req, res) => {
+    const apiKey = process.env.GOOGLE_MAPS_API_KEY || '';
     const placeId = process.env.GOOGLE_PLACE_ID || 'ChIJUaOjOEsloTkRjOLS3RK_S_A';
     const now = Date.now();
 
-    const forceRefresh = req.query.refresh === 'true' || req.query.refresh === '1';
+    // Only allow authenticated administrators to bypass cache
+    let forceRefresh = false;
+    if (req.query.refresh === 'true' || req.query.refresh === '1') {
+        const authHeader = req.headers['authorization'];
+        const token = authHeader && authHeader.split(' ')[1];
+        if (token && !tokenBlacklist.has(token)) {
+            try {
+                const decoded = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
+                if (decoded && decoded.role === 'admin') forceRefresh = true;
+            } catch (e) { }
+        }
+    }
 
     if (!forceRefresh && googleReviewsCache.data && (now - googleReviewsCache.timestamp < CACHE_DURATION)) {
         return res.json(googleReviewsCache.data);
@@ -4170,7 +5014,7 @@ app.get('/api/google-reviews', async (req, res) => {
     }
 
     try {
-        const url = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${placeId}&fields=reviews,rating,user_ratings_total&key=${apiKey}`;
+        const url = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${encodeURIComponent(placeId)}&fields=reviews,rating,user_ratings_total&key=${apiKey}`;
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 8000); // 8s timeout
         const response = await fetch(url, { signal: controller.signal });
@@ -4188,7 +5032,7 @@ app.get('/api/google-reviews', async (req, res) => {
                     text: r.text,
                     relative_time_description: r.relative_time_description || "Verified Customer",
                     photos: (r.photos && r.photos.length > 0)
-                        ? r.photos.map(p => `https://maps.googleapis.com/maps/api/place/photo?maxwidth=400&photo_reference=${p.photo_reference}&key=${apiKey}`)
+                        ? r.photos.map(p => `/api/google-reviews/photo?ref=${encodeURIComponent(p.photo_reference)}`)
                         : []
                 }))
             };
@@ -4204,11 +5048,35 @@ app.get('/api/google-reviews', async (req, res) => {
     }
 });
 
-// Force-refresh Google Reviews cache
-// Call GET or POST /api/google-reviews/refresh to bust the cache and fetch fresh data
-app.all('/api/google-reviews/refresh', (req, res) => {
+// Safe photo proxy so GOOGLE_MAPS_API_KEY is never exposed in client JSON/HTML
+app.get('/api/google-reviews/photo', reviewsLimiter, async (req, res) => {
+    try {
+        const apiKey = process.env.GOOGLE_MAPS_API_KEY || '';
+        const ref = String(req.query.ref || '').trim();
+        if (!apiKey || !/^[A-Za-z0-9_-]{10,600}$/.test(ref)) {
+            return res.status(404).end();
+        }
+        const photoUrl = `https://maps.googleapis.com/maps/api/place/photo?maxwidth=400&photo_reference=${encodeURIComponent(ref)}&key=${apiKey}`;
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
+        const upstream = await fetch(photoUrl, { signal: controller.signal });
+        clearTimeout(timeoutId);
+        if (!upstream.ok) return res.status(404).end();
+        const ct = upstream.headers.get('content-type') || 'image/jpeg';
+        if (!ct.startsWith('image/')) return res.status(404).end();
+        const buf = Buffer.from(await upstream.arrayBuffer());
+        res.setHeader('Content-Type', ct);
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+        res.send(buf);
+    } catch (e) {
+        res.status(404).end();
+    }
+});
+
+// Force-refresh Google Reviews cache (Admin only)
+app.all('/api/google-reviews/refresh', authenticateToken, requireAdmin, (req, res) => {
     googleReviewsCache = { data: null, timestamp: 0 };
-    console.log('[Google Reviews] Cache cleared — next request will fetch live data from Google Places API');
+    console.log('[Google Reviews] Cache cleared by admin — next request will fetch live data from Google Places API');
     res.json({ success: true, message: 'Cache cleared. Homepage will now fetch fresh live Google rating and reviews.' });
 });
 
@@ -4216,12 +5084,18 @@ app.all('/api/google-reviews/refresh', (req, res) => {
 // Meta Leads Webhook Verification (GET)
 app.get('/api/webhooks/meta-leads', (req, res) => {
     const hubMode = req.query['hub.mode'];
-    const hubVerifyToken = req.query['hub.verify_token'];
+    const hubVerifyToken = String(req.query['hub.verify_token'] || '');
     const hubChallenge = req.query['hub.challenge'];
 
-    const localVerifyToken = process.env.META_VERIFY_TOKEN || 'meta_leads_webhook_token_2026';
+    const localVerifyToken = process.env.META_VERIFY_TOKEN;
+    if (!localVerifyToken) {
+        return res.status(503).send('Webhook verification token not configured');
+    }
 
-    if (hubMode === 'subscribe' && hubVerifyToken === localVerifyToken) {
+    const tokenMatch = hubVerifyToken.length === localVerifyToken.length &&
+        crypto.timingSafeEqual(Buffer.from(hubVerifyToken, 'utf8'), Buffer.from(localVerifyToken, 'utf8'));
+
+    if (hubMode === 'subscribe' && tokenMatch) {
         console.log('Meta Leads Webhook Verified successfully.');
         res.status(200).send(hubChallenge);
     } else {
@@ -4230,13 +5104,29 @@ app.get('/api/webhooks/meta-leads', (req, res) => {
     }
 });
 
-// Meta Leads Webhook Event Handler (POST)
+// Meta Leads Webhook Event Handler (POST — requires X-Hub-Signature-256 HMAC verification)
 app.post('/api/webhooks/meta-leads', async (req, res) => {
     try {
-        const body = req.body;
-        console.log('Meta Leads Webhook payload received:', JSON.stringify(body, null, 2));
+        const appSecret = process.env.META_APP_SECRET || process.env.META_VERIFY_TOKEN;
+        if (!appSecret) {
+            return res.status(503).json({ error: 'Meta webhook secret not configured' });
+        }
 
-        if (body.object !== 'page') {
+        const sigHeader = String(req.headers['x-hub-signature-256'] || '');
+        const rawPayload = req.rawBody || Buffer.from(JSON.stringify(req.body || {}));
+        const expectedSig = 'sha256=' + crypto.createHmac('sha256', appSecret).update(rawPayload).digest('hex');
+
+        const isValidSig = sigHeader.length === expectedSig.length &&
+            crypto.timingSafeEqual(Buffer.from(sigHeader, 'utf8'), Buffer.from(expectedSig, 'utf8'));
+        if (!isValidSig) {
+            console.warn('[Meta Webhook] Invalid or missing X-Hub-Signature-256');
+            return res.sendStatus(403);
+        }
+
+        const body = req.body;
+        console.log('Meta Leads Webhook payload received.');
+
+        if (!body || body.object !== 'page') {
             return res.sendStatus(404);
         }
 
@@ -4251,7 +5141,7 @@ app.post('/api/webhooks/meta-leads', async (req, res) => {
                     const leadgenId = change.value.leadgen_id;
                     const formId = change.value.form_id;
                     const adId = change.value.ad_id;
-                    
+
                     if (leadgenId) {
                         // Process leadgen event in the background (async)
                         processMetaLead(leadgenId, formId, adId).catch(err => {
@@ -4270,7 +5160,7 @@ app.post('/api/webhooks/meta-leads', async (req, res) => {
 async function processMetaLead(leadgenId, formId, adId) {
     try {
         const pageAccessToken = process.env.META_PAGE_ACCESS_TOKEN;
-        
+
         let name = 'Meta Lead';
         let phone = '';
         let email = '';
@@ -4279,16 +5169,16 @@ async function processMetaLead(leadgenId, formId, adId) {
 
         if (pageAccessToken) {
             const graphUrl = `https://graph.facebook.com/v19.0/${leadgenId}?fields=field_data,created_time&access_token=${pageAccessToken}`;
-            
+
             console.log(`Querying Meta Graph API for lead ID ${leadgenId}...`);
             const response = await fetch(graphUrl);
             const data = await response.json();
-            
+
             if (response.ok && data.field_data) {
                 data.field_data.forEach(field => {
                     const fieldName = (field.name || '').toLowerCase();
                     const fieldVal = field.values ? field.values[0] : '';
-                    
+
                     if (fieldName.includes('full_name') || fieldName.includes('first_name') || fieldName === 'name') {
                         name = fieldVal;
                     } else if (fieldName.includes('phone') || fieldName.includes('contact')) {
@@ -4321,7 +5211,7 @@ async function processMetaLead(leadgenId, formId, adId) {
                 remarks,
                 created_at: new Date()
             }]);
-            
+
             if (error) {
                 console.error('Error inserting Meta Lead into Supabase:', error.message);
             } else {
@@ -4358,7 +5248,7 @@ async function syncGoogleSheetLeads() {
         const parseCSV = (csvText) => {
             const lines = csvText.split(/\r?\n/);
             if (lines.length < 2) return [];
-            
+
             const parseLine = (line) => {
                 const cols = [];
                 let inside = false;
@@ -4374,7 +5264,7 @@ async function syncGoogleSheetLeads() {
                 cols.push(cur.trim().replace(/^"|"$/g, ''));
                 return cols;
             };
-            
+
             const headers = parseLine(lines[0]).map(h => h.toLowerCase());
             const rows = [];
             for (let i = 1; i < lines.length; i++) {
@@ -4412,7 +5302,7 @@ async function syncGoogleSheetLeads() {
             leadPage.forEach(l => {
                 const norm = normalizePhone(l.phone);
                 if (norm.length >= 7) existingPhones.add(norm);
-                
+
                 const em = (l.email || '').trim().toLowerCase();
                 if (em && !em.includes('test@') && !em.includes('dummy')) existingEmails.add(em);
 
@@ -4579,21 +5469,36 @@ async function syncGoogleSheetLeads() {
     }
 }
 
-// Admin API Route to manually trigger Google Sheet Sync
-app.post('/api/admin/sync-google-sheet-leads', authenticateToken, async (req, res) => {
+// Admin API Route to manually trigger Google Sheet Sync (Admin Only)
+app.post('/api/admin/sync-google-sheet-leads', authenticateToken, requireAdmin, async (req, res) => {
     const result = await syncGoogleSheetLeads();
     if (result.success) {
         res.json(result);
     } else {
-        res.status(500).json(result);
+        res.status(500).json({ success: false, error: 'Google Sheet sync failed.' });
     }
 });
 
-// Generic Webhook Endpoint for Google Apps Script or Zapier push
+// Generic Webhook Endpoint for Google Apps Script or Zapier push (Authenticated via Shared Secret)
 app.post('/api/webhooks/google-sheets-lead', async (req, res) => {
     try {
+        const expectedSecret = process.env.GOOGLE_SHEETS_WEBHOOK_SECRET || process.env.META_VERIFY_TOKEN;
+        if (!expectedSecret) {
+            return res.status(503).json({ error: 'Webhook secret is not configured.' });
+        }
+        const providedSecret = String(
+            req.headers['x-webhook-secret'] ||
+            (req.headers['authorization'] && req.headers['authorization'].split(' ')[1]) ||
+            ''
+        );
+        const secretMatch = providedSecret.length === expectedSecret.length &&
+            crypto.timingSafeEqual(Buffer.from(providedSecret, 'utf8'), Buffer.from(expectedSecret, 'utf8'));
+        if (!secretMatch) {
+            return res.status(401).json({ error: 'Unauthorized webhook request.' });
+        }
+
         const body = req.body || {};
-        console.log('[Google Sheets Webhook] Received lead payload:', body);
+        console.log('[Google Sheets Webhook] Verified lead payload received.');
 
         const name = (body.full_name || body.name || '').trim();
         const rawPhone = (body.phone_number || body.phone || '').replace(/^p:/i, '').trim();
@@ -4803,8 +5708,8 @@ async function pingIndexNow(urls) {
     }
 }
 
-// Dedicated API endpoint for instant indexing triggers
-app.post('/api/indexnow', async (req, res) => {
+// Dedicated API endpoint for instant indexing triggers (Authenticated + restricted to rudraanshyatra.com URLs)
+app.post('/api/indexnow', authenticateToken, async (req, res) => {
     try {
         const { urls, slug, url } = req.body || {};
         let targets = [];
@@ -4813,53 +5718,100 @@ app.post('/api/indexnow', async (req, res) => {
         } else if (url) {
             targets.push(url);
         } else if (slug) {
-            targets.push(`https://rudraanshyatra.com/blog/${slug}`);
-            targets.push('https://rudraanshyatra.com/blogs');
-            targets.push('https://rudraanshyatra.com/sitemap.xml');
+            const cleanSlug = sanitizeSlugStrict(slug);
+            if (cleanSlug) {
+                targets.push(`https://rudraanshyatra.com/blog/${cleanSlug}`);
+                targets.push('https://rudraanshyatra.com/blogs');
+                targets.push('https://rudraanshyatra.com/sitemap.xml');
+            }
         }
 
+        targets = targets
+            .filter(u => typeof u === 'string' && u.startsWith('https://rudraanshyatra.com/'))
+            .slice(0, 20);
+
         if (targets.length === 0) {
-            return res.status(400).json({ error: 'Please provide urls, url, or slug to index.' });
+            return res.status(400).json({ error: 'Please provide valid rudraanshyatra.com urls, url, or slug to index.' });
         }
 
         const result = await pingIndexNow(targets);
         return res.json({ success: true, result });
     } catch (err) {
         console.error('[IndexNow API Error]', err);
-        return res.status(500).json({ error: err.message });
+        return res.status(500).json({ error: 'IndexNow submission failed.' });
     }
 });
 
 // Export for use in blog create/update routes
 module.exports && (module.exports.pingIndexNow = pingIndexNow);
 
-// Serve remaining static files from the root directory with clean URL support
-app.use(express.static(__dirname, { extensions: ['html'] }));
+// Security Boundary: Block internal directories, dotfiles, server code, JSON data, and maintenance scripts before static serving
+const PUBLIC_ROOT_JS_FILES = new Set(['app.js', 'app.min.js', 'blog-enhancers.js', 'sw.js']);
+app.use((req, res, next) => {
+    let reqPath = '/';
+    try {
+        reqPath = decodeURIComponent(req.path || '/');
+    } catch (e) {
+        return res.status(400).send('Bad Request');
+    }
+    const normalized = reqPath.replace(/\\/g, '/');
+    const lower = normalized.toLowerCase();
 
-// Global Error Handling Middleware
+    if (
+        normalized.includes('..') ||
+        /\/\.[^/]/.test(lower) ||
+        /^\/(node_modules|scripts|tmp|invoices|public)(\/|$)/.test(lower) ||
+        lower === '/server.js' ||
+        lower === '/package.json' ||
+        lower === '/package-lock.json' ||
+        lower === '/vercel.json' ||
+        lower === '/reminders.json' ||
+        (lower.endsWith('.json') && lower !== '/manifest.json') ||
+        /\.(ps1|md|sh|log|env|bak|sql)$/i.test(lower)
+    ) {
+        return res.status(404).send('Not Found');
+    }
+
+    if (lower.endsWith('.js') && !lower.startsWith('/assets/')) {
+        const baseName = lower.replace(/^\/+/, '');
+        if (!PUBLIC_ROOT_JS_FILES.has(baseName)) {
+            return res.status(404).send('Not Found');
+        }
+    }
+
+    next();
+});
+
+// Serve remaining static files from the root directory with clean URL support (dotfiles explicitly denied)
+app.use(express.static(__dirname, { extensions: ['html'], dotfiles: 'deny' }));
+
+// Global Error Handling Middleware (never leak internal error details to clients)
 app.use((err, req, res, next) => {
     console.error('Unhandled server error:', err);
     if (err instanceof multer.MulterError) {
         if (err.code === 'LIMIT_FILE_SIZE') {
             return res.status(400).json({ error: 'File is too large. Maximum size allowed is 10MB.' });
         }
-        return res.status(400).json({ error: `Upload error: ${err.message}` });
+        return res.status(400).json({ error: 'Invalid file upload request.' });
     }
-    res.status(err.status || 500).json({ error: err.message || 'Internal Server Error' });
+    if (err && err.message && err.message.includes('image uploads are permitted')) {
+        return res.status(400).json({ error: err.message });
+    }
+    res.status(err.status || 500).json({ error: 'Internal Server Error' });
 });
 
 
 function syncStaticFiles() {
     const fs = require('fs');
     const path = require('path');
-    
+
     // Resolve public_html directory (from hidden .builds/versions/... path to parent domain root)
     const publicHtmlDir = path.resolve(__dirname, '../../../../public_html');
     if (!fs.existsSync(publicHtmlDir)) {
         console.log(`[Static Sync] Public directory not found at: ${publicHtmlDir}`);
         return { success: false, reason: 'directory_not_found', target: publicHtmlDir };
     }
-    
+
     console.log(`[Static Sync] Syncing static files from ${__dirname} to ${publicHtmlDir}...`);
     const syncedFiles = [];
 
@@ -4879,15 +5831,16 @@ function syncStaticFiles() {
             return false;
         }
     };
-    
-    // 1. Sync all root HTML, CSS, JS, XML, TXT files
+
+    // 1. Sync ONLY public frontend HTML, CSS, allowlisted JS, XML, TXT files
     try {
         const rootEntries = fs.readdirSync(__dirname, { withFileTypes: true });
         for (const entry of rootEntries) {
             if (entry.isFile()) {
                 const ext = path.extname(entry.name).toLowerCase();
                 if (['.html', '.css', '.js', '.xml', '.txt'].includes(ext)) {
-                    if (entry.name === 'server.js' || entry.name.startsWith('.')) continue;
+                    if (entry.name.startsWith('.')) continue;
+                    if (ext === '.js' && !PUBLIC_ROOT_JS_FILES.has(entry.name)) continue;
                     const srcPath = path.join(__dirname, entry.name);
                     const destPath = path.join(publicHtmlDir, entry.name);
                     if (copyIfChanged(srcPath, destPath)) {
@@ -4899,7 +5852,7 @@ function syncStaticFiles() {
     } catch (err) {
         console.error('[Static Sync] Error reading root directory:', err);
     }
-    
+
     // 2. Sync blog directory
     try {
         const blogSrcDir = path.join(__dirname, 'blog');
@@ -4922,7 +5875,7 @@ function syncStaticFiles() {
     } catch (err) {
         console.error('[Static Sync] Error syncing blog directory:', err);
     }
-    
+
     // 3. Sync assets directory (images, fonts, videos, etc.)
     try {
         const syncDirRecursive = (src, dest) => {
@@ -4945,25 +5898,33 @@ function syncStaticFiles() {
     } catch (err) {
         console.error('[Static Sync] Error syncing assets directory:', err);
     }
-    
+
     console.log(`[Static Sync] Successfully synced ${syncedFiles.length} updated files to ${publicHtmlDir}`);
     return { success: true, count: syncedFiles.length, syncedFiles };
 }
 
-// Dedicated API endpoint for triggering static files sync
-app.all('/api/sync-static', (req, res) => {
+// Dedicated API endpoint for triggering static files sync (Admin JWT OR SYNC_STATIC_SECRET)
+app.all('/api/sync-static', async (req, res, next) => {
+    const syncSecret = process.env.SYNC_STATIC_SECRET || '';
+    const hdrSecret = String(req.headers['x-sync-secret'] || '');
+    if (syncSecret && hdrSecret.length === syncSecret.length &&
+        crypto.timingSafeEqual(Buffer.from(hdrSecret, 'utf8'), Buffer.from(syncSecret, 'utf8'))) {
+        return next();
+    }
+    return authenticateToken(req, res, () => requireAdmin(req, res, next));
+}, (req, res) => {
     try {
         const result = syncStaticFiles();
         res.json(result);
     } catch (err) {
         console.error('[Sync API Error]', err);
-        res.status(500).json({ error: err.message });
+        res.status(500).json({ error: 'Static sync failed.' });
     }
 });
 
 // Support Phusion Passenger (Hostinger Node.js runner), Local Node.js, and Vercel
 let serverInstance;
-if (typeof(PhusionPassenger) !== 'undefined') {
+if (typeof (PhusionPassenger) !== 'undefined') {
     PhusionPassenger.configure({ autoInstall: false });
     serverInstance = app.listen('passenger', () => {
         console.log('Server is running under Phusion Passenger');

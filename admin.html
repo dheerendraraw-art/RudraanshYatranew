@@ -4439,7 +4439,7 @@ body.user-role-staff .admin-only-action {
                     url = idVal ? `${base}/${idVal}` : base;
                 }
                 
-                // Try local backend API first
+                // Call backend API strictly (no insecure direct Supabase REST anon fallback)
                 try {
                     const fetchOptions = { method };
                     if (requestBody) {
@@ -4491,99 +4491,17 @@ body.user-role-staff .admin-only-action {
                             return { data: resultData, error: null, select: () => ({ single: () => ({ data: resultData, error: null }) }) };
                         }
                     }
-                    if (!response.ok && response.status !== 404 && contentType.includes('application/json')) {
-                        let errJson = null;
-                        try { errJson = await response.json(); } catch(e) {}
-                        if (errJson && errJson.error) {
-                            console.warn(`Local API returned error for ${this.table}:`, errJson.error);
-                            if (isMutation) {
-                                return { data: null, error: { message: errJson.error } };
-                            }
-                        }
-                    }
-                } catch (err) {
-                    console.warn(`Local API fetch failed for ${this.table}, falling back to direct Supabase REST:`, err.message);
-                }
-
-                // FALLBACK: Direct Supabase REST API for static hosting
-                const SUPABASE_REST_BASE = 'https://ysnzxvvsegmkmkepclti.supabase.co/rest/v1';
-                const SUPABASE_REST_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlzbnp4dnZzZWdta21rZXBjbHRpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA3NDY3NjMsImV4cCI6MjA5NjMyMjc2M30.V6q3OpJCf6PEu6JTM__6E7PJDrY5lY--FZfjyy_toLM';
-                try {
-                    const isMutation = (this.operation === 'update' || this.operation === 'insert' || this.operation === 'delete');
-                    // Supabase REST: mutations use filter params in URL, no select=*
-                    let restUrl = `${SUPABASE_REST_BASE}/${this.table}`;
-                    if (!isMutation) {
-                        // SELECT: add select=* and filter params
-                        restUrl += '?select=*';
-                        this.filters.forEach(f => {
-                            if (f.type === 'eq') restUrl += `&${f.field}=eq.${encodeURIComponent(f.value)}`;
-                            else if (f.type === 'or') restUrl += `&or=(${encodeURIComponent(f.value)})`;
-                        });
-                        if (this.orderBy && this.orderBy.field) {
-                            restUrl += `&order=${this.orderBy.field}.${this.orderBy.ascending ? 'asc' : 'desc'}`;
-                        }
-                        if (this.limitVal) restUrl += `&limit=${this.limitVal}`;
-                    } else {
-                        // UPDATE/DELETE/INSERT: filters go as query params
-                        const filterParts = [];
-                        this.filters.forEach(f => {
-                            if (f.type === 'eq') filterParts.push(`${f.field}=eq.${encodeURIComponent(f.value)}`);
-                        });
-                        if (filterParts.length > 0) restUrl += '?' + filterParts.join('&');
-                    }
-
-                    // Supabase uses PATCH for update, POST for insert, DELETE for delete
-                    const restMethod = this.operation === 'update' ? 'PATCH' :
-                                       this.operation === 'insert' ? 'POST' :
-                                       this.operation === 'delete' ? 'DELETE' : 'GET';
-
-                    const restHeaders = {
-                        'apikey': SUPABASE_REST_KEY,
-                        'Authorization': `Bearer ${SUPABASE_REST_KEY}`,
-                        'Content-Type': 'application/json',
-                        'Prefer': isMutation ? 'return=representation' : 'return=representation'
-                    };
-                    const restOpts = { method: restMethod, headers: restHeaders };
-                    if (requestBody && (restMethod === 'POST' || restMethod === 'PATCH')) {
-                        restOpts.body = JSON.stringify(requestBody);
-                    }
-                    const resp = await fetch(restUrl, restOpts);
-                    if (resp.ok) {
-                        let resultData = [];
+                    let errMsg = `Request failed (${response.status})`;
+                    if (contentType.includes('application/json')) {
                         try {
-                            const text = await resp.text();
-                            if (text && text.trim()) resultData = JSON.parse(text);
+                            const errJson = await response.json();
+                            if (errJson && errJson.error) errMsg = errJson.error;
                         } catch(e) {}
-                        if (!Array.isArray(resultData)) resultData = resultData ? [resultData] : [];
-                        if (this.isSingle) resultData = resultData[0] || null;
-                        else if (this.rangeVal && !isMutation) resultData = resultData.slice(this.rangeVal.from, this.rangeVal.to + 1);
-                        else if (this.limitVal !== null && !isMutation) resultData = resultData.slice(0, this.limitVal);
-                        return { data: resultData, error: null, select: () => ({ single: () => ({ data: resultData, error: null }) }) };
-                    } else {
-                        const errText = await resp.text().catch(() => '');
-                        console.warn(`Supabase REST ${restMethod} ${this.table} failed (${resp.status}):`, errText);
-                        if (isMutation && errText.includes('pickup_point') && requestBody && 'pickup_point' in requestBody) {
-                            console.warn('Retrying Supabase REST without pickup_point...');
-                            const safeBody = { ...requestBody };
-                            const p = safeBody.pickup_point;
-                            delete safeBody.pickup_point;
-                            if (p) {
-                                const cleanMsg = (safeBody.message || '').replace(/\[Pickup:\s*[^\]]+\]\n?/gi, '').trim();
-                                safeBody.message = `[Pickup: ${p}]\n${cleanMsg}`.trim();
-                            }
-                            restOpts.body = JSON.stringify(safeBody);
-                            const retryResp = await fetch(restUrl, restOpts);
-                            if (retryResp.ok) {
-                                return { data: [], error: null };
-                            }
-                        }
-                        if (isMutation) return { data: null, error: { message: errText || `Operation failed (${resp.status})` } };
                     }
-                } catch(err) {
-                    console.warn(`Direct Supabase REST also failed for ${this.table}:`, err.message);
+                    return { data: null, error: { message: errMsg }, select: () => ({ single: () => ({ data: null, error: { message: errMsg } }) }) };
+                } catch (err) {
+                    return { data: null, error: { message: err.message || ('API error for ' + this.table) }, select: () => ({ single: () => ({ data: null, error: { message: err.message } }) }) };
                 }
-
-                return { data: [], error: null, select: () => ({ single: () => ({ data: null, error: null }) }) };
             }
         }
 
@@ -5468,7 +5386,9 @@ body.user-role-staff .admin-only-action {
 
             // Load primary data immediately
             fetchBookings();
-            fetchBillingRecords();
+            if (currentUserRole === 'admin') {
+                fetchBillingRecords();
+            }
             fetchLeads();
 
             // Stagger secondary background data loads slightly so network and UI aren't flooded
@@ -5505,7 +5425,7 @@ body.user-role-staff .admin-only-action {
                 if (!supabaseAdmin) return;
                 window._lastRefreshTime = Date.now();
                 if (typeof fetchBookings === 'function') fetchBookings();
-                if (typeof fetchBillingRecords === 'function') fetchBillingRecords();
+                if (currentUserRole === 'admin' && typeof fetchBillingRecords === 'function') fetchBillingRecords();
                 if (typeof fetchLeads === 'function') fetchLeads();
                 if (typeof fetchRemindersData === 'function') fetchRemindersData();
                 _updateLastRefreshedLabel();
@@ -6389,7 +6309,7 @@ body.user-role-staff .admin-only-action {
                 console.error(err);
                 const tbody = document.getElementById('bookings-table-body');
                 if (tbody) {
-                    tbody.innerHTML = `<tr><td colspan="11" style="text-align: center; color: red;">Failed to fetch bookings. Error: ${err.message}</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="11" style="text-align: center; color: red;">Failed to fetch bookings. Error: ${escapeHtml(err.message)}</td></tr>`;
                 }
             }
         }
@@ -6689,24 +6609,24 @@ body.user-role-staff .admin-only-action {
                 html += `
                     <tr class="booking-card-row">
                         <td data-label="Booking ID">
-                            <strong class="booking-id-tag" title="Click to copy Booking ID" onclick="copyBookingId('${bookingId}')" style="cursor:pointer;">${bookingId}</strong><button onclick="copyBookingId('${bookingId}')" style="background:none;border:none;cursor:pointer;color:#64748b;padding:0 3px;margin-left:2px;font-size:11px;" title="Copy Booking ID"><i class="fa-regular fa-copy"></i></button>
+                            <strong class="booking-id-tag" title="Click to copy Booking ID" onclick="copyBookingId('${escapeHtml(bookingId)}')" style="cursor:pointer;">${escapeHtml(bookingId)}</strong><button onclick="copyBookingId('${escapeHtml(bookingId)}')" style="background:none;border:none;cursor:pointer;color:#64748b;padding:0 3px;margin-left:2px;font-size:11px;" title="Copy Booking ID"><i class="fa-regular fa-copy"></i></button>
                         </td>
                         <td data-label="Pickup Point" class="mobile-detail-field">
-                            <select ${currentUserRole === "staff" ? "disabled" : ""} onchange="updateBookingField('${item.id}', 'pickup_point', this.value)" class="booking-pickup-select">
+                            <select ${currentUserRole === "staff" ? "disabled" : ""} onchange="updateBookingField('${escapeHtml(item.id)}', 'pickup_point', this.value)" class="booking-pickup-select">
                                 ${pickupOptionsHtml}
                             </select>
                         </td>
                         <td data-label="Destination">
-                            <span class="booking-dest-badge" title="${destVal}">${destVal}</span>
+                            <span class="booking-dest-badge" title="${escapeHtml(destVal)}">${escapeHtml(destVal)}</span>
                         </td>
                         <td data-label="Client Name">
-                            <strong class="booking-client-name">${item.name}</strong>
+                            <strong class="booking-client-name">${escapeHtml(item.name)}</strong>
                         </td>
                         <td data-label="Phone / Contact">
-                            <div class="booking-phone-wrap">${phoneHtml} ${item.email ? '<div class="booking-email-text"><i class="fa-solid fa-envelope" style="font-size: 10px; margin-right: 3px; color: var(--color-gold);"></i> ' + item.email + '</div>' : ''}</div>
+                            <div class="booking-phone-wrap">${phoneHtml} ${item.email ? '<div class="booking-email-text"><i class="fa-solid fa-envelope" style="font-size: 10px; margin-right: 3px; color: var(--color-gold);"></i> ' + escapeHtml(item.email) + '</div>' : ''}</div>
                         </td>
                         <td data-label="Travel Date">
-                            <span class="booking-date-badge"><i class="fa-solid fa-calendar-day" style="color: var(--color-gold); font-size: 11px;"></i> ${dateStr}</span>
+                            <span class="booking-date-badge"><i class="fa-solid fa-calendar-day" style="color: var(--color-gold); font-size: 11px;"></i> ${escapeHtml(dateStr)}</span>
                             ${(function(){
                                 if (!item.travel_date) return '';
                                 // Check if yatra is completed or cancelled (stored in message field)
@@ -6724,13 +6644,13 @@ body.user-role-staff .admin-only-action {
                             })()}
                         </td>
                         <td data-label="Travelers">
-                            <span class="booking-travelers-badge">👥 ${item.travelers} Pax</span>
+                            <span class="booking-travelers-badge">👥 ${escapeHtml(item.travelers)} Pax</span>
                         </td>
                         <td data-label="Special Notes" class="booking-notes-cell">
                             <div class="booking-notes-text">${formatBookingSpecialNotes(item)}</div>
                         </td>
                         <td data-label="Booked By">
-                            <select ${currentUserRole === "staff" ? "disabled" : ""} onchange="updateBookingField('${item.id}', 'assigned_to', this.value)" class="booking-assignee-select">
+                            <select ${currentUserRole === "staff" ? "disabled" : ""} onchange="updateBookingField('${escapeHtml(item.id)}', 'assigned_to', this.value)" class="booking-assignee-select">
                                 ${bookingAssigneeOptions}
                             </select>
                         </td>
@@ -6740,15 +6660,15 @@ body.user-role-staff .admin-only-action {
                             </div>
                         </td>
                         <td data-label="Created" class="mobile-detail-field">
-                            <span class="booking-created-text">${createdStr}</span>
+                            <span class="booking-created-text">${escapeHtml(createdStr)}</span>
                         </td>
                         <td data-label="Actions" class="booking-actions-cell">
                             <div class="booking-action-buttons-wrap">
                                 ${billButtonHtml}
-                                <button class="btn btn-primary booking-edit-btn" onclick="startEditBooking('${item.id}')" title="Edit Booking">
+                                <button class="btn btn-primary booking-edit-btn" onclick="startEditBooking('${escapeHtml(item.id)}')" title="Edit Booking">
                                     <i class="fa-solid fa-pen"></i> Edit
                                 </button>
-                                ${currentUserRole !== 'staff' ? `<button class="admin-btn-delete booking-delete-btn" onclick="deleteRecord('bookings', '${item.id}', fetchBookings)" title="Delete Booking">
+                                ${currentUserRole !== 'staff' ? `<button class="admin-btn-delete booking-delete-btn" onclick="deleteRecord('bookings', '${escapeHtml(item.id)}', fetchBookings)" title="Delete Booking">
                                     <i class="fa-solid fa-trash"></i>
                                 </button>` : ''}
                             </div>
@@ -6792,7 +6712,7 @@ body.user-role-staff .admin-only-action {
                 console.error(err);
                 const tbody = document.getElementById('requests-table-body');
                 if (tbody) {
-                    tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: red;">Failed to fetch custom requests. Error: ${err.message}</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: red;">Failed to fetch custom requests. Error: ${escapeHtml(err.message)}</td></tr>`;
                 }
             }
         }
@@ -6820,15 +6740,15 @@ body.user-role-staff .admin-only-action {
                 const createdStr = new Date(item.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
                 html += `
                     <tr class="requests-card-row">
-                        <td data-label="Client Name"><strong class="booking-client-name">${item.name}</strong></td>
-                        <td data-label="Email"><span style="color: #cbd5e1; font-size: 13px;">${item.email || '—'}</span></td>
-                        <td data-label="Destination"><span class="booking-dest-badge">${item.destination}</span></td>
-                        <td data-label="Duration"><span class="booking-date-badge">⏳ ${item.days} Days</span></td>
-                        <td data-label="Requests"><div class="booking-notes-text">${item.requests || '—'}</div></td>
-                        <td data-label="Created"><span class="booking-created-text">${createdStr}</span></td>
+                        <td data-label="Client Name"><strong class="booking-client-name">${escapeHtml(item.name)}</strong></td>
+                        <td data-label="Email"><span style="color: #cbd5e1; font-size: 13px;">${escapeHtml(item.email || '—')}</span></td>
+                        <td data-label="Destination"><span class="booking-dest-badge">${escapeHtml(item.destination)}</span></td>
+                        <td data-label="Duration"><span class="booking-date-badge">⏳ ${escapeHtml(item.days)} Days</span></td>
+                        <td data-label="Requests"><div class="booking-notes-text">${escapeHtml(item.requests || '—')}</div></td>
+                        <td data-label="Created"><span class="booking-created-text">${escapeHtml(createdStr)}</span></td>
                         <td data-label="Actions" class="booking-actions-cell">
                             <div class="booking-action-buttons-wrap">
-                                <button class="admin-btn-delete" onclick="deleteRecord('custom_requests', '${item.id}', fetchCustomRequests)" style="width: 100%; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; border-radius: 6px;">
+                                <button class="admin-btn-delete" onclick="deleteRecord('custom_requests', '${escapeHtml(item.id)}', fetchCustomRequests)" style="width: 100%; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; border-radius: 6px;">
                                     <i class="fa-solid fa-trash"></i> Delete
                                 </button>
                             </div>
@@ -6871,24 +6791,24 @@ body.user-role-staff .admin-only-action {
                             <div class="mob-rem-card ${isOver ? 'card-overdue' : 'card-today'}">
                                 <div class="mrc-top-row">
                                     <span class="mrc-badge ${isOver ? 'badge-overdue' : 'badge-today'}">
-                                        ${isOver ? '<i class="fa-solid fa-triangle-exclamation" style="color:#f87171;margin-right:3px;"></i> Overdue' : '<i class="fa-solid fa-bell" style="color:#fbbf24;margin-right:3px;"></i> Due Today'} • ${r.due_time || '10:00'}
+                                        ${isOver ? '<i class="fa-solid fa-triangle-exclamation" style="color:#f87171;margin-right:3px;"></i> Overdue' : '<i class="fa-solid fa-bell" style="color:#fbbf24;margin-right:3px;"></i> Due Today'} • ${escapeHtml(r.due_time || '10:00')}
                                     </span>
                                     <span class="mrc-priority">${r.priority === 'High' ? '<i class="fa-solid fa-fire" style="color:#ef4444;"></i> High' : '<i class="fa-solid fa-bolt" style="color:#94a3b8;"></i> Normal'}</span>
                                 </div>
                                 <div class="mrc-lead-row">
-                                    <strong class="mrc-lead-name">${r.lead_name || 'General Inquiry'}</strong>
-                                    ${r.lead_id ? `<a href="lead-details.html?id=${r.lead_id}" class="mrc-lead-link" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>` : ''}
+                                    <strong class="mrc-lead-name">${escapeHtml(r.lead_name || 'General Inquiry')}</strong>
+                                    ${r.lead_id ? `<a href="lead-details.html?id=${encodeURIComponent(r.lead_id)}" class="mrc-lead-link" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>` : ''}
                                 </div>
-                                <p class="mrc-note">${r.note}</p>
+                                <p class="mrc-note">${escapeHtml(r.note)}</p>
                                 <div class="mrc-actions-row">
                                     ${cPhone ? `
-                                        <a href="tel:${tel}" class="mrc-chip-call" onclick="trackDialedLead('${r.lead_id || ''}', '${(r.lead_name || 'Client').replace(/'/g, "\\'")}', '${cPhone}')"><i class="fa-solid fa-phone"></i> Call</a>
-                                        ${wa ? `<a href="${wa}" target="_blank" class="mrc-chip-wa"><i class="fa-brands fa-whatsapp"></i> Chat</a>` : ''}
+                                        <a href="tel:${escapeHtml(tel)}" class="mrc-chip-call" onclick="trackDialedLead('${escapeHtml(r.lead_id || '')}', '${escapeHtml((r.lead_name || 'Client').replace(/[\\'']/g, ''))}', '${escapeHtml(cPhone)}')"><i class="fa-solid fa-phone"></i> Call</a>
+                                        ${wa ? `<a href="${escapeHtml(wa)}" target="_blank" rel="noopener noreferrer" class="mrc-chip-wa"><i class="fa-brands fa-whatsapp"></i> Chat</a>` : ''}
                                     ` : ''}
                                     <div class="mrc-btn-grp">
-                                        <button type="button" class="mrc-btn-done" onclick="toggleReminderStatus('${r.id}', 'Pending')"><i class="fa-solid fa-check"></i> Done</button>
-                                        <button type="button" class="mrc-btn-snooze" onclick="snoozeReminder('${r.id}', '1h')" title="Snooze 1 Hour"><i class="fa-solid fa-clock"></i> 1h</button>
-                                        <button type="button" class="mrc-btn-snooze" onclick="snoozeReminder('${r.id}', '1d')" title="Snooze 1 Day"><i class="fa-solid fa-calendar-plus"></i> +1D</button>
+                                        <button type="button" class="mrc-btn-done" onclick="toggleReminderStatus('${escapeHtml(r.id)}', 'Pending')"><i class="fa-solid fa-check"></i> Done</button>
+                                        <button type="button" class="mrc-btn-snooze" onclick="snoozeReminder('${escapeHtml(r.id)}', '1h')" title="Snooze 1 Hour"><i class="fa-solid fa-clock"></i> 1h</button>
+                                        <button type="button" class="mrc-btn-snooze" onclick="snoozeReminder('${escapeHtml(r.id)}', '1d')" title="Snooze 1 Day"><i class="fa-solid fa-calendar-plus"></i> +1D</button>
                                     </div>
                                 </div>
                             </div>
@@ -6917,7 +6837,7 @@ body.user-role-staff .admin-only-action {
                 console.error(err);
                 const tbody = document.getElementById('discounts-table-body');
                 if (tbody) {
-                    tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: red;">Failed to fetch discount claims. Error: ${err.message}</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: red;">Failed to fetch discount claims. Error: ${escapeHtml(err.message)}</td></tr>`;
                 }
             }
         }
@@ -6969,16 +6889,16 @@ body.user-role-staff .admin-only-action {
 
                 html += `
                     <tr class="discounts-card-row">
-                        <td data-label="Client Name"><strong class="booking-client-name">${item.name}</strong></td>
+                        <td data-label="Client Name"><strong class="booking-client-name">${escapeHtml(item.name)}</strong></td>
                         <td data-label="Phone / WhatsApp">${phoneHtml}</td>
-                        <td data-label="Email"><span style="color: #cbd5e1; font-size: 13px;">${item.email || '—'}</span></td>
-                        <td data-label="Travelers"><span class="booking-travelers-badge">👥 ${item.travelers || 1} Pax</span></td>
-                        <td data-label="Destination"><span class="booking-dest-badge">${item.destination || 'General'}</span></td>
+                        <td data-label="Email"><span style="color: #cbd5e1; font-size: 13px;">${escapeHtml(item.email || '—')}</span></td>
+                        <td data-label="Travelers"><span class="booking-travelers-badge">👥 ${escapeHtml(item.travelers || 1)} Pax</span></td>
+                        <td data-label="Destination"><span class="booking-dest-badge">${escapeHtml(item.destination || 'General')}</span></td>
                         <td data-label="Status"><span style="color: ${item.verified ? '#4ade80' : '#f59e0b'}; font-weight: 800; background: ${item.verified ? 'rgba(34, 197, 94, 0.15)' : 'rgba(245, 158, 11, 0.15)'}; border: 1px solid ${item.verified ? 'rgba(34, 197, 94, 0.4)' : 'rgba(245, 158, 11, 0.4)'}; padding: 3px 8px; border-radius: 6px; font-size: 12px;">${item.verified ? '✓ Verified' : '⏳ Pending'}</span></td>
-                        <td data-label="Created"><span class="booking-created-text">${createdStr}</span></td>
+                        <td data-label="Created"><span class="booking-created-text">${escapeHtml(createdStr)}</span></td>
                         <td data-label="Actions" class="booking-actions-cell">
                             <div class="booking-action-buttons-wrap">
-                                <button class="admin-btn-delete" onclick="deleteRecord('discount_registrations', '${item.id}', fetchDiscountRegistrations)" style="width: 100%; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; border-radius: 6px;">
+                                <button class="admin-btn-delete" onclick="deleteRecord('discount_registrations', '${escapeHtml(item.id)}', fetchDiscountRegistrations)" style="width: 100%; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; border-radius: 6px;">
                                     <i class="fa-solid fa-trash"></i> Delete
                                 </button>
                             </div>
@@ -7066,30 +6986,31 @@ body.user-role-staff .admin-only-action {
                     const createdStr = new Date(item.created_at).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
                     const wordCount = item.content ? item.content.replace(/<[^>]*>/g,'').split(/\s+/).filter(Boolean).length : 0;
                     const readMins = Math.max(1, Math.ceil(wordCount / 200));
-                    const safeItem = JSON.stringify(item).replace(/"/g, '&quot;');
-                    const titleLc = (item.title || '').toLowerCase();
-                    const authorLc = (item.author || '').toLowerCase();
+                    const safeItem = escapeHtml(JSON.stringify(item));
+                    const titleLc = escapeHtml((item.title || '').toLowerCase());
+                    const authorLc = escapeHtml((item.author || '').toLowerCase());
+                    const safeBlogImg = /^(https?:\/\/|\/|assets\/)/i.test(String(item.image_url || '').trim()) ? escapeHtml(item.image_url) : 'assets/images/adi-kailash-hero.webp';
                     html += `
-                        <div class="blog-article-card" id="blog-row-${item.id}" data-title="${titleLc}" data-author="${authorLc}">
+                        <div class="blog-article-card" id="blog-row-${escapeHtml(item.id)}" data-title="${titleLc}" data-author="${authorLc}">
                             <div class="blog-card-thumb-wrap">
-                                <img class="blog-card-thumb" src="${item.image_url || ''}" alt="${item.title}" onerror="this.src='assets/images/adi-kailash-hero.webp'">
+                                <img class="blog-card-thumb" src="${safeBlogImg}" alt="${escapeHtml(item.title)}" onerror="this.src='assets/images/adi-kailash-hero.webp'">
                             </div>
                             <div class="blog-card-body">
-                                <div class="blog-card-title">${item.title}</div>
+                                <div class="blog-card-title">${escapeHtml(item.title)}</div>
                                 <div class="blog-card-meta">
-                                    <span class="blog-card-chip"><i class="fa-solid fa-user-pen"></i> ${item.author || 'Unknown'}</span>
-                                    <span class="blog-card-chip"><i class="fa-regular fa-calendar"></i> ${createdStr}</span>
+                                    <span class="blog-card-chip"><i class="fa-solid fa-user-pen"></i> ${escapeHtml(item.author || 'Unknown')}</span>
+                                    <span class="blog-card-chip"><i class="fa-regular fa-calendar"></i> ${escapeHtml(createdStr)}</span>
                                     <span class="blog-card-chip"><i class="fa-regular fa-clock"></i> ${readMins} min read</span>
                                 </div>
                             </div>
                             <div class="blog-card-actions">
-                                <a href="/blog/${item.slug}" target="_blank" class="blog-action-btn blog-action-view" title="View Live Article">
+                                <a href="/blog/${encodeURIComponent(item.slug || '')}" target="_blank" rel="noopener noreferrer" class="blog-action-btn blog-action-view" title="View Live Article">
                                     <i class="fa-solid fa-arrow-up-right-from-square"></i>
                                 </a>
                                 <button class="blog-action-btn blog-action-edit" onclick="startEditBlog(${safeItem})" title="Edit Article">
                                     <i class="fa-solid fa-pen-to-square"></i>
                                 </button>
-                                <button class="blog-action-btn blog-action-delete" onclick="deleteRecord('blogs', '${item.id}', fetchBlogs)" title="Delete Article">
+                                <button class="blog-action-btn blog-action-delete" onclick="deleteRecord('blogs', '${escapeHtml(item.id)}', fetchBlogs)" title="Delete Article">
                                     <i class="fa-solid fa-trash"></i>
                                 </button>
                             </div>
@@ -7126,14 +7047,15 @@ body.user-role-staff .admin-only-action {
 
                 let html = '';
                 galleryData.forEach(item => {
+                    const safeGImg = /^(https?:\/\/|\/|assets\/)/i.test(String(item.image_url || '').trim()) ? escapeHtml(item.image_url) : 'assets/images/adi-kailash-hero.webp';
                     html += `
-                        <div class="admin-item-row" id="gallery-row-${item.id}">
-                            <img class="admin-item-img" src="${item.image_url}" onerror="this.src='assets/images/adi-kailash-hero.webp'">
+                        <div class="admin-item-row" id="gallery-row-${escapeHtml(item.id)}">
+                            <img class="admin-item-img" src="${safeGImg}" onerror="this.src='assets/images/adi-kailash-hero.webp'">
                             <div class="admin-item-meta">
-                                <span class="admin-item-name">${item.caption || 'Himalayan Capture'}</span>
-                                <div class="admin-item-sub">Category: <strong>${item.category}</strong></div>
+                                <span class="admin-item-name">${escapeHtml(item.caption || 'Himalayan Capture')}</span>
+                                <div class="admin-item-sub">Category: <strong>${escapeHtml(item.category)}</strong></div>
                             </div>
-                            <button class="admin-btn-delete" onclick="deleteGalleryItem('${item.id}')">
+                            <button class="admin-btn-delete" onclick="deleteGalleryItem('${escapeHtml(item.id)}')">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
                         </div>
@@ -7144,7 +7066,7 @@ body.user-role-staff .admin-only-action {
                 console.error('Fetch gallery error:', err);
                 const container = document.getElementById('gallery-list');
                 if (container) {
-                    container.innerHTML = `<p style="text-align: center; color: red; padding: 20px;">Failed to fetch gallery items: ${err.message}</p>`;
+                    container.innerHTML = `<p style="text-align: center; color: red; padding: 20px;">Failed to fetch gallery items: ${escapeHtml(err.message)}</p>`;
                 }
             }
         }
@@ -7414,10 +7336,9 @@ body.user-role-staff .admin-only-action {
                     }
 
                     showAdminToast('Article successfully updated! Submitting to Bing IndexNow...', 'success');
-                    // Auto-index on update
-                    fetch('/api/indexnow', {
+                    // Auto-index on update (authenticated)
+                    fetchWithAuth('/api/indexnow', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ slug: slug })
                     }).then(r => r.json()).then(res => {
                         console.log('[IndexNow Auto-Index]', res);
@@ -7450,10 +7371,9 @@ body.user-role-staff .admin-only-action {
                     }
 
                     showAdminToast('Article successfully published! Submitting to Bing IndexNow...', 'success');
-                    // Auto-index on publish
-                    fetch('/api/indexnow', {
+                    // Auto-index on publish (authenticated)
+                    fetchWithAuth('/api/indexnow', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ slug: slug })
                     }).then(r => r.json()).then(res => {
                         console.log('[IndexNow Auto-Index]', res);
@@ -7582,14 +7502,20 @@ body.user-role-staff .admin-only-action {
                     
                     editor.focus();
 
+                    const trimmedUrl = String(url || '').trim();
+                    if (!/^(https?:\/\/|mailto:|tel:|\/)/i.test(trimmedUrl)) {
+                        showAdminToast('Invalid link URL. Use https://, http://, or /', 'error');
+                        return;
+                    }
+                    const safeHref = escapeHtml(trimmedUrl);
                     const selectedText = selection.toString();
                     if (selectedText.trim() === '') {
                         // Insert new link at cursor
-                        const linkHtml = `<a href="${url}" target="_blank">${url}</a>`;
+                        const linkHtml = `<a href="${safeHref}" target="_blank" rel="noopener noreferrer">${safeHref}</a>`;
                         document.execCommand('insertHTML', false, linkHtml);
                     } else {
                         // Wrap selected text in a link
-                        const linkHtml = `<a href="${url}" target="_blank">${selectedText}</a>`;
+                        const linkHtml = `<a href="${safeHref}" target="_blank" rel="noopener noreferrer">${escapeHtml(selectedText)}</a>`;
                         document.execCommand('insertHTML', false, linkHtml);
                     }
                 }
@@ -7686,8 +7612,8 @@ body.user-role-staff .admin-only-action {
                                 const parser = new DOMParser();
                                 const doc = parser.parseFromString(html, 'text/html');
                                 
-                                // Remove scripts, styles, meta, head elements
-                                const toRemove = doc.querySelectorAll('script, style, meta, link, head, title');
+                                // Remove scripts, styles, meta, head elements and dangerous active tags
+                                const toRemove = doc.querySelectorAll('script, style, meta, link, head, title, iframe, object, embed, applet, svg, form, base');
                                 toRemove.forEach(el => el.remove());
                                 
                                 // Strip classes, IDs, styles and keep structural attributes
@@ -7695,10 +7621,22 @@ body.user-role-staff .admin-only-action {
                                 const allowedAttrs = ['href', 'src', 'target', 'rel', 'colspan', 'rowspan'];
                                 allElements.forEach(el => {
                                     Array.from(el.attributes).forEach(attr => {
-                                        if (!allowedAttrs.includes(attr.name)) {
+                                        if (!allowedAttrs.includes(attr.name.toLowerCase())) {
                                             el.removeAttribute(attr.name);
                                         }
                                     });
+                                    if (el.hasAttribute('href')) {
+                                        const hrefVal = (el.getAttribute('href') || '').trim();
+                                        if (/^(javascript|vbscript|data):/i.test(hrefVal)) {
+                                            el.removeAttribute('href');
+                                        }
+                                    }
+                                    if (el.hasAttribute('src')) {
+                                        const srcVal = (el.getAttribute('src') || '').trim();
+                                        if (/^(javascript|vbscript):/i.test(srcVal) || /^data:(?!image\/(?:png|jpe?g|webp|gif);base64,)/i.test(srcVal)) {
+                                            el.removeAttribute('src');
+                                        }
+                                    }
                                     // Fix any anchor links opening in new tab safely
                                     if (el.tagName === 'A') {
                                         el.setAttribute('target', '_blank');
@@ -9505,9 +9443,11 @@ body.user-role-staff .admin-only-action {
                 });
 
                 let usersRes = null;
-                try {
-                    usersRes = await supabaseAdmin.from('users_view').select('*');
-                } catch(e) {}
+                if (currentUserRole === 'admin') {
+                    try {
+                        usersRes = await supabaseAdmin.from('users_view').select('*');
+                    } catch(e) {}
+                }
 
                 usersList = (usersRes && usersRes.data && usersRes.data.length > 0) ? usersRes.data : staffData.map(s => ({
                     id: s.uuid_mapping,
@@ -9520,9 +9460,11 @@ body.user-role-staff .admin-only-action {
                 
                 staffData.forEach(s => {
                     if (s.uuid_mapping) {
-                        const uname = s.username.charAt(0).toUpperCase() + s.username.slice(1);
-                        usersMap[s.uuid_mapping] = uname;
-                        optionsHtml += `<option value="${s.uuid_mapping}" style="background:#111827; color: white;">👤 ${uname}</option>`;
+                        const rawName = String(s.username || '');
+                        const uname = escapeHtml(rawName.charAt(0).toUpperCase() + rawName.slice(1));
+                        const safeUuid = escapeHtml(s.uuid_mapping);
+                        usersMap[s.uuid_mapping] = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+                        optionsHtml += `<option value="${safeUuid}" style="background:#111827; color: white;">👤 ${uname}</option>`;
                     }
                 });
                 
@@ -10312,19 +10254,33 @@ body.user-role-staff .admin-only-action {
 
                 const tbody = document.getElementById('leads-table-body');
                 if (tbody) {
-                    tbody.innerHTML = `<tr><td colspan="15" style="text-align: center; color: red;">Failed to fetch leads. Error: ${err.message}</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="15" style="text-align: center; color: red;">Failed to fetch leads. Error: ${escapeHtml(err.message)}</td></tr>`;
                 }
             }
         };
 
         function escapeHtml(str) {
-            if (!str) return '';
+            if (str === null || str === undefined) return '';
             return String(str)
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#039;');
+        }
+
+        function escapeJsStr(str) {
+            if (str === null || str === undefined) return '';
+            return escapeHtml(
+                String(str)
+                    .replace(/\\/g, '\\\\')
+                    .replace(/'/g, "\\'")
+                    .replace(/"/g, '\\"')
+                    .replace(/\r/g, '')
+                    .replace(/\n/g, '\\n')
+                    .replace(/</g, '\\x3c')
+                    .replace(/>/g, '\\x3e')
+            );
         }
 
         let leadsMapForHistory = {};
@@ -11723,17 +11679,17 @@ body.user-role-staff .admin-only-action {
                 ];
                 statuses.forEach(s => {
                     const selected = item.status === s.val ? 'selected' : '';
-                    statusOptions += `<option value="${s.val}" ${selected} style="background: #111827; color: white;">${s.text}</option>`;
+                    statusOptions += `<option value="${escapeHtml(s.val)}" ${selected} style="background: #111827; color: white;">${escapeHtml(s.text)}</option>`;
                 });
 
                 // Render Assignee Dropdown options
                 let assigneeOptions = '<option value="" style="background: #111827; color: white;">Unassigned</option>';
                 (usersList || []).forEach(user => {
                     const selected = item.assigned_to === user.id ? 'selected' : '';
-                    const isMapped = mappedUserIds.has(user.id.toLowerCase());
+                    const isMapped = mappedUserIds.has(String(user.id || '').toLowerCase());
                     if (isMapped || selected) {
                         const displayName = usersMap[user.id] || user.email;
-                        assigneeOptions += `<option value="${user.id}" ${selected} style="background: #111827; color: white;">${displayName}</option>`;
+                        assigneeOptions += `<option value="${escapeHtml(user.id)}" ${selected} style="background: #111827; color: white;">${escapeHtml(displayName)}</option>`;
                     }
                 });
 
@@ -11788,16 +11744,19 @@ body.user-role-staff .admin-only-action {
                 const waHrefPackage = 'https://wa.me/' + waPhone + '?text=' + encodeURIComponent('Namaste ' + clientName + '! 🏔️\nHere are the details for your inquiry regarding *' + destClean + '*:\n• Best travel dates & seasons\n• Helicopter & VIP Darshan options\n• 3-star/4-star stays & all meals included\n\nPlease let me know when is a convenient time to speak on call.');
                 const waHrefFollowup = 'https://wa.me/' + waPhone + '?text=' + encodeURIComponent('Namaste ' + clientName + '! 🌸\nFollowing up on our earlier discussion regarding *' + destClean + '*. We have limited slots available for upcoming batches. Would you like us to reserve your tentative dates?');
                 
+                const safePhoneClean = escapeHtml(leadPhoneClean);
+                const safePhoneVal = escapeHtml(leadPhoneVal);
+                const safeWaHref = escapeHtml(waHref);
                 const leadPhoneHtml = leadPhoneClean ? `
                     <div style="display: flex; flex-direction: column; gap: 3px; text-align: left;">
-                        <a href="tel:${leadPhoneClean}" style="color: var(--color-gold); font-weight: 700; text-decoration: none; font-size: 13px; display: inline-flex; align-items: center; gap: 4px;">
-                            <i class="fa-solid fa-phone" style="font-size: 10px;"></i> ${leadPhoneVal}
+                        <a href="tel:${safePhoneClean}" style="color: var(--color-gold); font-weight: 700; text-decoration: none; font-size: 13px; display: inline-flex; align-items: center; gap: 4px;">
+                            <i class="fa-solid fa-phone" style="font-size: 10px;"></i> ${safePhoneVal}
                         </a>
                         <div style="display: inline-flex; gap: 6px; margin-top: 2px;">
-                            <a href="tel:${leadPhoneClean}" style="background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); padding: 2px 8px; border-radius: 12px; font-size: 11px; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+                            <a href="tel:${safePhoneClean}" style="background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); padding: 2px 8px; border-radius: 12px; font-size: 11px; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
                                 <i class="fa-solid fa-phone"></i> Call
                             </a>
-                            <a href="${waHref}" target="_blank" style="background: rgba(37, 211, 102, 0.15); color: #25D366; border: 1px solid rgba(37, 211, 102, 0.3); padding: 2px 8px; border-radius: 12px; font-size: 11px; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+                            <a href="${safeWaHref}" target="_blank" rel="noopener noreferrer" style="background: rgba(37, 211, 102, 0.15); color: #25D366; border: 1px solid rgba(37, 211, 102, 0.3); padding: 2px 8px; border-radius: 12px; font-size: 11px; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
                                 <i class="fa-brands fa-whatsapp"></i> Chat
                             </a>
                         </div>
@@ -11846,37 +11805,57 @@ body.user-role-staff .admin-only-action {
                     priorityBorderColor = '#10b981';
                 }
 
+                const safeLeadId = escapeHtml(item.id);
+                const jsLeadId = escapeJsStr(item.id);
+                const jsLeadName = escapeJsStr(item.name || 'Client');
+                const jsLeadPhoneCopy = escapeJsStr(leadPhoneClean || leadPhoneVal);
+                const jsLeadPhoneClean = escapeJsStr(leadPhoneClean);
+                const jsWaPhone = escapeJsStr(waPhone);
+                const safeLeadName = escapeHtml(cleanLeadName);
+                const safeInitials = escapeHtml(initials);
+                const safeDest = escapeHtml(destVal);
+                const safeEmail = escapeHtml(item.email || '-');
+                const safeTravelers = escapeHtml(item.travelers || 1);
+                const safeCreated = escapeHtml(createdStr);
+                const safeSource = escapeHtml(item.source || 'Website');
+                const safeRemarks = escapeHtml(item.remarks || '-');
+                const safeRemarksPreview = item.remarks ? ('<i class="fa-solid fa-note-sticky" style="color:var(--color-gold);margin-right:4px;"></i> ' + escapeHtml(item.remarks).replace(/\n/g, '<br>')) : '<span style="color:#64748b;font-style:italic;">No remarks yet</span>';
+                const safeFu1 = escapeHtml(item.follow_up_1 || '-');
+                const safeFu2 = escapeHtml(item.follow_up_2 || '-');
+                const safeTravelDate = escapeHtml(item.travel_date ? new Date(item.travel_date).toLocaleDateString() : '-');
+                const safeDetailsHref = 'lead-details.html?id=' + encodeURIComponent(item.id || '');
+
                 if (currentUserRole === 'staff') {
                     html += `
                         <tr class="lead-card-row" onclick="toggleMobileLeadRow(this, event)" style="background: #0f172a !important; border: 1.5px solid rgba(212, 175, 55, 0.4) !important; border-left: 5px solid ${priorityBorderColor} !important; border-radius: 14px !important; margin-bottom: 12px !important; box-shadow: 0 4px 16px rgba(0,0,0,0.4) !important;">
                             <td data-label="Name" class="lead-card-name-td" style="background: transparent !important; border: none !important; padding: 12px 14px !important;">
                                 <div class="lead-chat-item-header" style="background: transparent !important; display: flex !important; align-items: flex-start !important; gap: 12px !important; width: 100% !important;">
-                                    <div class="lead-chat-avatar" style="background: linear-gradient(135deg, #d4af37, #b8860b) !important; color: #0f172a !important; font-weight: 800 !important; font-size: 14px !important; width: 42px !important; height: 42px !important; border-radius: 50% !important; display: flex !important; align-items: center !important; justify-content: center !important; flex-shrink: 0 !important; box-shadow: 0 2px 8px rgba(0,0,0,0.3) !important;">${initials}</div>
+                                    <div class="lead-chat-avatar" style="background: linear-gradient(135deg, #d4af37, #b8860b) !important; color: #0f172a !important; font-weight: 800 !important; font-size: 14px !important; width: 42px !important; height: 42px !important; border-radius: 50% !important; display: flex !important; align-items: center !important; justify-content: center !important; flex-shrink: 0 !important; box-shadow: 0 2px 8px rgba(0,0,0,0.3) !important;">${safeInitials}</div>
                                     <div class="lead-chat-main-info" style="flex: 1 !important; min-width: 0 !important; display: flex !important; flex-direction: column !important; gap: 4px !important; text-align: left !important;">
                                         <div class="lead-chat-title-row" style="display: flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; gap: 6px !important;">
-                                            <strong class="lead-chat-name" style="color: #f5c842 !important; font-size: 15px !important; font-weight: 800 !important; cursor: pointer; display: block !important; flex: 1 !important; min-width: 0 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; line-height: 1.25 !important; margin: 0 !important;" onclick="event.stopPropagation(); startEditLead('${item.id}')" title="${cleanLeadName}">${cleanLeadName}</strong>
+                                            <strong class="lead-chat-name" style="color: #f5c842 !important; font-size: 15px !important; font-weight: 800 !important; cursor: pointer; display: block !important; flex: 1 !important; min-width: 0 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; line-height: 1.25 !important; margin: 0 !important;" onclick="event.stopPropagation(); startEditLead('${jsLeadId}')" title="${safeLeadName}">${safeLeadName}</strong>
                                             <div style="display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;">
                                                 ${priorityBadgeHtml} ${dupPhoneBadgeHtml}
                                             </div>
                                         </div>
                                         <div class="lead-chat-sub-row" style="display: flex !important; align-items: center !important; gap: 8px !important; flex-wrap: wrap !important; margin-top: 2px !important;">
-                                            <span class="lead-chat-phone clickable-phone" onclick="copyLeadPhone('${leadPhoneClean || leadPhoneVal}', event)" title="Tap to copy number" style="color: #ffffff !important; font-size: 12.5px !important; font-weight: 700 !important; white-space: nowrap !important; display: inline-flex !important; align-items: center !important; gap: 4px; cursor: pointer;"><i class="fa-solid fa-phone" style="font-size: 10px; color: #f5c842;"></i>${leadPhoneVal || 'No Phone'}<i class="fa-regular fa-copy" style="font-size: 9px; opacity: 0.6; margin-left: 2px;"></i></span>
+                                            <span class="lead-chat-phone clickable-phone" onclick="copyLeadPhone('${jsLeadPhoneCopy}', event)" title="Tap to copy number" style="color: #ffffff !important; font-size: 12.5px !important; font-weight: 700 !important; white-space: nowrap !important; display: inline-flex !important; align-items: center !important; gap: 4px; cursor: pointer;"><i class="fa-solid fa-phone" style="font-size: 10px; color: #f5c842;"></i>${safePhoneVal || 'No Phone'}<i class="fa-regular fa-copy" style="font-size: 9px; opacity: 0.6; margin-left: 2px;"></i></span>
                                             ${leadPhoneClean ? `
                                                 <span class="lead-quick-contact-chips" style="display: inline-flex !important; gap: 5px !important; align-items: center !important; flex-shrink: 0 !important; white-space: nowrap !important;" onclick="event.stopPropagation();">
-                                                    <a href="tel:${leadPhoneClean}" onclick="trackDialedLead('${item.id}', '${(item.name || 'Client').replace(/'/g, "\\'")}', '${leadPhoneClean}')" class="lead-quick-call-chip" title="Call Lead" style="background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); border-radius: 12px; padding: 3px 9px; font-size: 11px; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap !important; flex-shrink: 0 !important;">
+                                                    <a href="tel:${safePhoneClean}" onclick="trackDialedLead('${jsLeadId}', '${jsLeadName}', '${jsLeadPhoneClean}')" class="lead-quick-call-chip" title="Call Lead" style="background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); border-radius: 12px; padding: 3px 9px; font-size: 11px; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap !important; flex-shrink: 0 !important;">
                                                         <i class="fa-solid fa-phone" style="font-size: 9px;"></i> Call
                                                     </a>
-                                                    <a href="${waHref}" target="_blank" class="lead-quick-wa-chip" title="WhatsApp Lead" style="background: rgba(37, 211, 102, 0.2); color: #25D366; border: 1px solid rgba(37, 211, 102, 0.4); border-radius: 12px; padding: 3px 9px; font-size: 11px; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap !important; flex-shrink: 0 !important;">
+                                                    <a href="${safeWaHref}" target="_blank" rel="noopener noreferrer" class="lead-quick-wa-chip" title="WhatsApp Lead" style="background: rgba(37, 211, 102, 0.2); color: #25D366; border: 1px solid rgba(37, 211, 102, 0.4); border-radius: 12px; padding: 3px 9px; font-size: 11px; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap !important; flex-shrink: 0 !important;">
                                                         <i class="fa-brands fa-whatsapp" style="font-size: 12px;"></i> WhatsApp
                                                     </a>
                                                 </span>
                                             ` : ''}
                                         </div>
                                         <div class="lead-chat-meta-row" style="display: flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; gap: 8px !important; margin-top: 5px !important;">
-                                            <select onclick="event.stopPropagation();" onpointerdown="event.stopPropagation();" ontouchstart="event.stopPropagation();" onchange="updateLeadField('${item.id}', 'status', this.value); updateSelectStyle(this)" class="lead-chat-status-tag status-select ${statusClass}" title="Update Lead Status">
+                                            <select onclick="event.stopPropagation();" onpointerdown="event.stopPropagation();" ontouchstart="event.stopPropagation();" onchange="updateLeadField('${jsLeadId}', 'status', this.value); updateSelectStyle(this)" class="lead-chat-status-tag status-select ${statusClass}" title="Update Lead Status">
                                                 ${statusOptions}
                                             </select>
-                                            <span class="lead-chat-time" style="color: #94a3b8 !important; font-size: 11px !important; font-weight: 600 !important; font-family: monospace !important; white-space: nowrap !important; margin-left: auto !important;">${createdStr}</span>
+                                            <span class="lead-chat-time" style="color: #94a3b8 !important; font-size: 11px !important; font-weight: 600 !important; font-family: monospace !important; white-space: nowrap !important; margin-left: auto !important;">${safeCreated}</span>
                                         </div>
                                     </div>
                                     <div class="lead-chat-expand-chevron" style="display: flex !important; align-items: center !important; justify-content: center !important; margin-top: 3px !important; flex-shrink: 0 !important;">
@@ -11885,38 +11864,38 @@ body.user-role-staff .admin-only-action {
                                 </div>
                             </td>
                             <td data-label="Phone" style="white-space: nowrap;" onclick="event.stopPropagation();">${leadPhoneHtml}</td>
-                            <td data-label="Email" class="mobile-detail-field" style="color: #cbd5e1 !important;">${item.email || '-'}</td>
-                            <td data-label="Travel Destination" class="mobile-detail-field"><strong style="color: var(--color-gold); font-size: 12px;">${destVal}</strong></td>
-                            <td data-label="Travelers" class="mobile-detail-field" style="color: #cbd5e1 !important;">${item.travelers || 1}</td>
-                            <td data-label="Created On" class="mobile-detail-field" style="white-space: nowrap; font-family: monospace; font-size: 11.5px; color: #94a3b8 !important; font-weight: 600;">${createdStr}</td>
+                            <td data-label="Email" class="mobile-detail-field" style="color: #cbd5e1 !important;">${safeEmail}</td>
+                            <td data-label="Travel Destination" class="mobile-detail-field"><strong style="color: var(--color-gold); font-size: 12px;">${safeDest}</strong></td>
+                            <td data-label="Travelers" class="mobile-detail-field" style="color: #cbd5e1 !important;">${safeTravelers}</td>
+                            <td data-label="Created On" class="mobile-detail-field" style="white-space: nowrap; font-family: monospace; font-size: 11.5px; color: #94a3b8 !important; font-weight: 600;">${safeCreated}</td>
                             <td data-label="Status" onclick="event.stopPropagation();">
-                                <select onclick="event.stopPropagation();" onpointerdown="event.stopPropagation();" ontouchstart="event.stopPropagation();" onchange="updateLeadField('${item.id}', 'status', this.value); updateSelectStyle(this)" class="status-select ${statusClass}">
+                                <select onclick="event.stopPropagation();" onpointerdown="event.stopPropagation();" ontouchstart="event.stopPropagation();" onchange="updateLeadField('${jsLeadId}', 'status', this.value); updateSelectStyle(this)" class="status-select ${statusClass}">
                                     ${statusOptions}
                                 </select>
                             </td>
-                            <td data-label="Source" class="mobile-detail-field"><span style="font-size: 11px; font-weight: 800; color: #ffffff !important; background: #0284c7 !important; padding: 4px 10px; border-radius: 6px; display: inline-block; white-space: nowrap; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.4);">${item.source || 'Website'}</span></td>
-                            <td data-label="Remarks" class="mobile-detail-field" style="white-space: pre-line; color: #cbd5e1 !important;"><small>${item.remarks || '-'}</small></td>
-                            <td data-label="Follow up 1" class="mobile-detail-field" style="color: #cbd5e1 !important;"><small>${item.follow_up_1 || '-'}</small></td>
-                            <td data-label="Follow up 2" class="mobile-detail-field" style="color: #cbd5e1 !important;"><small>${item.follow_up_2 || '-'}</small></td>
+                            <td data-label="Source" class="mobile-detail-field"><span style="font-size: 11px; font-weight: 800; color: #ffffff !important; background: #0284c7 !important; padding: 4px 10px; border-radius: 6px; display: inline-block; white-space: nowrap; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.4);">${safeSource}</span></td>
+                            <td data-label="Remarks" class="mobile-detail-field" style="white-space: pre-line; color: #cbd5e1 !important;"><small>${safeRemarks}</small></td>
+                            <td data-label="Follow up 1" class="mobile-detail-field" style="color: #cbd5e1 !important;"><small>${safeFu1}</small></td>
+                            <td data-label="Follow up 2" class="mobile-detail-field" style="color: #cbd5e1 !important;"><small>${safeFu2}</small></td>
                             <td data-label="Actions" class="lead-card-actions-cell" onclick="event.stopPropagation();">
                                 <div class="lead-admin-actions-wrap" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-                                    <a href="lead-details.html?id=${item.id}" class="lead-open-details-btn" style="background: rgba(212, 175, 55, 0.15); color: var(--color-gold); border: 1px solid var(--color-gold); padding: 7px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                                    <a href="${safeDetailsHref}" class="lead-open-details-btn" style="background: rgba(212, 175, 55, 0.15); color: var(--color-gold); border: 1px solid var(--color-gold); padding: 7px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
                                         <i class="fa-solid fa-folder-open"></i> Details
                                     </a>
-                                    <button class="admin-btn-edit lead-card-edit-btn" onclick="event.stopPropagation(); startEditLead('${item.id}')" style="background-color: var(--color-gold); color: #0f172a; border: none; padding: 7px 12px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700;" title="Edit Lead">
+                                    <button class="admin-btn-edit lead-card-edit-btn" onclick="event.stopPropagation(); startEditLead('${jsLeadId}')" style="background-color: var(--color-gold); color: #0f172a; border: none; padding: 7px 12px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700;" title="Edit Lead">
                                         <i class="fa-solid fa-pen-to-square"></i> Edit
                                     </button>
                                     <!-- Phase 2: Quick Status Outcome Bar -->
                                     <div class="lead-card-quick-status-wrap" onclick="event.stopPropagation();">
                                         <span class="lc-quick-status-title"><i class="fa-solid fa-bolt" style="color:var(--color-gold);margin-right:4px;"></i> 1-Tap Call Outcome:</span>
                                         <div class="lc-quick-status-pills">
-                                            <button type="button" class="lc-pill pill-answered ${item.status === 'Answered' ? 'active' : ''}" onclick="quickUpdateLeadStatus('${item.id}', 'Answered', this)">📞 Answered</button>
-                                            <button type="button" class="lc-pill pill-busy ${item.status === 'Busy' ? 'active' : ''}" onclick="quickUpdateLeadStatus('${item.id}', 'Busy', this)">⏳ Busy</button>
-                                            <button type="button" class="lc-pill pill-followup ${item.status === 'Follow up required' ? 'active' : ''}" onclick="quickUpdateLeadStatus('${item.id}', 'Follow up required', this)">🔁 Follow-up</button>
-                                            <button type="button" class="lc-pill pill-notanswered ${item.status === 'Not Answered' ? 'active' : ''}" onclick="quickUpdateLeadStatus('${item.id}', 'Not Answered', this)">🔇 No Answer</button>
-                                            <button type="button" class="lc-pill pill-unreachable ${item.status === 'No. not reachable' ? 'active' : ''}" onclick="quickUpdateLeadStatus('${item.id}', 'No. not reachable', this)">📴 Unreachable</button>
-                                            <button type="button" class="lc-pill pill-switchoff ${item.status === 'Switch Off' ? 'active' : ''}" onclick="quickUpdateLeadStatus('${item.id}', 'Switch Off', this)">🔴 Switch Off</button>
-                                            <button type="button" class="lc-pill pill-lost ${item.status === 'Lost' ? 'active' : ''}" onclick="quickUpdateLeadStatus('${item.id}', 'Lost', this)">❌ Lost</button>
+                                            <button type="button" class="lc-pill pill-answered ${item.status === 'Answered' ? 'active' : ''}" onclick="quickUpdateLeadStatus('${jsLeadId}', 'Answered', this)">📞 Answered</button>
+                                            <button type="button" class="lc-pill pill-busy ${item.status === 'Busy' ? 'active' : ''}" onclick="quickUpdateLeadStatus('${jsLeadId}', 'Busy', this)">⏳ Busy</button>
+                                            <button type="button" class="lc-pill pill-followup ${item.status === 'Follow up required' ? 'active' : ''}" onclick="quickUpdateLeadStatus('${jsLeadId}', 'Follow up required', this)">🔁 Follow-up</button>
+                                            <button type="button" class="lc-pill pill-notanswered ${item.status === 'Not Answered' ? 'active' : ''}" onclick="quickUpdateLeadStatus('${jsLeadId}', 'Not Answered', this)">🔇 No Answer</button>
+                                            <button type="button" class="lc-pill pill-unreachable ${item.status === 'No. not reachable' ? 'active' : ''}" onclick="quickUpdateLeadStatus('${jsLeadId}', 'No. not reachable', this)">📴 Unreachable</button>
+                                            <button type="button" class="lc-pill pill-switchoff ${item.status === 'Switch Off' ? 'active' : ''}" onclick="quickUpdateLeadStatus('${jsLeadId}', 'Switch Off', this)">🔴 Switch Off</button>
+                                            <button type="button" class="lc-pill pill-lost ${item.status === 'Lost' ? 'active' : ''}" onclick="quickUpdateLeadStatus('${jsLeadId}', 'Lost', this)">❌ Lost</button>
                                         </div>
                                     </div>
 
@@ -11925,9 +11904,9 @@ body.user-role-staff .admin-only-action {
                                         <div class="lead-card-quick-wa-wrap" onclick="event.stopPropagation();">
                                             <span class="lc-quick-wa-title"><i class="fa-brands fa-whatsapp" style="color:#25D366;margin-right:4px;"></i> WhatsApp Quick Templates:</span>
                                             <div class="lc-quick-wa-btns">
-                                                <button type="button" onclick="openWhatsAppComposer('${item.id}', 'intro', '${waPhone}')" class="lc-wa-btn"><i class="fa-regular fa-comment-dots"></i> 1. Intro Greeting</button>
-                                                <button type="button" onclick="openWhatsAppComposer('${item.id}', 'package', '${waPhone}')" class="lc-wa-btn"><i class="fa-solid fa-mountain-sun"></i> 2. Package Details</button>
-                                                <button type="button" onclick="openWhatsAppComposer('${item.id}', 'followup', '${waPhone}')" class="lc-wa-btn"><i class="fa-solid fa-clock-rotate-left"></i> 3. Follow-up Check</button>
+                                                <button type="button" onclick="openWhatsAppComposer('${jsLeadId}', 'intro', '${jsWaPhone}')" class="lc-wa-btn"><i class="fa-regular fa-comment-dots"></i> 1. Intro Greeting</button>
+                                                <button type="button" onclick="openWhatsAppComposer('${jsLeadId}', 'package', '${jsWaPhone}')" class="lc-wa-btn"><i class="fa-solid fa-mountain-sun"></i> 2. Package Details</button>
+                                                <button type="button" onclick="openWhatsAppComposer('${jsLeadId}', 'followup', '${jsWaPhone}')" class="lc-wa-btn"><i class="fa-solid fa-clock-rotate-left"></i> 3. Follow-up Check</button>
                                             </div>
                                         </div>
                                     ` : ''}
@@ -11936,11 +11915,11 @@ body.user-role-staff .admin-only-action {
                                     <div class="lead-card-quick-fu-wrap" onclick="event.stopPropagation();">
                                         <span class="lc-quick-fu-title"><i class="fa-solid fa-calendar-check" style="color:var(--color-gold);margin-right:4px;"></i> 1-Tap Schedule Follow-up:</span>
                                         <div class="lc-quick-fu-pills">
-                                            <button type="button" class="lc-fu-pill ${isToday ? 'active' : ''}" onclick="quickSetLeadFollowUp('${item.id}', 'today', this)">⚡ Today</button>
-                                            <button type="button" class="lc-fu-pill" onclick="quickSetLeadFollowUp('${item.id}', 'tomorrow', this)">📅 Tomorrow</button>
-                                            <button type="button" class="lc-fu-pill" onclick="quickSetLeadFollowUp('${item.id}', 'in_3_days', this)">⏳ In 3 Days</button>
-                                            <button type="button" class="lc-fu-pill" onclick="quickSetLeadFollowUp('${item.id}', 'next_week', this)">🗓️ Next Week</button>
-                                            <button type="button" class="lc-fu-pill" onclick="promptCustomFollowUpDate('${item.id}', this)">✏️ Custom</button>
+                                            <button type="button" class="lc-fu-pill ${isToday ? 'active' : ''}" onclick="quickSetLeadFollowUp('${jsLeadId}', 'today', this)">⚡ Today</button>
+                                            <button type="button" class="lc-fu-pill" onclick="quickSetLeadFollowUp('${jsLeadId}', 'tomorrow', this)">📅 Tomorrow</button>
+                                            <button type="button" class="lc-fu-pill" onclick="quickSetLeadFollowUp('${jsLeadId}', 'in_3_days', this)">⏳ In 3 Days</button>
+                                            <button type="button" class="lc-fu-pill" onclick="quickSetLeadFollowUp('${jsLeadId}', 'next_week', this)">🗓️ Next Week</button>
+                                            <button type="button" class="lc-fu-pill" onclick="promptCustomFollowUpDate('${jsLeadId}', this)">✏️ Custom</button>
                                         </div>
                                     </div>
 
@@ -11948,20 +11927,20 @@ body.user-role-staff .admin-only-action {
                                     <div class="lead-card-quick-note-wrap" onclick="event.stopPropagation();">
                                         <span class="lc-quick-note-title"><i class="fa-solid fa-pen" style="color:var(--color-gold);margin-right:4px;"></i> Quick Call Note / Remark:</span>
                                         <div class="lc-quick-note-row">
-                                            <input type="text" id="quick-note-${item.id}" class="lc-quick-note-input" placeholder="Type or speak note (Hindi/English)..." onkeydown="if(event.key==='Enter'){event.preventDefault();saveQuickLeadRemark('${item.id}');}">
-                                            <button type="button" class="lc-voice-note-btn" id="voice-btn-${item.id}" onclick="toggleVoiceRemarkInput('${item.id}', this)" title="Speak Call Note 🎙️">
+                                            <input type="text" id="quick-note-${safeLeadId}" class="lc-quick-note-input" placeholder="Type or speak note (Hindi/English)..." onkeydown="if(event.key==='Enter'){event.preventDefault();saveQuickLeadRemark('${jsLeadId}');}">
+                                            <button type="button" class="lc-voice-note-btn" id="voice-btn-${safeLeadId}" onclick="toggleVoiceRemarkInput('${jsLeadId}', this)" title="Speak Call Note 🎙️">
                                                 <i class="fa-solid fa-microphone"></i>
                                             </button>
-                                            <button type="button" class="lc-quick-note-btn" onclick="saveQuickLeadRemark('${item.id}')"><i class="fa-solid fa-paper-plane"></i> Save</button>
+                                            <button type="button" class="lc-quick-note-btn" onclick="saveQuickLeadRemark('${jsLeadId}')"><i class="fa-solid fa-paper-plane"></i> Save</button>
                                         </div>
                                         <!-- Phase 10: Suggested Remark Autofill Chips -->
                                         <div class="lc-suggested-remarks-row" onclick="event.stopPropagation();">
-                                            <button type="button" class="lc-sug-chip" onclick="applySuggestedRemark('${item.id}', 'Spoke with client, shared itinerary on WhatsApp')"><i class="fa-solid fa-phone"></i> Spoke & Shared</button>
-                                            <button type="button" class="lc-sug-chip" onclick="applySuggestedRemark('${item.id}', 'Call not picked up, scheduled callback')"><i class="fa-solid fa-clock"></i> Callback</button>
-                                            <button type="button" class="lc-sug-chip" onclick="applySuggestedRemark('${item.id}', 'Interested in VIP Darshan & Heli package')"><i class="fa-solid fa-helicopter"></i> VIP / Heli</button>
-                                            <button type="button" class="lc-sug-chip" onclick="applySuggestedRemark('${item.id}', 'Dates confirmed, processing advance booking')"><i class="fa-solid fa-check"></i> Booking</button>
+                                            <button type="button" class="lc-sug-chip" onclick="applySuggestedRemark('${jsLeadId}', 'Spoke with client, shared itinerary on WhatsApp')"><i class="fa-solid fa-phone"></i> Spoke & Shared</button>
+                                            <button type="button" class="lc-sug-chip" onclick="applySuggestedRemark('${jsLeadId}', 'Call not picked up, scheduled callback')"><i class="fa-solid fa-clock"></i> Callback</button>
+                                            <button type="button" class="lc-sug-chip" onclick="applySuggestedRemark('${jsLeadId}', 'Interested in VIP Darshan & Heli package')"><i class="fa-solid fa-helicopter"></i> VIP / Heli</button>
+                                            <button type="button" class="lc-sug-chip" onclick="applySuggestedRemark('${jsLeadId}', 'Dates confirmed, processing advance booking')"><i class="fa-solid fa-check"></i> Booking</button>
                                         </div>
-                                        <div id="quick-note-preview-${item.id}" class="lc-quick-note-preview">${item.remarks ? ('<i class="fa-solid fa-note-sticky" style="color:var(--color-gold);margin-right:4px;"></i> ' + item.remarks.replace(/</g,'&lt;').replace(/\n/g,'<br>')) : '<span style="color:#64748b;font-style:italic;">No remarks yet</span>'}</div>
+                                        <div id="quick-note-preview-${safeLeadId}" class="lc-quick-note-preview">${safeRemarksPreview}</div>
                                     </div>
                                 </div>
                             </td>
@@ -11972,32 +11951,32 @@ body.user-role-staff .admin-only-action {
                         <tr class="lead-card-row" onclick="toggleMobileLeadRow(this, event)" style="background: #0f172a !important; border: 1.5px solid rgba(212, 175, 55, 0.4) !important; border-left: 5px solid ${priorityBorderColor} !important; border-radius: 14px !important; margin-bottom: 12px !important; box-shadow: 0 4px 16px rgba(0,0,0,0.4) !important;">
                             <td data-label="Name" class="lead-card-name-td" style="background: transparent !important; border: none !important; padding: 12px 14px !important;">
                                 <div class="lead-chat-item-header" style="background: transparent !important; display: flex !important; align-items: flex-start !important; gap: 12px !important; width: 100% !important;">
-                                    <div class="lead-chat-avatar" style="background: linear-gradient(135deg, #d4af37, #b8860b) !important; color: #0f172a !important; font-weight: 800 !important; font-size: 14px !important; width: 42px !important; height: 42px !important; border-radius: 50% !important; display: flex !important; align-items: center !important; justify-content: center !important; flex-shrink: 0 !important; box-shadow: 0 2px 8px rgba(0,0,0,0.3) !important;">${initials}</div>
+                                    <div class="lead-chat-avatar" style="background: linear-gradient(135deg, #d4af37, #b8860b) !important; color: #0f172a !important; font-weight: 800 !important; font-size: 14px !important; width: 42px !important; height: 42px !important; border-radius: 50% !important; display: flex !important; align-items: center !important; justify-content: center !important; flex-shrink: 0 !important; box-shadow: 0 2px 8px rgba(0,0,0,0.3) !important;">${safeInitials}</div>
                                     <div class="lead-chat-main-info" style="flex: 1 !important; min-width: 0 !important; display: flex !important; flex-direction: column !important; gap: 4px !important; text-align: left !important;">
                                         <div class="lead-chat-title-row" style="display: flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; gap: 6px !important;">
-                                            <strong class="lead-chat-name" style="color: #f5c842 !important; font-size: 15px !important; font-weight: 800 !important; cursor: pointer; display: block !important; flex: 1 !important; min-width: 0 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; line-height: 1.25 !important; margin: 0 !important;" onclick="event.stopPropagation(); startEditLead('${item.id}')" title="${cleanLeadName}">${cleanLeadName}</strong>
+                                            <strong class="lead-chat-name" style="color: #f5c842 !important; font-size: 15px !important; font-weight: 800 !important; cursor: pointer; display: block !important; flex: 1 !important; min-width: 0 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; line-height: 1.25 !important; margin: 0 !important;" onclick="event.stopPropagation(); startEditLead('${jsLeadId}')" title="${safeLeadName}">${safeLeadName}</strong>
                                             <div style="display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;">
                                                 ${priorityBadgeHtml} ${dupPhoneBadgeHtml}
                                             </div>
                                         </div>
                                         <div class="lead-chat-sub-row" style="display: flex !important; align-items: center !important; gap: 8px !important; flex-wrap: wrap !important; margin-top: 2px !important;">
-                                            <span class="lead-chat-phone clickable-phone" onclick="copyLeadPhone('${leadPhoneClean || leadPhoneVal}', event)" title="Tap to copy number" style="color: #ffffff !important; font-size: 12.5px !important; font-weight: 700 !important; white-space: nowrap !important; display: inline-flex !important; align-items: center !important; gap: 4px; cursor: pointer;"><i class="fa-solid fa-phone" style="font-size: 10px; color: #f5c842;"></i>${leadPhoneVal || 'No Phone'}<i class="fa-regular fa-copy" style="font-size: 9px; opacity: 0.6; margin-left: 2px;"></i></span>
+                                            <span class="lead-chat-phone clickable-phone" onclick="copyLeadPhone('${jsLeadPhoneCopy}', event)" title="Tap to copy number" style="color: #ffffff !important; font-size: 12.5px !important; font-weight: 700 !important; white-space: nowrap !important; display: inline-flex !important; align-items: center !important; gap: 4px; cursor: pointer;"><i class="fa-solid fa-phone" style="font-size: 10px; color: #f5c842;"></i>${safePhoneVal || 'No Phone'}<i class="fa-regular fa-copy" style="font-size: 9px; opacity: 0.6; margin-left: 2px;"></i></span>
                                             ${leadPhoneClean ? `
                                                 <span class="lead-quick-contact-chips" style="display: inline-flex !important; gap: 5px !important; align-items: center !important; flex-shrink: 0 !important; white-space: nowrap !important;" onclick="event.stopPropagation();">
-                                                    <a href="tel:${leadPhoneClean}" onclick="trackDialedLead('${item.id}', '${(item.name || 'Client').replace(/'/g, "\\'")}', '${leadPhoneClean}')" class="lead-quick-call-chip" title="Call Lead" style="background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); border-radius: 12px; padding: 3px 9px; font-size: 11px; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap !important; flex-shrink: 0 !important;">
+                                                    <a href="tel:${safePhoneClean}" onclick="trackDialedLead('${jsLeadId}', '${jsLeadName}', '${jsLeadPhoneClean}')" class="lead-quick-call-chip" title="Call Lead" style="background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); border-radius: 12px; padding: 3px 9px; font-size: 11px; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap !important; flex-shrink: 0 !important;">
                                                         <i class="fa-solid fa-phone" style="font-size: 9px;"></i> Call
                                                     </a>
-                                                    <a href="${waHref}" target="_blank" class="lead-quick-wa-chip" title="WhatsApp Lead" style="background: rgba(37, 211, 102, 0.2); color: #25D366; border: 1px solid rgba(37, 211, 102, 0.4); border-radius: 12px; padding: 3px 9px; font-size: 11px; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap !important; flex-shrink: 0 !important;">
+                                                    <a href="${safeWaHref}" target="_blank" rel="noopener noreferrer" class="lead-quick-wa-chip" title="WhatsApp Lead" style="background: rgba(37, 211, 102, 0.2); color: #25D366; border: 1px solid rgba(37, 211, 102, 0.4); border-radius: 12px; padding: 3px 9px; font-size: 11px; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap !important; flex-shrink: 0 !important;">
                                                         <i class="fa-brands fa-whatsapp" style="font-size: 12px;"></i> WhatsApp
                                                     </a>
                                                 </span>
                                             ` : ''}
                                         </div>
                                         <div class="lead-chat-meta-row" style="display: flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; gap: 8px !important; margin-top: 5px !important;">
-                                            <select onclick="event.stopPropagation();" onpointerdown="event.stopPropagation();" ontouchstart="event.stopPropagation();" onchange="updateLeadField('${item.id}', 'status', this.value); updateSelectStyle(this)" class="lead-chat-status-tag status-select ${statusClass}" title="Update Lead Status">
+                                            <select onclick="event.stopPropagation();" onpointerdown="event.stopPropagation();" ontouchstart="event.stopPropagation();" onchange="updateLeadField('${jsLeadId}', 'status', this.value); updateSelectStyle(this)" class="lead-chat-status-tag status-select ${statusClass}" title="Update Lead Status">
                                                 ${statusOptions}
                                             </select>
-                                            <span class="lead-chat-time" style="color: #94a3b8 !important; font-size: 11px !important; font-weight: 600 !important; font-family: monospace !important; white-space: nowrap !important; margin-left: auto !important;">${createdStr}</span>
+                                            <span class="lead-chat-time" style="color: #94a3b8 !important; font-size: 11px !important; font-weight: 600 !important; font-family: monospace !important; white-space: nowrap !important; margin-left: auto !important;">${safeCreated}</span>
                                         </div>
                                     </div>
                                     <div class="lead-chat-expand-chevron" style="display: flex !important; align-items: center !important; justify-content: center !important; margin-top: 3px !important; flex-shrink: 0 !important;">
@@ -12006,39 +11985,39 @@ body.user-role-staff .admin-only-action {
                                 </div>
                             </td>
                             <td data-label="Phone" style="white-space: nowrap;" onclick="event.stopPropagation();">${leadPhoneHtml}</td>
-                            <td data-label="Email" class="mobile-detail-field" style="color: #cbd5e1 !important;">${item.email || '-'}</td>
-                            <td data-label="Travel Destination" class="mobile-detail-field"><strong style="color: var(--color-gold); font-size: 12px;">${destVal}</strong></td>
+                            <td data-label="Email" class="mobile-detail-field" style="color: #cbd5e1 !important;">${safeEmail}</td>
+                            <td data-label="Travel Destination" class="mobile-detail-field"><strong style="color: var(--color-gold); font-size: 12px;">${safeDest}</strong></td>
                             <td data-label="Assigned To" class="mobile-detail-field" onclick="event.stopPropagation();">
-                                <select ${currentUserRole === "staff" ? "disabled" : ""} onclick="event.stopPropagation();" onpointerdown="event.stopPropagation();" ontouchstart="event.stopPropagation();" onchange="updateLeadField('${item.id}', 'assigned_to', this.value)" style="background: #1f2937; color: white; border: 1.5px solid var(--color-gold); border-radius: 4px; padding: 4px; font-size: 12px; width: 150px; cursor: pointer;">
+                                <select ${currentUserRole === "staff" ? "disabled" : ""} onclick="event.stopPropagation();" onpointerdown="event.stopPropagation();" ontouchstart="event.stopPropagation();" onchange="updateLeadField('${jsLeadId}', 'assigned_to', this.value)" style="background: #1f2937; color: white; border: 1.5px solid var(--color-gold); border-radius: 4px; padding: 4px; font-size: 12px; width: 150px; cursor: pointer;">
                                     ${assigneeOptions}
                                 </select>
                             </td>
-                            <td data-label="Travelers" class="mobile-detail-field" style="color: #cbd5e1 !important;">${item.travelers || 1}</td>
-                            <td data-label="Travel Date" class="mobile-detail-field" style="white-space: nowrap; color: #cbd5e1 !important;">${item.travel_date ? new Date(item.travel_date).toLocaleDateString() : '-'}</td>
+                            <td data-label="Travelers" class="mobile-detail-field" style="color: #cbd5e1 !important;">${safeTravelers}</td>
+                            <td data-label="Travel Date" class="mobile-detail-field" style="white-space: nowrap; color: #cbd5e1 !important;">${safeTravelDate}</td>
                             <td data-label="Status" class="lead-duplicate-status-td" onclick="event.stopPropagation();">
-                                <select onclick="event.stopPropagation();" onpointerdown="event.stopPropagation();" ontouchstart="event.stopPropagation();" onchange="updateLeadField('${item.id}', 'status', this.value); updateSelectStyle(this)" class="status-select ${statusClass}">
+                                <select onclick="event.stopPropagation();" onpointerdown="event.stopPropagation();" ontouchstart="event.stopPropagation();" onchange="updateLeadField('${jsLeadId}', 'status', this.value); updateSelectStyle(this)" class="status-select ${statusClass}">
                                     ${statusOptions}
                                 </select>
                             </td>
-                            <td data-label="Source" class="mobile-detail-field"><span style="font-size: 11px; font-weight: 800; color: #ffffff !important; background: #0284c7 !important; padding: 4px 10px; border-radius: 6px; display: inline-block; white-space: nowrap; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.4);">${item.source || 'Website'}</span></td>
-                            <td data-label="Remarks" class="mobile-detail-field" style="white-space: pre-line; color: #cbd5e1 !important;"><small>${item.remarks || '-'}</small></td>
-                            <td data-label="Follow up 1" class="mobile-detail-field" style="color: #cbd5e1 !important;"><small>${item.follow_up_1 || '-'}</small></td>
-                            <td data-label="Follow up 2" class="mobile-detail-field" style="color: #cbd5e1 !important;"><small>${item.follow_up_2 || '-'}</small></td>
+                            <td data-label="Source" class="mobile-detail-field"><span style="font-size: 11px; font-weight: 800; color: #ffffff !important; background: #0284c7 !important; padding: 4px 10px; border-radius: 6px; display: inline-block; white-space: nowrap; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.4);">${safeSource}</span></td>
+                            <td data-label="Remarks" class="mobile-detail-field" style="white-space: pre-line; color: #cbd5e1 !important;"><small>${safeRemarks}</small></td>
+                            <td data-label="Follow up 1" class="mobile-detail-field" style="color: #cbd5e1 !important;"><small>${safeFu1}</small></td>
+                            <td data-label="Follow up 2" class="mobile-detail-field" style="color: #cbd5e1 !important;"><small>${safeFu2}</small></td>
                             <td data-label="Final Status" class="mobile-detail-field" onclick="event.stopPropagation();">
-                                <select onclick="event.stopPropagation();" onpointerdown="event.stopPropagation();" ontouchstart="event.stopPropagation();" onchange="updateLeadField('${item.id}', 'final_status', this.value); updateFinalStyle(this)" class="final-select ${finalClass}">
+                                <select onclick="event.stopPropagation();" onpointerdown="event.stopPropagation();" ontouchstart="event.stopPropagation();" onchange="updateLeadField('${jsLeadId}', 'final_status', this.value); updateFinalStyle(this)" class="final-select ${finalClass}">
                                     ${finalStatusOptions}
                                 </select>
                             </td>
-                            <td data-label="Created On" class="mobile-detail-field" style="white-space: nowrap; font-family: monospace; font-size: 11.5px; color: #94a3b8 !important; font-weight: 600;">${createdStr}</td>
+                            <td data-label="Created On" class="mobile-detail-field" style="white-space: nowrap; font-family: monospace; font-size: 11.5px; color: #94a3b8 !important; font-weight: 600;">${safeCreated}</td>
                             <td data-label="Actions" class="lead-card-actions-cell" onclick="event.stopPropagation();">
                                 <div class="lead-admin-actions-wrap" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-                                    <a href="lead-details.html?id=${item.id}" class="lead-open-details-btn" style="background: rgba(212, 175, 55, 0.15); color: var(--color-gold); border: 1px solid var(--color-gold); padding: 7px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                                    <a href="${safeDetailsHref}" class="lead-open-details-btn" style="background: rgba(212, 175, 55, 0.15); color: var(--color-gold); border: 1px solid var(--color-gold); padding: 7px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
                                         <i class="fa-solid fa-folder-open"></i> Details
                                     </a>
-                                    <button class="admin-btn-edit lead-card-edit-btn" onclick="event.stopPropagation(); startEditLead('${item.id}')" style="background-color: var(--color-gold); color: #0f172a; border: none; padding: 7px 12px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700;" title="Edit Lead">
+                                    <button class="admin-btn-edit lead-card-edit-btn" onclick="event.stopPropagation(); startEditLead('${jsLeadId}')" style="background-color: var(--color-gold); color: #0f172a; border: none; padding: 7px 12px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700;" title="Edit Lead">
                                         <i class="fa-solid fa-pen-to-square"></i> Edit
                                     </button>
-                                    ${currentUserRole !== 'staff' ? `<button class="admin-btn-delete lead-card-del-btn" onclick="event.stopPropagation(); deleteRecord('leads', '${item.id}', fetchLeads)" style="border-radius: 6px; padding: 7px 10px; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 4px;" title="Delete Lead">
+                                    ${currentUserRole !== 'staff' ? `<button class="admin-btn-delete lead-card-del-btn" onclick="event.stopPropagation(); deleteRecord('leads', '${jsLeadId}', fetchLeads)" style="border-radius: 6px; padding: 7px 10px; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 4px;" title="Delete Lead">
                                         <i class="fa-solid fa-trash"></i> Delete
                                     </button>` : ''}
                                 
@@ -12046,13 +12025,13 @@ body.user-role-staff .admin-only-action {
                                     <div class="lead-card-quick-status-wrap" onclick="event.stopPropagation();">
                                         <span class="lc-quick-status-title"><i class="fa-solid fa-bolt" style="color:var(--color-gold);margin-right:4px;"></i> 1-Tap Call Outcome:</span>
                                         <div class="lc-quick-status-pills">
-                                            <button type="button" class="lc-pill pill-answered ${item.status === 'Answered' ? 'active' : ''}" onclick="quickUpdateLeadStatus('${item.id}', 'Answered', this)">📞 Answered</button>
-                                            <button type="button" class="lc-pill pill-busy ${item.status === 'Busy' ? 'active' : ''}" onclick="quickUpdateLeadStatus('${item.id}', 'Busy', this)">⏳ Busy</button>
-                                            <button type="button" class="lc-pill pill-followup ${item.status === 'Follow up required' ? 'active' : ''}" onclick="quickUpdateLeadStatus('${item.id}', 'Follow up required', this)">🔁 Follow-up</button>
-                                            <button type="button" class="lc-pill pill-notanswered ${item.status === 'Not Answered' ? 'active' : ''}" onclick="quickUpdateLeadStatus('${item.id}', 'Not Answered', this)">🔇 No Answer</button>
-                                            <button type="button" class="lc-pill pill-unreachable ${item.status === 'No. not reachable' ? 'active' : ''}" onclick="quickUpdateLeadStatus('${item.id}', 'No. not reachable', this)">📴 Unreachable</button>
-                                            <button type="button" class="lc-pill pill-switchoff ${item.status === 'Switch Off' ? 'active' : ''}" onclick="quickUpdateLeadStatus('${item.id}', 'Switch Off', this)">🔴 Switch Off</button>
-                                            <button type="button" class="lc-pill pill-lost ${item.status === 'Lost' ? 'active' : ''}" onclick="quickUpdateLeadStatus('${item.id}', 'Lost', this)">❌ Lost</button>
+                                            <button type="button" class="lc-pill pill-answered ${item.status === 'Answered' ? 'active' : ''}" onclick="quickUpdateLeadStatus('${jsLeadId}', 'Answered', this)">📞 Answered</button>
+                                            <button type="button" class="lc-pill pill-busy ${item.status === 'Busy' ? 'active' : ''}" onclick="quickUpdateLeadStatus('${jsLeadId}', 'Busy', this)">⏳ Busy</button>
+                                            <button type="button" class="lc-pill pill-followup ${item.status === 'Follow up required' ? 'active' : ''}" onclick="quickUpdateLeadStatus('${jsLeadId}', 'Follow up required', this)">🔁 Follow-up</button>
+                                            <button type="button" class="lc-pill pill-notanswered ${item.status === 'Not Answered' ? 'active' : ''}" onclick="quickUpdateLeadStatus('${jsLeadId}', 'Not Answered', this)">🔇 No Answer</button>
+                                            <button type="button" class="lc-pill pill-unreachable ${item.status === 'No. not reachable' ? 'active' : ''}" onclick="quickUpdateLeadStatus('${jsLeadId}', 'No. not reachable', this)">📴 Unreachable</button>
+                                            <button type="button" class="lc-pill pill-switchoff ${item.status === 'Switch Off' ? 'active' : ''}" onclick="quickUpdateLeadStatus('${jsLeadId}', 'Switch Off', this)">🔴 Switch Off</button>
+                                            <button type="button" class="lc-pill pill-lost ${item.status === 'Lost' ? 'active' : ''}" onclick="quickUpdateLeadStatus('${jsLeadId}', 'Lost', this)">❌ Lost</button>
                                         </div>
                                     </div>
 
@@ -12061,9 +12040,9 @@ body.user-role-staff .admin-only-action {
                                         <div class="lead-card-quick-wa-wrap" onclick="event.stopPropagation();">
                                             <span class="lc-quick-wa-title"><i class="fa-brands fa-whatsapp" style="color:#25D366;margin-right:4px;"></i> WhatsApp Quick Templates:</span>
                                             <div class="lc-quick-wa-btns">
-                                                <button type="button" onclick="openWhatsAppComposer('${item.id}', 'intro', '${waPhone}')" class="lc-wa-btn"><i class="fa-regular fa-comment-dots"></i> 1. Intro Greeting</button>
-                                                <button type="button" onclick="openWhatsAppComposer('${item.id}', 'package', '${waPhone}')" class="lc-wa-btn"><i class="fa-solid fa-mountain-sun"></i> 2. Package Details</button>
-                                                <button type="button" onclick="openWhatsAppComposer('${item.id}', 'followup', '${waPhone}')" class="lc-wa-btn"><i class="fa-solid fa-clock-rotate-left"></i> 3. Follow-up Check</button>
+                                                <button type="button" onclick="openWhatsAppComposer('${jsLeadId}', 'intro', '${jsWaPhone}')" class="lc-wa-btn"><i class="fa-regular fa-comment-dots"></i> 1. Intro Greeting</button>
+                                                <button type="button" onclick="openWhatsAppComposer('${jsLeadId}', 'package', '${jsWaPhone}')" class="lc-wa-btn"><i class="fa-solid fa-mountain-sun"></i> 2. Package Details</button>
+                                                <button type="button" onclick="openWhatsAppComposer('${jsLeadId}', 'followup', '${jsWaPhone}')" class="lc-wa-btn"><i class="fa-solid fa-clock-rotate-left"></i> 3. Follow-up Check</button>
                                             </div>
                                         </div>
                                     ` : ''}
@@ -12072,11 +12051,11 @@ body.user-role-staff .admin-only-action {
                                     <div class="lead-card-quick-fu-wrap" onclick="event.stopPropagation();">
                                         <span class="lc-quick-fu-title"><i class="fa-solid fa-calendar-check" style="color:var(--color-gold);margin-right:4px;"></i> 1-Tap Schedule Follow-up:</span>
                                         <div class="lc-quick-fu-pills">
-                                            <button type="button" class="lc-fu-pill ${isToday ? 'active' : ''}" onclick="quickSetLeadFollowUp('${item.id}', 'today', this)">⚡ Today</button>
-                                            <button type="button" class="lc-fu-pill" onclick="quickSetLeadFollowUp('${item.id}', 'tomorrow', this)">📅 Tomorrow</button>
-                                            <button type="button" class="lc-fu-pill" onclick="quickSetLeadFollowUp('${item.id}', 'in_3_days', this)">⏳ In 3 Days</button>
-                                            <button type="button" class="lc-fu-pill" onclick="quickSetLeadFollowUp('${item.id}', 'next_week', this)">🗓️ Next Week</button>
-                                            <button type="button" class="lc-fu-pill" onclick="promptCustomFollowUpDate('${item.id}', this)">✏️ Custom</button>
+                                            <button type="button" class="lc-fu-pill ${isToday ? 'active' : ''}" onclick="quickSetLeadFollowUp('${jsLeadId}', 'today', this)">⚡ Today</button>
+                                            <button type="button" class="lc-fu-pill" onclick="quickSetLeadFollowUp('${jsLeadId}', 'tomorrow', this)">📅 Tomorrow</button>
+                                            <button type="button" class="lc-fu-pill" onclick="quickSetLeadFollowUp('${jsLeadId}', 'in_3_days', this)">⏳ In 3 Days</button>
+                                            <button type="button" class="lc-fu-pill" onclick="quickSetLeadFollowUp('${jsLeadId}', 'next_week', this)">🗓️ Next Week</button>
+                                            <button type="button" class="lc-fu-pill" onclick="promptCustomFollowUpDate('${jsLeadId}', this)">✏️ Custom</button>
                                         </div>
                                     </div>
 
@@ -12084,20 +12063,20 @@ body.user-role-staff .admin-only-action {
                                     <div class="lead-card-quick-note-wrap" onclick="event.stopPropagation();">
                                         <span class="lc-quick-note-title"><i class="fa-solid fa-pen" style="color:var(--color-gold);margin-right:4px;"></i> Quick Call Note / Remark:</span>
                                         <div class="lc-quick-note-row">
-                                            <input type="text" id="quick-note-${item.id}" class="lc-quick-note-input" placeholder="Type or speak note (Hindi/English)..." onkeydown="if(event.key==='Enter'){event.preventDefault();saveQuickLeadRemark('${item.id}');}">
-                                            <button type="button" class="lc-voice-note-btn" id="voice-btn-${item.id}" onclick="toggleVoiceRemarkInput('${item.id}', this)" title="Speak Call Note 🎙️">
+                                            <input type="text" id="quick-note-${safeLeadId}" class="lc-quick-note-input" placeholder="Type or speak note (Hindi/English)..." onkeydown="if(event.key==='Enter'){event.preventDefault();saveQuickLeadRemark('${jsLeadId}');}">
+                                            <button type="button" class="lc-voice-note-btn" id="voice-btn-${safeLeadId}" onclick="toggleVoiceRemarkInput('${jsLeadId}', this)" title="Speak Call Note 🎙️">
                                                 <i class="fa-solid fa-microphone"></i>
                                             </button>
-                                            <button type="button" class="lc-quick-note-btn" onclick="saveQuickLeadRemark('${item.id}')"><i class="fa-solid fa-paper-plane"></i> Save</button>
+                                            <button type="button" class="lc-quick-note-btn" onclick="saveQuickLeadRemark('${jsLeadId}')"><i class="fa-solid fa-paper-plane"></i> Save</button>
                                         </div>
                                         <!-- Phase 10: Suggested Remark Autofill Chips -->
                                         <div class="lc-suggested-remarks-row" onclick="event.stopPropagation();">
-                                            <button type="button" class="lc-sug-chip" onclick="applySuggestedRemark('${item.id}', 'Spoke with client, shared itinerary on WhatsApp')"><i class="fa-solid fa-phone"></i> Spoke & Shared</button>
-                                            <button type="button" class="lc-sug-chip" onclick="applySuggestedRemark('${item.id}', 'Call not picked up, scheduled callback')"><i class="fa-solid fa-clock"></i> Callback</button>
-                                            <button type="button" class="lc-sug-chip" onclick="applySuggestedRemark('${item.id}', 'Interested in VIP Darshan & Heli package')"><i class="fa-solid fa-helicopter"></i> VIP / Heli</button>
-                                            <button type="button" class="lc-sug-chip" onclick="applySuggestedRemark('${item.id}', 'Dates confirmed, processing advance booking')"><i class="fa-solid fa-check"></i> Booking</button>
+                                            <button type="button" class="lc-sug-chip" onclick="applySuggestedRemark('${jsLeadId}', 'Spoke with client, shared itinerary on WhatsApp')"><i class="fa-solid fa-phone"></i> Spoke & Shared</button>
+                                            <button type="button" class="lc-sug-chip" onclick="applySuggestedRemark('${jsLeadId}', 'Call not picked up, scheduled callback')"><i class="fa-solid fa-clock"></i> Callback</button>
+                                            <button type="button" class="lc-sug-chip" onclick="applySuggestedRemark('${jsLeadId}', 'Interested in VIP Darshan & Heli package')"><i class="fa-solid fa-helicopter"></i> VIP / Heli</button>
+                                            <button type="button" class="lc-sug-chip" onclick="applySuggestedRemark('${jsLeadId}', 'Dates confirmed, processing advance booking')"><i class="fa-solid fa-check"></i> Booking</button>
                                         </div>
-                                        <div id="quick-note-preview-${item.id}" class="lc-quick-note-preview">${item.remarks ? ('<i class="fa-solid fa-note-sticky" style="color:var(--color-gold);margin-right:4px;"></i> ' + item.remarks.replace(/</g,'&lt;').replace(/\n/g,'<br>')) : '<span style="color:#64748b;font-style:italic;">No remarks yet</span>'}</div>
+                                        <div id="quick-note-preview-${safeLeadId}" class="lc-quick-note-preview">${safeRemarksPreview}</div>
                                     </div>
                                 </div>
                             </td>
@@ -12328,187 +12307,17 @@ body.user-role-staff .admin-only-action {
             try {
                 showAdminToast('Syncing leads from Meta Google Sheet...', 'info');
 
-                // Try local server API route first
-                try {
-                    const resp = await fetchWithAuth('/api/admin/sync-google-sheet-leads', { method: 'POST' });
-                    if (resp && resp.ok) {
-                        const resData = await resp.json();
-                        if (resData && resData.success) {
-                            if (resData.newLeadsCount > 0) {
-                                showAdminToast(`✅ Successfully synced ${resData.newLeadsCount} new leads from Google Sheet (${resData.duplicateCount} duplicates skipped)!`, 'success');
-                            } else {
-                                showAdminToast(`👍 All leads up to date! (${resData.duplicateCount} existing leads skipped)`, 'info');
-                            }
-                            if (typeof fetchLeads === 'function') fetchLeads();
-                            return;
-                        }
-                    }
-                } catch (apiErr) {
-                    console.warn('Backend API sync not available, falling back to direct browser fetch:', apiErr.message);
+                const resp = await fetchWithAuth('/api/admin/sync-google-sheet-leads', { method: 'POST' });
+                if (!resp) throw new Error('Unable to reach server sync endpoint');
+                const resData = await resp.json().catch(() => ({}));
+                if (!resp.ok || !resData.success) {
+                    throw new Error(resData.error || `Sync failed (HTTP ${resp.status})`);
                 }
-
-                // Direct Browser Fallback (works on static hosting like Vercel / GitHub Pages)
-                const sheetUrl = 'https://docs.google.com/spreadsheets/d/199vP8Q-QYvbzVUTV-L_RexABWoOSWB6QzFMD8ez0iD0/export?format=csv';
-                const res = await fetch(sheetUrl);
-                if (!res.ok) throw new Error(`Could not fetch sheet (${res.status})`);
-                const text = await res.text();
-
-                const parseLine = (line) => {
-                    const cols = [];
-                    let inside = false;
-                    let cur = '';
-                    for (let i = 0; i < line.length; i++) {
-                        const c = line[i];
-                        if (c === '"') inside = !inside;
-                        else if (c === ',' && !inside) {
-                            cols.push(cur.trim().replace(/^"|"$/g, ''));
-                            cur = '';
-                        } else cur += c;
-                    }
-                    cols.push(cur.trim().replace(/^"|"$/g, ''));
-                    return cols;
-                };
-
-                const lines = text.split(/\r?\n/);
-                if (lines.length < 2) {
-                    showAdminToast('Google Sheet appears to be empty.', 'error');
-                    return;
+                if (resData.newLeadsCount > 0) {
+                    showAdminToast(`✅ Successfully synced ${resData.newLeadsCount} new leads from Google Sheet (${resData.duplicateCount} duplicates skipped)!`, 'success');
+                } else {
+                    showAdminToast(`👍 All leads up to date! (${resData.duplicateCount} existing leads skipped)`, 'info');
                 }
-
-                const headers = parseLine(lines[0]).map(h => h.toLowerCase());
-                const getIdx = (name) => headers.findIndex(h => h.includes(name));
-
-                const nameIdx = getIdx('full_name') !== -1 ? getIdx('full_name') : getIdx('name');
-                const phoneIdx = getIdx('phone_number') !== -1 ? getIdx('phone_number') : getIdx('phone');
-                const emailIdx = getIdx('email');
-                const formIdx = getIdx('form_name') !== -1 ? getIdx('form_name') : getIdx('form');
-                const whenIdx = getIdx('when_are_you_planning');
-                const peopleIdx = getIdx('how_many_people');
-                const createdIdx = getIdx('created_time');
-                const campaignIdx = getIdx('campaign_name');
-
-                const rows = [];
-                for (let i = 1; i < lines.length; i++) {
-                    if (!lines[i].trim()) continue;
-                    const cols = parseLine(lines[i]);
-                    rows.push(cols);
-                }
-
-                const normalizePhone = (p) => (p || '').replace(/\D/g, '').replace(/^0+/, '').slice(-10);
-
-                // Fetch ALL existing leads with pagination (phone, email, name) for multi-factor deduplication
-                let existingPhones = new Set();
-                let existingEmails = new Set();
-                let existingNameKeys = new Set();
-                try {
-                    let page = 0;
-                    const PAGE_SIZE = 1000;
-                    while (true) {
-                        const { data: pageLeads, error: fetchErr } = await supabaseAdmin
-                            .from('leads')
-                            .select('name, phone, email')
-                            .order('id', { ascending: true })
-                            .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
-                        if (fetchErr) throw fetchErr;
-                        if (!pageLeads || pageLeads.length === 0) break;
-                        pageLeads.forEach(l => {
-                            const norm = normalizePhone(l.phone);
-                            if (norm.length >= 7) existingPhones.add(norm);
-                            const em = (l.email || '').trim().toLowerCase();
-                            if (em && !em.includes('test@') && !em.includes('dummy')) existingEmails.add(em);
-                            const nm = (l.name || '').trim().toLowerCase();
-                            if (nm) {
-                                if (em) existingNameKeys.add(`${nm}:::${em}`);
-                                if (norm.length >= 7) existingNameKeys.add(`${nm}:::${norm}`);
-                                existingNameKeys.add(`name:::${nm}`);
-                            }
-                        });
-                        if (pageLeads.length < PAGE_SIZE) break;
-                        page++;
-                    }
-                } catch (e) {
-                    console.warn('[Sheet Sync] Existing leads fetch error:', e.message);
-                }
-
-                const toInsert = [];
-                const seenPhonesInSheet = new Set();
-                const seenEmailsInSheet = new Set();
-                const seenNameKeysInSheet = new Set();
-                let dupCount = 0;
-
-                for (const cols of rows) {
-                    const nameVal = cols[nameIdx] || '';
-                    if (!nameVal.trim()) continue;
-
-                    const rawPhone = (cols[phoneIdx] || '').replace(/^p:/i, '').trim();
-                    const norm = normalizePhone(rawPhone);
-                    const emailVal = (cols[emailIdx] || '').trim().toLowerCase();
-                    const nm = nameVal.trim().toLowerCase();
-                    const nameEmailKey = emailVal ? `${nm}:::${emailVal}` : '';
-                    const namePhoneKey = norm.length >= 7 ? `${nm}:::${norm}` : '';
-                    const nameOnlyKey = `name:::${nm}`;
-
-                    let isDup = false;
-                    if (norm.length >= 7 && (existingPhones.has(norm) || seenPhonesInSheet.has(norm))) {
-                        isDup = true;
-                    } else if (emailVal && !emailVal.includes('test@') && !emailVal.includes('dummy') && (existingEmails.has(emailVal) || seenEmailsInSheet.has(emailVal))) {
-                        isDup = true;
-                    } else if (nameEmailKey && (existingNameKeys.has(nameEmailKey) || seenNameKeysInSheet.has(nameEmailKey))) {
-                        isDup = true;
-                    } else if (namePhoneKey && (existingNameKeys.has(namePhoneKey) || seenNameKeysInSheet.has(namePhoneKey))) {
-                        isDup = true;
-                    } else if (norm.length < 7 && !emailVal && (existingNameKeys.has(nameOnlyKey) || seenNameKeysInSheet.has(nameOnlyKey))) {
-                        isDup = true;
-                    }
-
-                    if (isDup) {
-                        dupCount++;
-                        continue;
-                    }
-
-                    if (norm.length >= 7) seenPhonesInSheet.add(norm);
-                    if (emailVal) seenEmailsInSheet.add(emailVal);
-                    if (nameEmailKey) seenNameKeysInSheet.add(nameEmailKey);
-                    if (namePhoneKey) seenNameKeysInSheet.add(namePhoneKey);
-                    if (nameOnlyKey) seenNameKeysInSheet.add(nameOnlyKey);
-
-                    const whenYatra = whenIdx !== -1 ? cols[whenIdx] : '';
-                    const peopleInfo = peopleIdx !== -1 ? cols[peopleIdx] : '';
-                    const formName = formIdx !== -1 ? cols[formIdx] : '';
-                    const createdTime = createdIdx !== -1 ? cols[createdIdx] : '';
-                    const campaignName = campaignIdx !== -1 ? cols[campaignIdx] : '';
-
-                    let travelersNum = 1;
-                    const parsedInt = parseInt(peopleInfo, 10);
-                    if (!isNaN(parsedInt) && parsedInt > 0) travelersNum = parsedInt;
-
-                    const remarksArr = [];
-                    if (whenYatra) remarksArr.push(`Planning: ${whenYatra}`);
-                    if (peopleInfo) remarksArr.push(`Travelers Info: ${peopleInfo}`);
-                    if (campaignName) remarksArr.push(`Campaign: ${campaignName}`);
-
-                    toInsert.push({
-                        name: nameVal.trim(),
-                        phone: rawPhone || 'N/A',
-                        email: emailVal,
-                        destination: formName.trim(),
-                        source: 'Meta Sheet Sync',
-                        status: 'New',
-                        travelers: travelersNum,
-                        remarks: remarksArr.join(' | '),
-                        created_at: createdTime ? new Date(createdTime).toISOString() : new Date().toISOString()
-                    });
-                }
-
-                if (toInsert.length === 0) {
-                    showAdminToast(`👍 All ${rows.length} leads in Google Sheet are already synced (${dupCount} duplicates skipped).`, 'info');
-                    return;
-                }
-
-                const { error } = await supabaseAdmin.from('leads').insert(toInsert);
-                if (error) throw error;
-
-                showAdminToast(`✅ Successfully synced ${toInsert.length} new lead(s) from Google Sheet!`, 'success');
                 if (typeof fetchLeads === 'function') fetchLeads();
             } catch (err) {
                 console.error('Google Sheet Sync Error:', err);
@@ -12877,7 +12686,7 @@ body.user-role-staff .admin-only-action {
                 if (newStaffUuidEl) {
                     let newStaffUuidOptions = '<option value="">None</option>';
                     (usersList || []).forEach(u => {
-                        newStaffUuidOptions += `<option value="${u.id}">${u.email}</option>`;
+                        newStaffUuidOptions += `<option value="${escapeHtml(u.id)}">${escapeHtml(u.email)}</option>`;
                     });
                     newStaffUuidEl.innerHTML = newStaffUuidOptions;
                 }
@@ -12911,51 +12720,55 @@ body.user-role-staff .admin-only-action {
                     let mappingOptions = '<option value="" style="background: #ffffff; color: #1e293b;">None</option>';
                     (usersList || []).forEach(u => {
                         const selected = item.uuid_mapping === u.id ? 'selected' : '';
-                        mappingOptions += `<option value="${u.id}" ${selected} style="background: #ffffff; color: #1e293b;">${u.email}</option>`;
+                        mappingOptions += `<option value="${escapeHtml(u.id)}" ${selected} style="background: #ffffff; color: #1e293b;">${escapeHtml(u.email)}</option>`;
                     });
 
                     const isHashed = (item.passcode || '').startsWith('$2a$') || (item.passcode || '').startsWith('$2b$');
                     const inputTitle = isHashed ? 'Password is securely hashed (encrypted) for safety. Type a new password here to reset/change it.' : 'Plain text password.';
                     const btnTitle = isHashed ? 'This password is securely hashed and cannot be decrypted. Type a new password here to reset it.' : 'Show/Hide Password';
+                    const safeStaffId = escapeHtml(item.id);
+                    const jsStaffId = escapeJsStr(item.id);
+                    const jsUsername = escapeJsStr(item.username);
+                    const safePhotoUrl = /^(https?:\/\/|\/|assets\/)/i.test(String(item.photo || '').trim()) ? escapeHtml(item.photo) : 'https://cdn-icons-png.flaticon.com/512/149/149071.png';
 
                     html += `
                         <tr>
                             <td data-label="Photo" style="padding: 6px 4px; text-align: center;">
                                 <div style="display: flex; align-items: center; justify-content: center;">
-                                    <img src="${item.photo || 'https://cdn-icons-png.flaticon.com/512/149/149071.png'}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/149/149071.png'" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1px solid var(--color-gold);">
+                                    <img src="${safePhotoUrl}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/149/149071.png'" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1px solid var(--color-gold);">
                                 </div>
                             </td>
                             <td data-label="Username" style="padding: 6px 4px;">
-                                <input type="text" id="username-input-${item.id}" value="${item.username}" style="background: #ffffff; border: 1.5px solid var(--color-gold); border-radius: 4px; padding: 5px 8px; color: #1e293b; font-family: var(--font-sans); font-size: 12px; width: 100%; min-width: 90px; font-weight: 600; box-sizing: border-box;">
+                                <input type="text" id="username-input-${safeStaffId}" value="${escapeHtml(item.username)}" style="background: #ffffff; border: 1.5px solid var(--color-gold); border-radius: 4px; padding: 5px 8px; color: #1e293b; font-family: var(--font-sans); font-size: 12px; width: 100%; min-width: 90px; font-weight: 600; box-sizing: border-box;">
                             </td>
                             <td data-label="Phone" style="padding: 6px 4px;">
-                                <input type="text" id="phone-input-${item.id}" value="${item.phone || ''}" style="background: #ffffff; border: 1.5px solid var(--color-gold); border-radius: 4px; padding: 5px 8px; color: #1e293b; font-family: var(--font-sans); font-size: 12px; width: 100%; min-width: 100px; font-weight: 600; box-sizing: border-box;" placeholder="Phone">
+                                <input type="text" id="phone-input-${safeStaffId}" value="${escapeHtml(item.phone || '')}" style="background: #ffffff; border: 1.5px solid var(--color-gold); border-radius: 4px; padding: 5px 8px; color: #1e293b; font-family: var(--font-sans); font-size: 12px; width: 100%; min-width: 100px; font-weight: 600; box-sizing: border-box;" placeholder="Phone">
                             </td>
                             <td data-label="Role" style="padding: 6px 4px;">
-                                <select id="role-select-${item.id}" style="background: #ffffff; border: 1.5px solid var(--color-gold); border-radius: 4px; padding: 5px 4px; color: #1e293b; font-family: var(--font-sans); font-size: 12px; font-weight: 600; width: 100%; min-width: 75px; box-sizing: border-box;">
+                                <select id="role-select-${safeStaffId}" style="background: #ffffff; border: 1.5px solid var(--color-gold); border-radius: 4px; padding: 5px 4px; color: #1e293b; font-family: var(--font-sans); font-size: 12px; font-weight: 600; width: 100%; min-width: 75px; box-sizing: border-box;">
                                     <option value="staff" ${item.role === 'staff' ? 'selected' : ''}>STAFF</option>
                                     <option value="admin" ${item.role === 'admin' ? 'selected' : ''}>ADMIN</option>
                                 </select>
                             </td>
                             <td data-label="UUID Mapping" style="padding: 6px 4px;">
-                                <select id="uuid-select-${item.id}" style="background: #ffffff; border: 1.5px solid var(--color-gold); border-radius: 4px; padding: 5px 4px; color: #1e293b; font-family: var(--font-sans); font-size: 12px; font-weight: 600; width: 100%; min-width: 135px; box-sizing: border-box;">
+                                <select id="uuid-select-${safeStaffId}" style="background: #ffffff; border: 1.5px solid var(--color-gold); border-radius: 4px; padding: 5px 4px; color: #1e293b; font-family: var(--font-sans); font-size: 12px; font-weight: 600; width: 100%; min-width: 135px; box-sizing: border-box;">
                                     ${mappingOptions}
                                 </select>
                             </td>
                             <td data-label="Password" style="padding: 6px 4px;">
                                 <div style="display: flex; gap: 3px; align-items: center;">
-                                    <input type="password" id="passcode-input-${item.id}" value="${item.passcode}" style="background: #ffffff; border: 1.5px solid var(--color-gold); border-radius: 4px; padding: 5px 8px; color: #1e293b; font-family: monospace; font-size: 12px; width: 100%; min-width: 80px; font-weight: 600; box-sizing: border-box;" title="${inputTitle}">
-                                    <button onclick="togglePasscodeVisibility('${item.id}', this)" class="btn btn-secondary" style="border: 1px solid var(--color-gold); background: #1e293b; padding: 0; cursor: pointer; border-radius: 4px; color: var(--color-gold); display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex-shrink: 0;" title="${btnTitle}">
+                                    <input type="password" id="passcode-input-${safeStaffId}" value="" placeholder="${escapeHtml(item.passcode || '********')}" autocomplete="new-password" style="background: #ffffff; border: 1.5px solid var(--color-gold); border-radius: 4px; padding: 5px 8px; color: #1e293b; font-family: monospace; font-size: 12px; width: 100%; min-width: 80px; font-weight: 600; box-sizing: border-box;" title="${escapeHtml(inputTitle)}">
+                                    <button onclick="togglePasscodeVisibility('${jsStaffId}', this)" class="btn btn-secondary" style="border: 1px solid var(--color-gold); background: #1e293b; padding: 0; cursor: pointer; border-radius: 4px; color: var(--color-gold); display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex-shrink: 0;" title="${escapeHtml(btnTitle)}">
                                         <i class="fa-solid fa-eye-slash" style="font-size: 11px;"></i>
                                     </button>
                                 </div>
                             </td>
                             <td data-label="Actions" style="padding: 6px 4px; white-space: nowrap;">
                                 <div style="display: flex; gap: 4px;">
-                                    <button onclick="updateStaffCredentials('${item.id}', '${item.username}')" class="btn btn-primary" style="background-color: var(--color-gold); border: none; padding: 5px 8px; font-size: 11px; cursor: pointer; border-radius: 3px; color: #0f172a; font-weight: 700; display: inline-flex; align-items: center; gap: 3px;" title="Save changes">
+                                    <button onclick="updateStaffCredentials('${jsStaffId}', '${jsUsername}')" class="btn btn-primary" style="background-color: var(--color-gold); border: none; padding: 5px 8px; font-size: 11px; cursor: pointer; border-radius: 3px; color: #0f172a; font-weight: 700; display: inline-flex; align-items: center; gap: 3px;" title="Save changes">
                                         <i class="fa-solid fa-floppy-disk"></i> Save
                                     </button>
-                                    <button onclick="deleteStaffRecord('${item.id}', '${item.username}')" class="btn btn-secondary" style="border: 1px solid #ef4444; background: transparent; color: #ef4444; padding: 5px 8px; font-size: 11px; cursor: pointer; border-radius: 3px; font-weight: 700; display: inline-flex; align-items: center; gap: 3px;" title="Delete account">
+                                    <button onclick="deleteStaffRecord('${jsStaffId}', '${jsUsername}')" class="btn btn-secondary" style="border: 1px solid #ef4444; background: transparent; color: #ef4444; padding: 5px 8px; font-size: 11px; cursor: pointer; border-radius: 3px; font-weight: 700; display: inline-flex; align-items: center; gap: 3px;" title="Delete account">
                                         <i class="fa-solid fa-trash-can"></i> Del
                                     </button>
                                 </div>
@@ -12968,7 +12781,7 @@ body.user-role-staff .admin-only-action {
                 console.error(err);
                 const tbody = document.getElementById('passwords-table-body');
                 if (tbody) {
-                    tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; color: red;">Failed to load credentials: ${err.message}</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; color: red;">Failed to load credentials: ${escapeHtml(err.message)}</td></tr>`;
                 }
             }
         };
@@ -12981,7 +12794,7 @@ body.user-role-staff .admin-only-action {
             
             let html = '<option value="" disabled selected>Choose Staff</option>';
             staffCredentialsList.forEach(item => {
-                html += `<option value="${item.username}">${item.username} (${item.role.toUpperCase()})</option>`;
+                html += `<option value="${escapeHtml(item.username)}">${escapeHtml(item.username)} (${escapeHtml(String(item.role || '').toUpperCase())})</option>`;
             });
             select.innerHTML = html;
             
@@ -13086,14 +12899,14 @@ body.user-role-staff .admin-only-action {
                 const newRole = roleSelect.value;
                 const newUuidMapping = uuidSelect ? (uuidSelect.value || null) : null;
 
-                if (!newUsername || !newPasscode) continue;
+                if (!newUsername) continue;
 
                 const nameChanged = nameInput && newName !== (item.name || '');
                 const usernameChanged = newUsername !== item.username;
                 const phoneChanged = newPhone !== (item.phone || '');
                 const emailChanged = emailInput && newEmail !== (item.email || '');
                 const designationChanged = designationInput && newDesignation !== (item.designation || '');
-                const passcodeChanged = newPasscode !== item.passcode;
+                const passcodeChanged = Boolean(newPasscode);
                 const roleChanged = newRole !== item.role;
                 const uuidChanged = newUuidMapping !== (item.uuid_mapping || null);
 
@@ -13101,11 +12914,11 @@ body.user-role-staff .admin-only-action {
                     try {
                         const updates = { 
                             username: newUsername, 
-                            passcode: newPasscode, 
                             role: newRole, 
                             uuid_mapping: newUuidMapping,
                             phone: newPhone
                         };
+                        if (passcodeChanged) updates.passcode = newPasscode;
                         if (nameInput) updates.name = newName;
                         if (emailInput) updates.email = newEmail;
                         if (designationInput) updates.designation = newDesignation;
@@ -13125,10 +12938,6 @@ body.user-role-staff .admin-only-action {
                             currentUserUuidMapping = newUuidMapping || '';
                             const uEl = document.getElementById('logged-in-username');
                             if (uEl) uEl.innerText = newUsername.charAt(0).toUpperCase() + newUsername.slice(1);
-                        }
-
-                        if (id === 'admin') {
-                            CORRECT_PIN = newPasscode;
                         }
                     } catch (err) {
                         console.error(`Error saving staff ${item.username}:`, err);
@@ -13172,19 +12981,23 @@ body.user-role-staff .admin-only-action {
             const newRole = roleSelect.value;
             const newUuidMapping = uuidSelect ? (uuidSelect.value || null) : null;
             
-            if (!newUsername || !newPasscode) {
-                showAdminToast('Username and Passcode cannot be empty!', 'error');
+            if (!newUsername) {
+                showAdminToast('Username cannot be empty!', 'error');
+                return;
+            }
+            if (newPasscode && newPasscode.length < 6) {
+                showAdminToast('New password must be at least 6 characters.', 'error');
                 return;
             }
 
             try {
                 const updates = { 
                     username: newUsername, 
-                    passcode: newPasscode, 
                     role: newRole, 
                     uuid_mapping: newUuidMapping,
                     phone: newPhone
                 };
+                if (newPasscode) updates.passcode = newPasscode;
                 if (nameInput) updates.name = newName;
                 if (emailInput) updates.email = newEmail;
                 if (designationInput) updates.designation = newDesignation;
@@ -13206,9 +13019,6 @@ body.user-role-staff .admin-only-action {
                     if (uEl) uEl.innerText = newUsername.charAt(0).toUpperCase() + newUsername.slice(1);
                 }
                 
-                if (id === 'admin') {
-                    CORRECT_PIN = newPasscode;
-                }
                 fetchCredentials();
             } catch (err) {
                 console.error(err);
@@ -14271,31 +14081,37 @@ body.user-role-staff .admin-only-action {
 
                 const custPhoneClean = (bill.customer_phone || '').replace(/[^0-9]/g, '');
                 const waPhone = custPhoneClean.length === 10 ? '91' + custPhoneClean : custPhoneClean;
-                const custEmail = bill.customer_email ? `<span class="billing-customer-email">${bill.customer_email}</span>` : '';
+                const safeBillId = escapeHtml(bill.id);
+                const jsBillId = escapeJsStr(bill.id);
+                const safeBookingId = escapeHtml(bill.booking_id);
+                const jsBookingId = escapeJsStr(bill.booking_id);
+                const safeCustName = escapeHtml(bill.customer_name);
+                const jsCustName = escapeJsStr(bill.customer_name);
+                const custEmail = bill.customer_email ? `<span class="billing-customer-email">${escapeHtml(bill.customer_email)}</span>` : '';
                 const customerHtml = `
                     <div class="billing-customer-wrap">
-                        <strong class="billing-customer-name">${bill.customer_name}</strong>
-                        <a href="tel:${custPhoneClean}" class="billing-customer-phone">
-                            <i class="fa-solid fa-phone"></i> ${bill.customer_phone}
+                        <strong class="billing-customer-name">${safeCustName}</strong>
+                        <a href="tel:${escapeHtml(custPhoneClean)}" class="billing-customer-phone">
+                            <i class="fa-solid fa-phone"></i> ${escapeHtml(bill.customer_phone)}
                         </a>
                         ${custEmail}
                         <div class="billing-contact-btns">
-                            <a href="tel:${custPhoneClean}" class="billing-btn-call">
+                            <a href="tel:${escapeHtml(custPhoneClean)}" class="billing-btn-call">
                                 <i class="fa-solid fa-phone"></i> Call
                             </a>
-                            <a href="https://wa.me/${waPhone}?text=Namaste%20${encodeURIComponent(bill.customer_name)}!%20This%20is%20Rudraansh%20Yatra." target="_blank" class="billing-btn-chat">
+                            <a href="https://wa.me/${escapeHtml(waPhone)}?text=Namaste%20${encodeURIComponent(bill.customer_name || '')}!%20This%20is%20Rudraansh%20Yatra." target="_blank" rel="noopener noreferrer" class="billing-btn-chat">
                                 <i class="fa-brands fa-whatsapp"></i> Chat
                             </a>
-                             <button onclick="sendBillingWhatsApp('${bill.id}')" class="btn" style="background:rgba(37,211,102,0.15);border:1px solid rgba(37,211,102,0.4);color:#25D366;padding:5px 9px;font-size:11.5px;font-weight:700;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;margin-top:4px;" title="Send Payment Summary via WhatsApp"><i class="fa-brands fa-whatsapp"></i> Invoice</button>
+                             <button onclick="sendBillingWhatsApp('${jsBillId}')" class="btn" style="background:rgba(37,211,102,0.15);border:1px solid rgba(37,211,102,0.4);color:#25D366;padding:5px 9px;font-size:11.5px;font-weight:700;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;margin-top:4px;" title="Send Payment Summary via WhatsApp"><i class="fa-brands fa-whatsapp"></i> Invoice</button>
                         </div>
                     </div>
                 `;
 
-                const pickupHtml = bill.pickup_point ? `<span class="billing-pickup-badge"><i class="fa-solid fa-location-dot"></i> ${bill.pickup_point}</span>` : '';
+                const pickupHtml = bill.pickup_point ? `<span class="billing-pickup-badge"><i class="fa-solid fa-location-dot"></i> ${escapeHtml(bill.pickup_point)}</span>` : '';
                 const packageHtml = `
                     <div class="billing-package-wrap">
-                        <strong class="billing-package-name">${bill.package_name}</strong>
-                        <span class="billing-package-meta">Start: ${startDateStr} | Pax: ${bill.group_size}</span>
+                        <strong class="billing-package-name">${escapeHtml(bill.package_name)}</strong>
+                        <span class="billing-package-meta">Start: ${escapeHtml(startDateStr)} | Pax: ${escapeHtml(bill.group_size)}</span>
                         ${pickupHtml}
                     </div>
                 `;
@@ -14335,7 +14151,7 @@ body.user-role-staff .admin-only-action {
                     const rBg = isDone ? 'rgba(74,222,128,0.1)' : 'rgba(248,113,113,0.12)';
                     const rBorder = isDone ? 'rgba(74,222,128,0.35)' : 'rgba(248,113,113,0.35)';
                     const rIcon = isDone ? 'fa-check-circle' : 'fa-clock';
-                    refundBadgeHtml = `<div style="margin-top:5px;"><span style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:12px;background:${rBg};color:${rColor};border:1px solid ${rBorder};font-size:10.5px;font-weight:700;"><i class="fa-solid ${rIcon}" style="font-size:9px;"></i> ${rInfo.status}</span>${isDone ? (rInfo.refunded > 0 ? '<span style="font-size:10px;color:#4ade80;margin-left:4px;font-weight:600;">&#8377;' + rInfo.refunded.toLocaleString('en-IN') + '</span>' : '') : '<span style="font-size:10px;color:#f87171;margin-left:4px;font-weight:700;">&#8377;' + rInfo.pendingAmount.toLocaleString('en-IN') + ' due</span>'}</div>`;
+                    refundBadgeHtml = `<div style="margin-top:5px;"><span style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:12px;background:${rBg};color:${rColor};border:1px solid ${rBorder};font-size:10.5px;font-weight:700;"><i class="fa-solid ${rIcon}" style="font-size:9px;"></i> ${escapeHtml(rInfo.status)}</span>${isDone ? (rInfo.refunded > 0 ? '<span style="font-size:10px;color:#4ade80;margin-left:4px;font-weight:600;">&#8377;' + rInfo.refunded.toLocaleString('en-IN') + '</span>' : '') : '<span style="font-size:10px;color:#f87171;margin-left:4px;font-weight:700;">&#8377;' + rInfo.pendingAmount.toLocaleString('en-IN') + ' due</span>'}</div>`;
                 }
                 const outstandingDisplay = isCancelled
                     ? `<div><span class="amt-cleared" style="color:#94a3b8;font-size:12px;">₹0 <span style="font-size:10px;">(Cancelled)</span></span>${refundBadgeHtml}</div>`
@@ -14343,27 +14159,27 @@ body.user-role-staff .admin-only-action {
 
                 html += `
                     <tr class="billing-card-row">
-                        <td data-label="Booking ID" class="billing-id-cell"><strong class="billing-id-badge">${bill.booking_id}</strong></td>
+                        <td data-label="Booking ID" class="billing-id-cell"><strong class="billing-id-badge">${safeBookingId}</strong></td>
                         <td data-label="Customer" class="billing-customer-cell">${customerHtml}</td>
                         <td data-label="Package" class="billing-package-cell">${packageHtml}</td>
                         <td data-label="Billed Amt" class="billing-billed-cell">${billedAmtHtml}</td>
                         <td data-label="Paid Progress" class="billing-progress-cell">${progressHtml}</td>
                         <td data-label="Outstanding" class="billing-outstanding-cell">${outstandingDisplay}</td>
-                        <td data-label="Payment Status" class="billing-status-cell"><span class="admin-badge ${statusBadgeClass}">${bill.payment_status}</span></td>
+                        <td data-label="Payment Status" class="billing-status-cell"><span class="admin-badge ${statusBadgeClass}">${escapeHtml(bill.payment_status)}</span></td>
                         <td data-label="Yatra Status" style="white-space:nowrap;">${_getBillingYatraStatusBadge(bill.booking_id)}</td>
                         <td data-label="Actions" class="billing-actions-cell">
                             <div class="billing-action-buttons-wrap">
                                 ${isCancelled && (typeof getBillRefundInfo === 'function' ? getBillRefundInfo(bill).status === 'Refund Pending' : false) ? `
-                                <button onclick="markRefundDone('${bill.id}', '${bill.booking_id}', '${bill.customer_name}')" class="btn btn-secondary billing-pay-btn" style="background:rgba(74,222,128,0.1);border-color:rgba(74,222,128,0.4);color:#4ade80;" title="Mark Refund as Done">
+                                <button onclick="markRefundDone('${jsBillId}', '${jsBookingId}', '${jsCustName}')" class="btn btn-secondary billing-pay-btn" style="background:rgba(74,222,128,0.1);border-color:rgba(74,222,128,0.4);color:#4ade80;" title="Mark Refund as Done">
                                     <i class="fa-solid fa-rotate-left"></i> MARK REFUNDED
                                 </button>` : !isCancelled ? `
-                                <button onclick="openAddPaymentModal('${bill.id}', '${bill.booking_id}', '${bill.customer_name}', ${remaining})" class="btn btn-secondary billing-pay-btn" title="Add Payment">
+                                <button onclick="openAddPaymentModal('${jsBillId}', '${jsBookingId}', '${jsCustName}', ${Number(remaining) || 0})" class="btn btn-secondary billing-pay-btn" title="Add Payment">
                                     <i class="fa-solid fa-plus-minus"></i> + ADD PAY
                                 </button>` : ''}
-                                <button onclick="downloadBillPdf('${bill.id}')" class="btn btn-secondary billing-pdf-btn" title="Download PDF Bill">
+                                <button onclick="downloadBillPdf('${jsBillId}')" class="btn btn-secondary billing-pdf-btn" title="Download PDF Bill">
                                     <i class="fa-solid fa-file-pdf"></i> PDF
                                 </button>
-                                 ${!isCancelled ? `<button onclick="openEditBillModal('${bill.id}')" class="btn btn-secondary" style="background:rgba(99,102,241,0.15);border-color:rgba(99,102,241,0.4);color:#a5b4fc;padding:7px 10px;" title="Edit Bill"><i class="fa-solid fa-pen-to-square"></i></button>` : ''}
+                                 ${!isCancelled ? `<button onclick="openEditBillModal('${jsBillId}')" class="btn btn-secondary" style="background:rgba(99,102,241,0.15);border-color:rgba(99,102,241,0.4);color:#a5b4fc;padding:7px 10px;" title="Edit Bill"><i class="fa-solid fa-pen-to-square"></i></button>` : ''}
                             </div>
                         </td>
                     </tr>
@@ -14387,7 +14203,7 @@ body.user-role-staff .admin-only-action {
             return `<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;
                 background:${cfg.bg};color:${cfg.color};border:1px solid ${cfg.border};
                 font-size:11px;font-weight:700;white-space:nowrap;">
-                <i class="fa-solid ${cfg.icon}" style="font-size:10px;"></i> ${cfg.label}
+                <i class="fa-solid ${cfg.icon}" style="font-size:10px;"></i> ${escapeHtml(cfg.label)}
             </span>`;
         }
 
@@ -14429,7 +14245,7 @@ body.user-role-staff .admin-only-action {
             // Populate modal
             const infoEl = document.getElementById('mrm-info');
             if (infoEl) {
-                infoEl.innerHTML = `<strong style="color:#f8fafc;">${customerName}</strong> &nbsp;·&nbsp; Booking: <strong style="color:#f59e0b;">${bookingId}</strong><br><span style="color:#94a3b8;font-size:12px;">Pending refund: </span><strong style="color:#fbbf24;">&#8377;${pending.toLocaleString('en-IN')}</strong>`;
+                infoEl.innerHTML = `<strong style="color:#f8fafc;">${escapeHtml(customerName)}</strong> &nbsp;·&nbsp; Booking: <strong style="color:#f59e0b;">${escapeHtml(bookingId)}</strong><br><span style="color:#94a3b8;font-size:12px;">Pending refund: </span><strong style="color:#fbbf24;">&#8377;${pending.toLocaleString('en-IN')}</strong>`;
             }
             const amtEl = document.getElementById('mrm-amount');
             if (amtEl) amtEl.value = pending > 0 ? pending : '';
@@ -14557,9 +14373,9 @@ body.user-role-staff .admin-only-action {
                     const pDate = p.datePaid ? new Date(p.datePaid).toLocaleDateString('en-IN') : '—';
                     paymentRowsHtml += `
                         <tr style="border-bottom: 1px solid #e2e8f0; font-size: 13px;">
-                            <td style="padding: 10px 12px; color: #475569;">#${idx + 1} (${p.method || p.paymentMode || 'Online / UPI'})</td>
-                            <td style="padding: 10px 12px; color: #64748b; font-family: monospace;">${p.refNo || p.transactionId || 'Verified'}</td>
-                            <td style="padding: 10px 12px; color: #64748b;">${pDate}</td>
+                            <td style="padding: 10px 12px; color: #475569;">#${idx + 1} (${escapeHtml(p.method || p.paymentMode || 'Online / UPI')})</td>
+                            <td style="padding: 10px 12px; color: #64748b; font-family: monospace;">${escapeHtml(p.refNo || p.transactionId || 'Verified')}</td>
+                            <td style="padding: 10px 12px; color: #64748b;">${escapeHtml(pDate)}</td>
                             <td style="padding: 10px 12px; text-align: right; color: #16a34a; font-weight: 700;">&#8377;${parseFloat(p.amountPaid).toLocaleString('en-IN')}</td>
                         </tr>
                     `;
@@ -14574,12 +14390,22 @@ body.user-role-staff .admin-only-action {
                 if (staleOverlay) staleOverlay.remove();
 
                 const balanceColor = balanceDue > 0 ? '#dc2626' : '#16a34a';
+                const safeInvBookingId = escapeHtml(bill.booking_id);
+                const safeInvCustName = escapeHtml(bill.customer_name);
+                const safeInvCustPhone = escapeHtml(bill.customer_phone);
+                const safeInvCustEmail = escapeHtml(bill.customer_email);
+                const safeInvPickup = escapeHtml(bill.pickup_point);
+                const safeInvPkgName = escapeHtml(bill.package_name);
+                const safeInvPayStatus = escapeHtml(bill.payment_status);
+                const safeInvTourDate = escapeHtml(tourDate);
+                const safeInvBillDate = escapeHtml(billDate);
+                const safeInvGroupSize = escapeHtml(bill.group_size || 1);
                 const invoiceHtml = `<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Invoice - ${bill.booking_id} - Rudraansh Yatra</title>
+<title>Invoice - ${safeInvBookingId} - Rudraansh Yatra</title>
 <style>
 body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 30px; }
 .invoice-card { max-width: 800px; margin: 0 auto; background: #fff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); padding: 40px; border: 1px solid #e2e8f0; }
@@ -14609,33 +14435,33 @@ th { background: #0b1f3a; color: #fff; text-align: left; padding: 10px 12px; fon
   </div>
   <div style="text-align:right;">
     <span class="inv-badge">BILL OF SUPPLY</span>
-    <div style="font-size:15px;font-weight:800;color:#0b1f3a;margin-top:8px;">Booking ID: ${bill.booking_id}</div>
-    <div style="font-size:12px;color:#64748b;margin-top:2px;">Date: ${billDate}</div>
+    <div style="font-size:15px;font-weight:800;color:#0b1f3a;margin-top:8px;">Booking ID: ${safeInvBookingId}</div>
+    <div style="font-size:12px;color:#64748b;margin-top:2px;">Date: ${safeInvBillDate}</div>
   </div>
 </div>
 <div class="grid-2">
   <div class="info-box">
     <strong style="color:#0b1f3a;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px;">Billed To (Customer):</strong>
-    <div style="font-size:15px;font-weight:700;color:#0f172a;">${bill.customer_name}</div>
-    <div style="font-size:13px;color:#475569;margin-top:2px;">Phone: ${bill.customer_phone}</div>
-    ${bill.customer_email ? `<div style="font-size:13px;color:#475569;">Email: ${bill.customer_email}</div>` : ''}
-    ${bill.pickup_point ? `<div style="font-size:13px;color:#475569;">Pickup: ${bill.pickup_point}</div>` : ''}
+    <div style="font-size:15px;font-weight:700;color:#0f172a;">${safeInvCustName}</div>
+    <div style="font-size:13px;color:#475569;margin-top:2px;">Phone: ${safeInvCustPhone}</div>
+    ${bill.customer_email ? `<div style="font-size:13px;color:#475569;">Email: ${safeInvCustEmail}</div>` : ''}
+    ${bill.pickup_point ? `<div style="font-size:13px;color:#475569;">Pickup: ${safeInvPickup}</div>` : ''}
   </div>
   <div class="info-box">
     <strong style="color:#0b1f3a;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px;">Tour Package Details:</strong>
-    <div style="font-size:15px;font-weight:700;color:#0f172a;">${bill.package_name}</div>
-    <div style="font-size:13px;color:#475569;margin-top:2px;">Tour Start Date: ${tourDate}</div>
-    <div style="font-size:13px;color:#475569;">Group Size: ${bill.group_size || 1} Person(s)</div>
-    <div style="font-size:13px;color:#475569;">Status: <strong style="color:#16a34a;">${bill.payment_status}</strong></div>
+    <div style="font-size:15px;font-weight:700;color:#0f172a;">${safeInvPkgName}</div>
+    <div style="font-size:13px;color:#475569;margin-top:2px;">Tour Start Date: ${safeInvTourDate}</div>
+    <div style="font-size:13px;color:#475569;">Group Size: ${safeInvGroupSize} Person(s)</div>
+    <div style="font-size:13px;color:#475569;">Status: <strong style="color:#16a34a;">${safeInvPayStatus}</strong></div>
   </div>
 </div>
 <table style="margin-top:10px;">
   <thead><tr><th>Description</th><th>Rate / Person</th><th>Pax</th><th style="text-align:right;">Total (INR)</th></tr></thead>
   <tbody>
     <tr style="border-bottom:1px solid #e2e8f0;font-size:14px;">
-      <td style="padding:14px 12px;font-weight:600;">${bill.package_name} (Ground Tour Execution, Permits &amp; Homestays)</td>
+      <td style="padding:14px 12px;font-weight:600;">${safeInvPkgName} (Ground Tour Execution, Permits &amp; Homestays)</td>
       <td style="padding:14px 12px;color:#64748b;">&#8377;${(totalBilled / (bill.group_size || 1)).toLocaleString('en-IN', { maximumFractionDigits: 0 })}</td>
-      <td style="padding:14px 12px;color:#64748b;">${bill.group_size || 1}</td>
+      <td style="padding:14px 12px;color:#64748b;">${safeInvGroupSize}</td>
       <td style="padding:14px 12px;text-align:right;font-weight:700;">&#8377;${totalBilled.toLocaleString('en-IN')}</td>
     </tr>
   </tbody>
@@ -14997,8 +14823,9 @@ th { background: #0b1f3a; color: #fff; text-align: left; padding: 10px 12px; fon
 
                 const iframe = document.createElement('iframe');
                 iframe.name = 'invoice-frame';
+                iframe.setAttribute('sandbox', 'allow-same-origin allow-modals');
                 iframe.style.cssText = 'width:100%;height:calc(100vh - 54px);border:none;display:block;';
-                iframe.title = `Invoice ${bill.booking_id}`;
+                iframe.title = 'Invoice ' + String(bill.booking_id || '');
 
                 overlay.appendChild(toolbar);
                 overlay.appendChild(iframe);
@@ -16449,7 +16276,7 @@ th { background: #0b1f3a; color: #fff; text-align: left; padding: 10px 12px; fon
                 updateRemindersCountBadge();
             } catch (err) {
                 console.error('Fetch reminders failed:', err);
-                if (tbody) tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: #ef4444;">Failed to load reminders: ${err.message}</td></tr>`;
+                if (tbody) tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: #ef4444;">Failed to load reminders: ${escapeHtml(err.message)}</td></tr>`;
             }
         };
 
@@ -16547,6 +16374,11 @@ th { background: #0b1f3a; color: #fff; text-align: left; padding: 10px 12px; fon
             filteredReminders.forEach((r) => {
                 const leadName = r.lead_name || 'General Inquiry';
                 const leadPhone = r.lead_phone || 'No Phone';
+                const safeLeadName = escapeHtml(leadName);
+                const safeLeadPhone = escapeHtml(leadPhone);
+                const safeRemId = escapeHtml(r.id);
+                const jsRemId = escapeJsStr(r.id);
+                const jsRemStatus = escapeJsStr(r.status);
                 const isCompleted = r.status === 'Completed';
 
                 let dueBadge = '';
@@ -16575,49 +16407,50 @@ th { background: #0b1f3a; color: #fff; text-align: left; padding: 10px 12px; fon
                 const staffName = staffUuid && window.uuidToUsernameMap ? (window.uuidToUsernameMap[staffUuid] || 'Staff') : 'Unassigned';
 
                 // Phone Call Link
-                let phoneHtml = leadPhone;
+                let phoneHtml = safeLeadPhone;
                 if (leadPhone && leadPhone !== 'No Phone') {
                     const cleanPhone = leadPhone.replace(/[^0-9+]/g, '');
                     const telPhone = cleanPhone.startsWith('+') ? cleanPhone : '+91' + cleanPhone.replace(/^91/, '');
                     phoneHtml = `
                         <div style="display: flex; align-items: center; gap: 6px;">
-                            <span>${leadPhone}</span>
-                            <a href="tel:${telPhone}" class="call-btn-link" onclick="logCallInitiatedFromReminder('${r.id}')" title="Call Lead" style="text-decoration:none;"><i class="fa-solid fa-phone"></i></a>
+                            <span>${safeLeadPhone}</span>
+                            <a href="tel:${escapeHtml(telPhone)}" class="call-btn-link" onclick="logCallInitiatedFromReminder('${jsRemId}')" title="Call Lead" style="text-decoration:none;"><i class="fa-solid fa-phone"></i></a>
                         </div>
                     `;
                 }
 
                 // Lead Link
-                const leadLink = r.lead_id ? `<a href="lead-details.html?id=${r.lead_id}" target="_blank" class="reminder-name-link"><i class="fa-solid fa-user" style="margin-right: 4px; font-size: 11px;"></i>${leadName}</a>` : `<strong class="reminder-name-text">${leadName}</strong>`;
+                const leadLink = r.lead_id ? `<a href="lead-details.html?id=${encodeURIComponent(r.lead_id)}" target="_blank" rel="noopener noreferrer" class="reminder-name-link"><i class="fa-solid fa-user" style="margin-right: 4px; font-size: 11px;"></i>${safeLeadName}</a>` : `<strong class="reminder-name-text">${safeLeadName}</strong>`;
 
                 const formattedDate = new Date(r.due_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+                const safeEditPayload = escapeHtml(JSON.stringify({id:r.id,note:r.note,due_date:r.due_date,due_time:r.due_time,priority:r.priority,assigned_to:r.assigned_to,lead_id:r.lead_id}));
 
                 html += `
                     <tr class="reminder-row ${isCompleted ? 'reminder-completed' : ''}" style="${isCompleted ? 'opacity: 0.65;' : ''}">
                         <td data-label="Lead Name">${leadLink}</td>
                         <td data-label="Phone & Call"><span class="reminder-phone-text">${phoneHtml}</span></td>
-                        <td data-label="Action / Note"><div class="reminder-note-text">${r.note}</div></td>
+                        <td data-label="Action / Note"><div class="reminder-note-text">${escapeHtml(r.note)}</div></td>
                         <td data-label="Due Date">
                             <div class="reminder-date-box" style="display: flex; flex-direction: column; gap: 4px; align-items: flex-end;">
-                                <span class="reminder-date-text"><i class="fa-solid fa-clock" style="margin-right: 4px;"></i>${formattedDate} at ${r.due_time || '10:00'}</span>
+                                <span class="reminder-date-text"><i class="fa-solid fa-clock" style="margin-right: 4px;"></i>${escapeHtml(formattedDate)} at ${escapeHtml(r.due_time || '10:00')}</span>
                                 <div>${dueBadge}</div>
                             </div>
                         </td>
                         <td data-label="Priority">${priorityBadge}</td>
-                        <td data-label="Assigned To"><span class="badge reminder-staff-badge">👤 ${staffName}</span></td>
+                        <td data-label="Assigned To"><span class="badge reminder-staff-badge">👤 ${escapeHtml(staffName)}</span></td>
                         <td data-label="Status">
                             <span class="status-badge" style="${isCompleted ? 'background: rgba(34,197,94,0.2); color: #4ade80; border-color: rgba(34,197,94,0.4); font-weight: 800;' : 'background: rgba(245,158,11,0.2); color: #fbbf24; border-color: rgba(245,158,11,0.4); font-weight: 800;'}">
-                                ${r.status || 'Pending'}
+                                ${escapeHtml(r.status || 'Pending')}
                             </span>
                         </td>
                         <td data-label="Actions">
                             <div style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; width: 100%;">
-                                <button type="button" onclick="toggleReminderStatus('${r.id}', '${r.status}')" class="btn" style="min-height: 32px; background: ${isCompleted ? 'rgba(245,158,11,0.25)' : 'rgba(34,197,94,0.25)'}; color: ${isCompleted ? '#fbbf24' : '#4ade80'}; border: 1px solid ${isCompleted ? 'rgba(245,158,11,0.5)' : 'rgba(34,197,94,0.5)'}; padding: 6px 12px; font-size: 12px; cursor: pointer; border-radius: 4px; font-weight: 800;" title="${isCompleted ? 'Reopen' : 'Mark Completed'}">
+                                <button type="button" onclick="toggleReminderStatus('${jsRemId}', '${jsRemStatus}')" class="btn" style="min-height: 32px; background: ${isCompleted ? 'rgba(245,158,11,0.25)' : 'rgba(34,197,94,0.25)'}; color: ${isCompleted ? '#fbbf24' : '#4ade80'}; border: 1px solid ${isCompleted ? 'rgba(245,158,11,0.5)' : 'rgba(34,197,94,0.5)'}; padding: 6px 12px; font-size: 12px; cursor: pointer; border-radius: 4px; font-weight: 800;" title="${isCompleted ? 'Reopen' : 'Mark Completed'}">
                                     <i class="${isCompleted ? 'fa-solid fa-rotate-left' : 'fa-solid fa-check'}"></i> ${isCompleted ? 'Reopen' : 'Done'}
                                 </button>
-                                ${!isCompleted ? `<button type="button" onclick="snoozeReminder('${r.id}', 1)" class="btn" style="min-height: 32px; background: rgba(59,130,246,0.2); color: #60a5fa; border: 1px solid rgba(59,130,246,0.4); padding: 6px 10px; font-size: 12px; cursor: pointer; border-radius: 4px; font-weight: 700;" title="Snooze +1 Day"><i class="fa-solid fa-clock-rotate-left"></i> +1D</button>` : ''}
-                                <button type="button" onclick="openEditReminderModal(${JSON.stringify({id:r.id,note:r.note,due_date:r.due_date,due_time:r.due_time,priority:r.priority,assigned_to:r.assigned_to,lead_id:r.lead_id}).replace(/"/g,'&quot;')})" class="btn" style="min-height:32px;background:rgba(99,102,241,0.2);color:#a5b4fc;border:1px solid rgba(99,102,241,0.4);padding:6px 10px;font-size:12px;cursor:pointer;border-radius:4px;font-weight:700;" title="Edit Reminder"><i class="fa-solid fa-pen"></i></button>
-                                 <button type="button" onclick="deleteReminder('${r.id}')" class="btn" style="min-height: 32px; background: rgba(239,68,68,0.2); color: #f87171; border: 1px solid rgba(239,68,68,0.4); padding: 6px 10px; font-size: 12px; cursor: pointer; border-radius: 4px; font-weight: 700;" title="Delete Reminder"><i class="fa-solid fa-trash"></i></button>
+                                ${!isCompleted ? `<button type="button" onclick="snoozeReminder('${jsRemId}', 1)" class="btn" style="min-height: 32px; background: rgba(59,130,246,0.2); color: #60a5fa; border: 1px solid rgba(59,130,246,0.4); padding: 6px 10px; font-size: 12px; cursor: pointer; border-radius: 4px; font-weight: 700;" title="Snooze +1 Day"><i class="fa-solid fa-clock-rotate-left"></i> +1D</button>` : ''}
+                                <button type="button" onclick="openEditReminderModal(${safeEditPayload})" class="btn" style="min-height:32px;background:rgba(99,102,241,0.2);color:#a5b4fc;border:1px solid rgba(99,102,241,0.4);padding:6px 10px;font-size:12px;cursor:pointer;border-radius:4px;font-weight:700;" title="Edit Reminder"><i class="fa-solid fa-pen"></i></button>
+                                 <button type="button" onclick="deleteReminder('${jsRemId}')" class="btn" style="min-height: 32px; background: rgba(239,68,68,0.2); color: #f87171; border: 1px solid rgba(239,68,68,0.4); padding: 6px 10px; font-size: 12px; cursor: pointer; border-radius: 4px; font-weight: 700;" title="Delete Reminder"><i class="fa-solid fa-trash"></i></button>
                             </div>
                         </td>
                     </tr>
@@ -17005,8 +16838,9 @@ th { background: #0b1f3a; color: #fff; text-align: left; padding: 10px 12px; fon
             if (btn) btn.disabled = true;
 
             try {
-                const res = await fetch('/api/google-reviews?refresh=1');
+                const res = await fetchWithAuth('/api/google-reviews?refresh=1');
                 const json = await res.json();
+                if (!res.ok) throw new Error(json.error || 'Refresh failed');
                 if (typeof showAdminToast === 'function') {
                     showAdminToast(`✅ Google Reviews updated live: ${json.rating || 5.0}★ (${json.user_ratings_total || 34} reviews)`, 'success');
                 } else {
@@ -17027,7 +16861,11 @@ th { background: #0b1f3a; color: #fff; text-align: left; padding: 10px 12px; fon
         window._cdmCallback = null;
         window.showConfirmModal = function(title, message, onConfirm, confirmLabel) {
             var el = document.getElementById("confirm-dialog-modal");
-            if (!el) { if (confirm(message)) onConfirm(); return; }
+            if (!el) {
+                var plainMsg = String(message || 'Are you sure?').replace(/<[^>]+>/g, '');
+                if (confirm(plainMsg)) onConfirm();
+                return;
+            }
             document.getElementById("cdm-title").textContent = title || "Confirm Delete";
             document.getElementById("cdm-message").innerHTML = message || "Are you sure?";
             document.getElementById("cdm-confirm-label").textContent = confirmLabel || "Delete";
@@ -17053,13 +16891,13 @@ th { background: #0b1f3a; color: #fff; text-align: left; padding: 10px 12px; fon
             var _sessionTimer, _warnTimer, _warnShown = false;
 
             function _resetSessionTimer() {
-                if (localStorage.getItem('admin_logged_in') !== 'true') return;
+                if (localStorage.getItem('admin_verified') !== 'true' || !localStorage.getItem('admin_token')) return;
                 clearTimeout(_sessionTimer); clearTimeout(_warnTimer); _warnShown = false;
                 var warnBanner = document.getElementById('session-timeout-banner');
                 if (warnBanner) warnBanner.style.display = 'none';
 
                 _warnTimer = setTimeout(function() {
-                    if (localStorage.getItem('admin_logged_in') !== 'true') return;
+                    if (localStorage.getItem('admin_verified') !== 'true' || !localStorage.getItem('admin_token')) return;
                     if (_warnShown) return;
                     _warnShown = true;
                     var banner = document.getElementById('session-timeout-banner');
@@ -17077,14 +16915,21 @@ th { background: #0b1f3a; color: #fff; text-align: left; padding: 10px 12px; fon
                 }, TIMEOUT_MS - WARN_MS);
 
                 _sessionTimer = setTimeout(function() {
-                    if (localStorage.getItem('admin_logged_in') !== 'true') return;
-                    // Log out
+                    if (localStorage.getItem('admin_verified') !== 'true') return;
+                    if (typeof window.logoutAdmin === 'function') {
+                        window.logoutAdmin();
+                        return;
+                    }
+                    localStorage.removeItem('admin_token');
+                    localStorage.removeItem('admin_verified');
                     localStorage.removeItem('admin_logged_in');
                     localStorage.removeItem('admin_role');
                     localStorage.removeItem('admin_username');
+                    localStorage.removeItem('admin_uuid_mapping');
                     window.location.reload();
                 }, TIMEOUT_MS);
             }
+            window._resetSessionTimer = _resetSessionTimer;
 
             window._resetSessionTimer = _resetSessionTimer;
             window._dismissTimeoutBanner = function() {
@@ -17286,7 +17131,7 @@ window.renderSpotlightResults = function() {
     if (spotlightResults.length === 0) {
         container.innerHTML = '<div style="text-align: center; color: #94a3b8; padding: 40px 20px;">' +
             '<i class="fa-solid fa-face-frown" style="font-size: 28px; color: #f59e0b; margin-bottom: 10px;"></i>' +
-            '<p style="margin: 0; font-size: 14px; font-weight: 700; color: #e2e8f0;">No results found for "' + spotlightQuery + '"</p>' +
+            '<p style="margin: 0; font-size: 14px; font-weight: 700; color: #e2e8f0;">No results found for "' + escapeHtml(spotlightQuery) + '"</p>' +
             '<span style="font-size: 12px; color: #64748b; display: block; margin-top: 4px;">Try searching by phone number or partial name</span>' +
             '</div>';
         return;
@@ -17297,24 +17142,29 @@ window.renderSpotlightResults = function() {
         const isSelected = idx === spotlightSelectedIndex;
         const typeLabel = item.type === 'lead' ? 'Lead' : (item.type === 'booking' ? 'Booking' : (item.type === 'bill' ? 'Invoice' : 'Reminder'));
         const typeColor = item.type === 'lead' ? '#f5c842' : (item.type === 'booking' ? '#38bdf8' : (item.type === 'bill' ? '#4ade80' : '#f43f5e'));
+        const safeIcon = escapeHtml(item.icon);
+        const safeTitle = escapeHtml(item.title);
+        const safeSubtitle = escapeHtml(item.subtitle);
+        const safeBadgeColor = escapeHtml(item.badgeColor);
+        const safeBadge = escapeHtml(item.badge);
 
         html += '<div class="spotlight-item ' + (isSelected ? 'highlighted' : '') + '" onclick="window.openSpotlightItem(' + idx + ')">' +
             '<div style="display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1;">' +
                 '<div style="width: 36px; height: 36px; border-radius: 8px; background: rgba(15, 23, 42, 0.9); border: 1px solid ' + typeColor + '; display: flex; align-items: center; justify-content: center; color: ' + typeColor + '; font-size: 14px; flex-shrink: 0;">' +
-                    '<i class="' + item.icon + '"></i>' +
+                    '<i class="' + safeIcon + '"></i>' +
                 '</div>' +
                 '<div style="min-width: 0; flex: 1; text-align: left;">' +
                     '<div style="display: flex; align-items: center; gap: 8px;">' +
-                        '<strong style="color: #ffffff; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + item.title + '</strong>' +
+                        '<strong style="color: #ffffff; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + safeTitle + '</strong>' +
                         '<span style="font-size: 9.5px; text-transform: uppercase; font-weight: 800; background: rgba(255,255,255,0.08); color: ' + typeColor + '; border: 1px solid ' + typeColor + '; padding: 1px 6px; border-radius: 4px;">' + typeLabel + '</span>' +
                     '</div>' +
                     '<div style="font-size: 11.5px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px;">' +
-                        item.subtitle +
+                        safeSubtitle +
                     '</div>' +
                 '</div>' +
             '</div>' +
             '<div style="margin-left: 12px; display: flex; align-items: center; gap: 8px; flex-shrink: 0;">' +
-                '<span style="background: rgba(255,255,255,0.06); color: ' + item.badgeColor + '; border: 1px solid ' + item.badgeColor + '; font-size: 10.5px; padding: 2px 7px; border-radius: 8px; font-weight: 700;">' + item.badge + '</span>' +
+                '<span style="background: rgba(255,255,255,0.06); color: ' + safeBadgeColor + '; border: 1px solid ' + safeBadgeColor + '; font-size: 10.5px; padding: 2px 7px; border-radius: 8px; font-weight: 700;">' + safeBadge + '</span>' +
                 '<i class="fa-solid fa-arrow-right" style="color: #64748b; font-size: 12px;"></i>' +
             '</div>' +
         '</div>';
@@ -17412,7 +17262,7 @@ window.openCustomer360Drawer = async function(leadId) {
     if (!leadId) return;
     const lead = (currentLeads || []).find(function(l) { return l.id === leadId; });
     if (!lead) {
-        window.location.href = 'lead-details.html?id=' + leadId;
+        window.location.href = 'lead-details.html?id=' + encodeURIComponent(leadId);
         return;
     }
 
@@ -17478,7 +17328,7 @@ window.openCustomer360Drawer = async function(leadId) {
         (usersList || []).forEach(function(u) {
             const isSelected = lead.assigned_to === u.id ? 'selected' : '';
             const dName = usersMap[u.id] || u.email;
-            opts += '<option value="' + u.id + '" ' + isSelected + ' style="background: #111827; color: white;">' + dName + '</option>';
+            opts += '<option value="' + escapeHtml(u.id) + '" ' + isSelected + ' style="background: #111827; color: white;">' + escapeHtml(dName) + '</option>';
         });
         assigneeEl.innerHTML = opts;
     }
@@ -17540,7 +17390,7 @@ window.switchC360Tab = function(paneId) {
 
 window.openC360FullPage = function() {
     if (active360Lead && active360Lead.id) {
-        window.location.href = 'lead-details.html?id=' + active360Lead.id;
+        window.location.href = 'lead-details.html?id=' + encodeURIComponent(active360Lead.id);
     }
 };
 
@@ -17608,10 +17458,7 @@ async function loadC360Timeline(leadId) {
     container.innerHTML = '<div style="text-align: center; color: #94a3b8; padding: 20px;"><i class="fa-solid fa-spinner fa-spin"></i> Loading timeline...</div>';
 
     try {
-        const token = localStorage.getItem('admin_token');
-        const res = await fetch('/api/admin/leads-history?lead_id=' + leadId, {
-            headers: { 'Authorization': 'Bearer ' + token }
-        });
+        const res = await fetchWithAuth('/api/admin/leads-history?lead_id=' + encodeURIComponent(leadId));
         const logs = await res.json();
         const historyList = Array.isArray(logs) ? logs : [];
 
@@ -17645,11 +17492,11 @@ async function loadC360Timeline(leadId) {
                 '</div>' +
                 '<div class="c360-timeline-card">' +
                     '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">' +
-                        '<strong style="color: ' + dotColor + '; font-size: 11.5px; text-transform: uppercase;">' + (log.activity_type || 'Update') + '</strong>' +
-                        '<span style="font-size: 10px; color: #64748b; font-family: monospace;">' + timeStr + '</span>' +
+                        '<strong style="color: ' + dotColor + '; font-size: 11.5px; text-transform: uppercase;">' + escapeHtml(log.activity_type || 'Update') + '</strong>' +
+                        '<span style="font-size: 10px; color: #64748b; font-family: monospace;">' + escapeHtml(timeStr) + '</span>' +
                     '</div>' +
-                    '<p style="margin: 0; font-size: 12.5px; color: #e2e8f0; line-height: 1.4;">' + (log.description || log.notes || 'Activity recorded') + '</p>' +
-                    '<span style="font-size: 10.5px; color: #94a3b8; display: block; margin-top: 4px;"><i class="fa-solid fa-user" style="font-size: 9px; margin-right: 3px;"></i> ' + author + '</span>' +
+                    '<p style="margin: 0; font-size: 12.5px; color: #e2e8f0; line-height: 1.4;">' + escapeHtml(log.description || log.notes || 'Activity recorded') + '</p>' +
+                    '<span style="font-size: 10.5px; color: #94a3b8; display: block; margin-top: 4px;"><i class="fa-solid fa-user" style="font-size: 9px; margin-right: 3px;"></i> ' + escapeHtml(author) + '</span>' +
                 '</div>' +
             '</div>';
         });
@@ -17680,13 +17527,18 @@ function loadC360LinkedRecords(lead) {
         linkedCount += matchedBookings.length;
         let bHtml = '<h4 style="font-size: 12px; text-transform: uppercase; color: var(--color-gold); margin: 0 0 10px 0;"><i class="fa-solid fa-calendar-check"></i> Linked Bookings</h4>';
         matchedBookings.forEach(function(b) {
+            const bCode = b.booking_id || String(b.id || '').substring(0, 8);
+            const bStat = b.yatra_status || b.status || 'Confirmed';
+            const bDest = b.destination || b.yatra_destination || 'Adi Kailash';
+            const bDate = b.travel_date || b.batch_date || 'Upcoming';
+            const bPax = b.passengers_count || b.travelers || 1;
             bHtml += '<div style="background: #1e293b; border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 8px; padding: 12px; margin-bottom: 8px;">' +
                 '<div style="display: flex; justify-content: space-between; align-items: center;">' +
-                    '<strong style="color: #38bdf8; font-size: 13.5px;">Booking #' + (b.booking_id || b.id.substring(0, 8)) + '</strong>' +
-                    '<span style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); font-size: 10.5px; padding: 2px 7px; border-radius: 8px; font-weight: 700;">' + (b.yatra_status || b.status || 'Confirmed') + '</span>' +
+                    '<strong style="color: #38bdf8; font-size: 13.5px;">Booking #' + escapeHtml(bCode) + '</strong>' +
+                    '<span style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); font-size: 10.5px; padding: 2px 7px; border-radius: 8px; font-weight: 700;">' + escapeHtml(bStat) + '</span>' +
                 '</div>' +
                 '<div style="font-size: 12px; color: #cbd5e1; margin-top: 4px;">' +
-                    'Yatra: <strong>' + (b.destination || b.yatra_destination || 'Adi Kailash') + '</strong> • Batch: <strong>' + (b.travel_date || b.batch_date || 'Upcoming') + '</strong> • Pax: <strong>' + (b.passengers_count || b.travelers || 1) + '</strong>' +
+                    'Yatra: <strong>' + escapeHtml(bDest) + '</strong> • Batch: <strong>' + escapeHtml(bDate) + '</strong> • Pax: <strong>' + escapeHtml(bPax) + '</strong>' +
                 '</div>' +
             '</div>';
         });
@@ -17706,13 +17558,14 @@ function loadC360LinkedRecords(lead) {
         linkedCount += matchedBills.length;
         let billHtml = '<h4 style="font-size: 12px; text-transform: uppercase; color: #4ade80; margin: 0 0 10px 0;"><i class="fa-solid fa-file-invoice-dollar"></i> Linked Invoices & Receipts</h4>';
         matchedBills.forEach(function(bill) {
+            const billNo = bill.bill_number || String(bill.id || '').substring(0, 8);
             billHtml += '<div style="background: #1e293b; border: 1px solid rgba(74, 222, 128, 0.3); border-radius: 8px; padding: 12px; margin-bottom: 8px;">' +
                 '<div style="display: flex; justify-content: space-between; align-items: center;">' +
-                    '<strong style="color: #ffffff; font-size: 13.5px;">Invoice #' + (bill.bill_number || bill.id.substring(0, 8)) + '</strong>' +
-                    '<span style="background: rgba(74, 222, 128, 0.15); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.4); font-size: 10.5px; padding: 2px 7px; border-radius: 8px; font-weight: 700;">' + (bill.payment_status || 'Paid') + '</span>' +
+                    '<strong style="color: #ffffff; font-size: 13.5px;">Invoice #' + escapeHtml(billNo) + '</strong>' +
+                    '<span style="background: rgba(74, 222, 128, 0.15); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.4); font-size: 10.5px; padding: 2px 7px; border-radius: 8px; font-weight: 700;">' + escapeHtml(bill.payment_status || 'Paid') + '</span>' +
                 '</div>' +
                 '<div style="font-size: 12px; color: #cbd5e1; margin-top: 4px;">' +
-                    'Total Amount: <strong style="color: var(--color-gold);">₹' + Number(bill.total_amount || 0).toLocaleString('en-IN') + '</strong> • Date: ' + (bill.created_at ? bill.created_at.split('T')[0] : '—') +
+                    'Total Amount: <strong style="color: var(--color-gold);">₹' + Number(bill.total_amount || 0).toLocaleString('en-IN') + '</strong> • Date: ' + escapeHtml(bill.created_at ? bill.created_at.split('T')[0] : '—') +
                 '</div>' +
             '</div>';
         });
@@ -17797,7 +17650,8 @@ window.executeLeadMacro = async function(macroType, optionalLeadId) {
 
     } else if (macroType === 'advance_won') {
         showConfirmModal(
-            'Confirm Advance Payment for "' + clientName + '"? This will mark the lead as "Won", update final status to "Booking confirmed", and copy details to Bookings table.',
+            'Confirm Advance Payment',
+            'Confirm Advance Payment for "' + escapeHtml(clientName) + '"? This will mark the lead as "Won", update final status to "Booking confirmed", and copy details to Bookings table.',
             async function() {
                 const existingRemarks = lead.remarks || '';
                 const updatedRemarks = existingRemarks ? (existingRemarks + ' | [Macro] Advance token received! Booking confirmed') : ('[Macro] Advance token received! Booking confirmed');
@@ -17823,12 +17677,14 @@ window.executeLeadMacro = async function(macroType, optionalLeadId) {
                 if (active360Lead && active360Lead.id === leadId) {
                     window.openCustomer360Drawer(leadId);
                 }
-            }
+            },
+            'Confirm Won'
         );
 
     } else if (macroType === 'cold_lost') {
         showConfirmModal(
-            'Mark "' + clientName + '" as Lost / Cold?',
+            'Mark Lead as Lost',
+            'Mark "' + escapeHtml(clientName) + '" as Lost / Cold?',
             async function() {
                 const existingRemarks = lead.remarks || '';
                 const updatedRemarks = existingRemarks ? (existingRemarks + ' | [Macro] Closed as Lost / Not Interested') : ('[Macro] Closed as Lost / Not Interested');
@@ -17849,7 +17705,8 @@ window.executeLeadMacro = async function(macroType, optionalLeadId) {
                 if (active360Lead && active360Lead.id === leadId) {
                     window.openCustomer360Drawer(leadId);
                 }
-            }
+            },
+            'Mark Lost'
         );
     }
 };
@@ -17860,13 +17717,8 @@ async function updateLeadFieldDirect(leadId, fields) {
         if (typeof supabaseAdmin !== 'undefined') {
             await supabaseAdmin.from('leads').update(fields).eq('id', leadId);
         } else {
-            const token = localStorage.getItem('admin_token');
-            await fetch('/api/admin/leads/' + leadId, {
+            await fetchWithAuth('/api/admin/leads/' + encodeURIComponent(leadId), {
                 method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': 'Bearer ' + token
-                },
                 body: JSON.stringify(fields)
             });
         }
@@ -17879,13 +17731,8 @@ async function updateLeadFieldDirect(leadId, fields) {
 async function logLeadHistoryDirect(leadId, activityType, desc) {
     try {
         const author = currentUsername || 'Staff';
-        const token = localStorage.getItem('admin_token');
-        await fetch('/api/admin/leads-history', {
+        await fetchWithAuth('/api/admin/leads-history', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': 'Bearer ' + token
-            },
             body: JSON.stringify({
                 lead_id: leadId,
                 activity_type: activityType,
