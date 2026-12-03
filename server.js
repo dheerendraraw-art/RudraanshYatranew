@@ -1691,59 +1691,83 @@ app.get('/blog', async (req, res) => {
 app.get('/sitemap.xml', async (req, res) => {
     try {
         const baseUrl = 'https://rudraanshyatra.com';
+        const sitemapPath = path.join(__dirname, 'sitemap.xml');
 
-        // Core pages of the website
-        const staticPages = [
-            '',
-            '/about',
-            '/gallery',
-            '/whats-included',
-            '/blogs',
-            '/adi-kailash',
-            '/khaliya-top',
-            '/mt-kailash',
-            '/darma-valley',
-            '/panchachuli'
-        ];
+        let urlBlocks = [];
+        const seenLocs = new Set();
 
-        let urls = staticPages.map(page => {
-            return `  <url>
-    <loc>${baseUrl}${page}</loc>
+        if (fs.existsSync(sitemapPath)) {
+            const staticXml = fs.readFileSync(sitemapPath, 'utf8');
+            const matches = staticXml.match(/<url>[\s\S]*?<\/url>/gi) || [];
+            matches.forEach(block => {
+                const locMatch = block.match(/<loc>\s*([^<\s]+)\s*<\/loc>/i);
+                if (locMatch && locMatch[1]) {
+                    seenLocs.add(locMatch[1].trim());
+                    urlBlocks.push('  ' + block.trim());
+                }
+            });
+        }
+
+        if (urlBlocks.length === 0) {
+            const fallbackPages = [
+                '/', '/about', '/contact', '/faq', '/gallery', '/whats-included', '/blogs',
+                '/adi-kailash', '/adi-kailash-from-pithoragarh', '/adi-kailash-from-kathgodam',
+                '/adi-kailash-from-delhi', '/adi-kailash-patal-bhuvaneshwar', '/adi-kailash-peak',
+                '/om-parvat', '/patal-bhuvaneshwar', '/khaliya-top', '/mt-kailash',
+                '/darma-valley', '/panchachuli', '/haat-kalika-temple', '/jageshwar-dham',
+                '/kainchi-dham', '/manokamna-temple', '/kali-mata-temple-kalapani',
+                '/mostamanu-temple-pithoragarh', '/kamakhya-devi-temple-pithoragarh',
+                '/chitai-golu-devta', '/privacy-policy', '/terms-and-conditions', '/refund-policy'
+            ];
+            fallbackPages.forEach(page => {
+                const loc = page === '/' ? `${baseUrl}/` : `${baseUrl}${page}`;
+                seenLocs.add(loc);
+                urlBlocks.push(`  <url>
+    <loc>${loc}</loc>
     <changefreq>weekly</changefreq>
-    <priority>${page === '' ? '1.0' : '0.8'}</priority>
-  </url>`;
-        });
+    <priority>${page === '/' ? '1.0' : '0.8'}</priority>
+  </url>`);
+            });
+        }
 
-        // Dynamic blog posts from Supabase
+        // Append any additional dynamic blog posts from Supabase not already in sitemap.xml
         if (supabase) {
             const { data: blogs } = await supabase
                 .from('blogs')
-                .select('slug, updated_at, created_at')
+                .select('title, slug, updated_at, created_at')
                 .order('created_at', { ascending: false });
 
             if (blogs && blogs.length > 0) {
                 blogs.forEach(blog => {
-                    const slug = blog.slug || slugify(blog.title);
-                    if (slug) {
-                        const lastMod = blog.updated_at || blog.created_at;
-                        const dateStr = lastMod ? new Date(lastMod).toISOString().split('T')[0] : '';
-                        const lastModTag = dateStr ? `\n    <lastmod>${dateStr}</lastmod>` : '';
-                        urls.push(`  <url>
-    <loc>${baseUrl}/blog/${slug}</loc>${lastModTag}
+                    const cleanSlug = sanitizeSlugStrict(blog.slug || slugify(blog.title));
+                    if (cleanSlug) {
+                        const loc = `${baseUrl}/blog/${cleanSlug}`;
+                        if (!seenLocs.has(loc)) {
+                            seenLocs.add(loc);
+                            const lastMod = blog.updated_at || blog.created_at;
+                            const dateStr = lastMod ? new Date(lastMod).toISOString().split('T')[0] : '';
+                            const lastModTag = dateStr ? `\n    <lastmod>${escapeHtml(dateStr)}</lastmod>` : '';
+                            urlBlocks.push(`  <url>
+    <loc>${escapeHtml(loc)}</loc>${lastModTag}
     <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>`);
+                        }
                     }
                 });
             }
         }
 
         const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.join('\n')}
-</urlset>`;
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
+        http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
+${urlBlocks.join('\n\n')}
+</urlset>
+`;
 
-        res.header('Content-Type', 'application/xml');
+        res.header('Content-Type', 'application/xml; charset=utf-8');
         res.status(200).send(xml);
     } catch (err) {
         console.error('Sitemap Generator Error:', err);
