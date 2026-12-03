@@ -605,6 +605,55 @@ function renderBlogsHtml(blogs) {
     return html;
 }
 
+let cachedSharedComponents = null;
+function loadSharedComponents() {
+    if (cachedSharedComponents) return cachedSharedComponents;
+    try {
+        const headerPath = path.join(__dirname, 'components', 'header.html');
+        const footerPath = path.join(__dirname, 'components', 'footer.html');
+        if (fs.existsSync(headerPath) && fs.existsSync(footerPath)) {
+            cachedSharedComponents = {
+                header: fs.readFileSync(headerPath, 'utf8').trim(),
+                footer: fs.readFileSync(footerPath, 'utf8').trim()
+            };
+        }
+    } catch (e) {
+        // Fallback silently to pre-synced markers in static HTML templates
+    }
+    return cachedSharedComponents;
+}
+
+function applySharedLayout(html, activeRoute) {
+    const components = loadSharedComponents();
+    if (!components) return html;
+
+    let headerHtml = components.header;
+    if (activeRoute) {
+        const escapedRoute = activeRoute.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const navStart = headerHtml.indexOf('<nav');
+        if (navStart !== -1) {
+            const beforeNav = headerHtml.slice(0, navStart);
+            const navPart = headerHtml.slice(navStart).replace(
+                new RegExp(`<a\\b[^>]*href="${escapedRoute}"[^>]*>`, 'gi'),
+                (tag) => /\bclass\s*=\s*"/i.test(tag)
+                    ? tag.replace(/\bclass\s*=\s*"([^"]*)"/i, (m, cls) => cls.split(/\s+/).includes('active') ? m : `class="${cls} active"`)
+                    : tag.replace(/<a\b/i, '<a class="active"')
+            );
+            headerHtml = beforeNav + navPart;
+        }
+    }
+
+    let out = html.replace(
+        /<!--\s*SHARED:HEADER:START\s*-->[\s\S]*?<!--\s*SHARED:HEADER:END\s*-->/,
+        () => headerHtml
+    );
+    out = out.replace(
+        /<!--\s*SHARED:FOOTER:START\s*-->[\s\S]*?<!--\s*SHARED:FOOTER:END\s*-->/,
+        () => components.footer
+    );
+    return out;
+}
+
 // 1. SSR Route for Homepage (/)
 app.get('/', async (req, res) => {
     try {
@@ -649,6 +698,7 @@ app.get('/', async (req, res) => {
 
         // Replace with regex to handle different OS line endings safely
         indexHtml = indexHtml.replace(/<!-- Blogs Section -->\s*<section id="homepage-blogs"[^>]*>[\s\S]*?<\/section>/i, replacement);
+        indexHtml = applySharedLayout(indexHtml, '/');
 
         res.send(indexHtml);
     } catch (err) {
@@ -678,6 +728,7 @@ app.get('/blogs', async (req, res) => {
         } else {
             blogsTemplateHtml = blogsTemplateHtml.replace(/(<div class="blog-grid" id="blogs-grid-container">)[\s\S]*?(<\/div>\s*<!-- No Results Message -->)/i, `$1\n${blogsHtml}\n            $2`);
         }
+        blogsTemplateHtml = applySharedLayout(blogsTemplateHtml, '/blogs');
 
         res.send(blogsTemplateHtml);
     } catch (err) {
@@ -1589,6 +1640,8 @@ app.get('/blog/:slug', async (req, res) => {
                 .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(parikramaMetaOverride.title)}<\/title>`)
                 .replace(/(<h1 class="blog-detail-title">)[^<]*(<\/h1>)/, `$1${escapeHtml(parikramaMetaOverride.title)}$2`);
         }
+
+        blogHtml = applySharedLayout(blogHtml, '/blogs');
 
         // Enable HTTP Edge Cache Control for fast TTFB & instant response
         res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
@@ -4163,7 +4216,7 @@ app.get('/api/billing/:id/pdf', (req, res, next) => {
             .font('Helvetica')
             .fontSize(7.5)
             .text('1st Floor Above Maniram Punetha & Sons,', pageW - gutter - 220, 20, { align: 'right', width: 220 })
-            .text('Simalgair Bazaar, Pithoragarh, Uttarakhand – 262501', pageW - gutter - 220, 31, { align: 'right', width: 220 });
+            .text('Simalgair Bazaar, Pithoragarh, Uttarakhand - 262501', pageW - gutter - 220, 31, { align: 'right', width: 220 });
 
         doc.fillColor(gold)
             .font('Helvetica-Bold')
@@ -5760,7 +5813,7 @@ app.use((req, res, next) => {
     if (
         normalized.includes('..') ||
         /\/\.[^/]/.test(lower) ||
-        /^\/(node_modules|scripts|tmp|invoices|public)(\/|$)/.test(lower) ||
+        /^\/(node_modules|scripts|components|tmp|invoices|public)(\/|$)/.test(lower) ||
         lower === '/server.js' ||
         lower === '/package.json' ||
         lower === '/package-lock.json' ||

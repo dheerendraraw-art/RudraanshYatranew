@@ -114,7 +114,7 @@
     
     <!-- Preload LCP Hero Banner -->
     <link rel='preload' as='image' href='assets/images/adi-kailash-blog.webp' type='image/webp'>
-    <link rel="stylesheet" href="style.css?v=8.13">
+    <link rel="stylesheet" href="/style.css?v=8.15">
 
     <!-- ===== Meta Pixel ===== -->
     <script>
@@ -150,11 +150,31 @@
 
         /* Prevent Google Translate banner from pushing page down */
         .goog-te-banner-frame,
+        .goog-te-banner-frame.skiptranslate,
         .goog-te-balloon-frame,
         #goog-gt-tt,
-        .goog-te-banner-frame.skiptranslate {
+        #goog-gt-vt,
+        [id^="goog-gt-"],
+        .goog-gt-tt,
+        .VIpgJd-yAWNEb-L7lbkb,
+        .VIpgJd-yAWNEb-hvhgNd,
+        .VIpgJd-yAWNEb-nUpftc,
+        .VIpgJd-yAWNEb-SIsr4b,
+        .VIpgJd-ZVi9od-ORHb-OEVmcd,
+        .VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
+        .VIpgJd-ZVi9od-l4eHX-hSRGPd,
+        .goog-te-spinner-pos,
+        iframe.skiptranslate,
+        body > .skiptranslate:not(#google_translate_element) {
             display: none !important;
             visibility: hidden !important;
+            opacity: 0 !important;
+            width: 0 !important;
+            height: 0 !important;
+            overflow: hidden !important;
+            pointer-events: none !important;
+            position: absolute !important;
+            left: -99999px !important;
         }
 
         body {
@@ -312,98 +332,139 @@
 
 <body>
 
+    <!-- SHARED:HEADER:START -->
     <!-- Top Bar -->
     <div class="top-bar">
         <div class="container">
             <div class="top-info">
-                <span><i class="fa-solid fa-phone"></i> <a href="tel:+917617617651">+91 7617617651</a></span>
-                <span><i class="fa-solid fa-location-dot"></i> <a href="https://www.google.com/maps/place/?q=place_id:ChIJUaOjOEsloTkRjOLS3RK_S_A" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: none;" title="Open Office Location in Google Maps">1st Floor Above Maniram Punetha & Sons, Simalgair Bazaar, Pithoragarh</a></span>
+                <span><i class="fa-solid fa-phone"></i> <a href="tel:+917617617651" aria-label="Call +91 7617617651">+91
+                        7617617651</a></span>
+                <span><i class="fa-solid fa-location-dot"></i> <a
+                        href="https://www.google.com/maps/place/?q=place_id:ChIJUaOjOEsloTkRjOLS3RK_S_A" target="_blank"
+                        rel="noopener noreferrer" style="color: inherit; text-decoration: none;"
+                        title="Open Office Location in Google Maps"><span class="top-addr-desktop">1st Floor Above
+                            Maniram Punetha &amp; Sons, </span>Simalgair Bazaar, Pithoragarh, Uttarakhand - 262501</a></span>
             </div>
             <div class="top-socials">
                 <a href="https://www.facebook.com/profile.php?id=61589223945628" target="_blank"
                     rel="noopener noreferrer" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
-                <a href="https://www.instagram.com/rudraansh_yatra/" target="_blank"
-                    rel="noopener noreferrer" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-                <a href="https://www.youtube.com/@Rudra-Anshyatra" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a><a href="https://medium.com/@rudraanshyatra" target="_blank" rel="noopener noreferrer" aria-label="Medium"><i class="fa-brands fa-medium"></i></a>
+                <a href="https://www.instagram.com/rudraansh_yatra/" target="_blank" rel="noopener noreferrer"
+                    aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                <a href="https://www.youtube.com/@Rudra-Anshyatra" target="_blank" rel="noopener noreferrer"
+                    aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a><a
+                    href="https://medium.com/@rudraanshyatra" target="_blank" rel="noopener noreferrer"
+                    aria-label="Medium"><i class="fa-brands fa-medium"></i></a>
             </div>
 
             <div class="lang-selector-wrap" id="langSelectorWrap">
-                <button class="lang-selector-btn" aria-label="Select Language" aria-expanded="false">
+                <button type="button" class="lang-selector-btn" aria-label="Select Language" aria-expanded="false">
                     <span class="lang-globe">🌐</span>
                     <span class="lang-label">Language</span>
                     <span class="lang-arrow">▼</span>
                 </button>
                 <div class="lang-dropdown" role="listbox" aria-label="Available Languages">
                     <div class="lang-dropdown-title">Select Language</div>
-                    <div class="lang-option active" data-lang="en" data-name="English" onclick="rudraSetLanguage('en')" role="option">English <span class="lang-native">English</span></div>
-                    <div class="lang-option" data-lang="hi" data-name="हिन्दी" onclick="rudraSetLanguage('hi')" role="option">Hindi <span class="lang-native">हिन्दी</span></div>
-                    <div class="lang-option" data-lang="bn" data-name="বাংলা" onclick="rudraSetLanguage('bn')" role="option">Bengali <span class="lang-native">বাংলা</span></div>
-                    <div class="lang-option" data-lang="gu" data-name="ગુજરાતી" onclick="rudraSetLanguage('gu')" role="option">Gujarati <span class="lang-native">ગુજરાતી</span></div>
-                    <div class="lang-option" data-lang="mr" data-name="मराठी" onclick="rudraSetLanguage('mr')" role="option">Marathi <span class="lang-native">मराठी</span></div>
-                    <div class="lang-option" data-lang="ta" data-name="தமிழ்" onclick="rudraSetLanguage('ta')" role="option">Tamil <span class="lang-native">தமிழ்</span></div>
-                    <div class="lang-option" data-lang="te" data-name="తెలుగు" onclick="rudraSetLanguage('te')" role="option">Telugu <span class="lang-native">తెలుగు</span></div>
-                    <div class="lang-option" data-lang="kn" data-name="ಕನ್ನಡ" onclick="rudraSetLanguage('kn')" role="option">Kannada <span class="lang-native">ಕನ್ನಡ</span></div>
-                    <div class="lang-option" data-lang="ml" data-name="മലയാളം" onclick="rudraSetLanguage('ml')" role="option">Malayalam <span class="lang-native">മലയാളം</span></div>
-                    <div class="lang-option" data-lang="pa" data-name="ਪੰਜਾਬੀ" onclick="rudraSetLanguage('pa')" role="option">Punjabi <span class="lang-native">ਪੰਜਾਬੀ</span></div>
-                    <div class="lang-option" data-lang="ne" data-name="नेपाली" onclick="rudraSetLanguage('ne')" role="option">Nepali <span class="lang-native">नेपाली</span></div>
-                    <div class="lang-option" data-lang="or" data-name="ଓଡ଼ିଆ" onclick="rudraSetLanguage('or')" role="option">Odia <span class="lang-native">ଓଡ଼ିଆ</span></div>
+                    <div class="lang-option active" data-lang="en" data-name="English" onclick="rudraSetLanguage('en')"
+                        role="option">English <span class="lang-native">English</span></div>
+                    <div class="lang-option" data-lang="hi" data-name="हिन्दी" onclick="rudraSetLanguage('hi')"
+                        role="option">Hindi <span class="lang-native">हिन्दी</span></div>
+                    <div class="lang-option" data-lang="bn" data-name="বাংলা" onclick="rudraSetLanguage('bn')"
+                        role="option">Bengali <span class="lang-native">বাংলা</span></div>
+                    <div class="lang-option" data-lang="gu" data-name="ગુજરાતી" onclick="rudraSetLanguage('gu')"
+                        role="option">Gujarati <span class="lang-native">ગુજરાતી</span></div>
+                    <div class="lang-option" data-lang="mr" data-name="मराठी" onclick="rudraSetLanguage('mr')"
+                        role="option">Marathi <span class="lang-native">मराठी</span></div>
+                    <div class="lang-option" data-lang="ta" data-name="தமிழ்" onclick="rudraSetLanguage('ta')"
+                        role="option">Tamil <span class="lang-native">தமிழ்</span></div>
+                    <div class="lang-option" data-lang="te" data-name="తెలుగు" onclick="rudraSetLanguage('te')"
+                        role="option">Telugu <span class="lang-native">తెలుగు</span></div>
+                    <div class="lang-option" data-lang="kn" data-name="ಕನ್ನಡ" onclick="rudraSetLanguage('kn')"
+                        role="option">Kannada <span class="lang-native">ಕನ್ನಡ</span></div>
+                    <div class="lang-option" data-lang="ml" data-name="മലയാളം" onclick="rudraSetLanguage('ml')"
+                        role="option">Malayalam <span class="lang-native">മലയാളം</span></div>
+                    <div class="lang-option" data-lang="pa" data-name="ਪੰਜਾਬੀ" onclick="rudraSetLanguage('pa')"
+                        role="option">Punjabi <span class="lang-native">ਪੰਜਾਬੀ</span></div>
+                    <div class="lang-option" data-lang="ne" data-name="नेपाली" onclick="rudraSetLanguage('ne')"
+                        role="option">Nepali <span class="lang-native">नेपाली</span></div>
+                    <div class="lang-option" data-lang="or" data-name="ଓଡ଼ିଆ" onclick="rudraSetLanguage('or')"
+                        role="option">Odia <span class="lang-native">ଓଡ଼ିଆ</span></div>
                 </div>
             </div>
-            </div>
-            </div>
-
         </div>
     </div>
 
     <!-- Header Navbar -->
-    <header>
+    <header role="banner">
         <div class="container navbar-shell">
             <a href="/" class="logo">
                 <div class="logo-icon-img-wrap">
                     <picture>
-                        <source srcset="assets/images/logo.webp" type="image/webp">
-                        <img src="assets/images/logo.png" alt="Rudraansh Yatra Logo" class="logo-icon-img" width="44" height="44" decoding="async">
+                        <source srcset="/assets/images/logo-88.webp" type="image/webp">
+                        <img src="/assets/images/logo.png" alt="Rudraansh Yatra Logo" class="logo-icon-img" width="44"
+                            height="44" decoding="async">
                     </picture>
                 </div>
                 <div class="logo-text">Rudraansh <span>Yatra</span></div>
             </a>
 
-            <button class="menu-toggle" aria-label="Toggle Menu">
+            <button type="button" class="menu-toggle" aria-label="Toggle Menu" aria-expanded="false">
                 <span></span>
                 <span></span>
                 <span></span>
             </button>
 
-            <ul class="nav-menu">
-                <li><a href="/" class="nav-link">Home</a></li>
-                <li class="dropdown">
-                    <a href="javascript:void(0);" class="nav-link">Destinations <i class="fa-solid fa-chevron-down"
-                            style="font-size: 10px; margin-left: 2px;"></i></a>
-                    <ul class="dropdown-menu">
-                        <li class="has-submenu">
-                            <a href="adi-kailash">Adi Kailash &amp; Om Parvat <i class="fa-solid fa-chevron-right submenu-arrow"></i></a>
-                            <ul class="submenu">
-                                <li><a href="adi-kailash">Overview</a></li>
-                                <li class="sub-divider"></li>
-                                <li><a href="adi-kailash-from-pithoragarh">From Pithoragarh</a></li>
-                                <li><a href="adi-kailash-from-kathgodam">From Kathgodam</a></li>
-                                <li><a href="adi-kailash-from-delhi">From Delhi</a></li>
-                            </ul>
-                        </li>
-                        <li><a href="khaliya-top">Khaliya Top Trek</a></li>
-                        <li><a href="mt-kailash">Mt. Kailash Yatra</a></li>
-                        <li><a href="darma-valley">Darma Valley Exploration</a></li>
-                    </ul>
-                </li>
-                <li><a href="whats-included" class="nav-link">What's Included</a></li>
-                <li><a href="about" class="nav-link">About Us</a></li><li><a href="/faq" class="nav-link">FAQ</a></li><li><a href="/contact" class="nav-link">Contact</a></li>
-                <li><a href="gallery" class="nav-link">Gallery</a></li>
-                <li><a href="blogs" class="nav-link active">Blogs</a></li>
-                <li><button class="nav-btn" id="custom-trip-btn">Custom Trip <i
-                            class="fa-solid fa-compass"></i></button></li>
-            </ul>
+            <nav aria-label="Main navigation">
+                <ul class="nav-menu">
+                    <li><a href="/" class="nav-link">Home</a></li>
+                    <li class="dropdown">
+                        <button type="button" class="nav-link nav-dropdown-toggle" aria-haspopup="true"
+                            aria-expanded="false">Destinations <i class="fa-solid fa-chevron-down"
+                                style="font-size:10px;margin-left:2px;"></i></button>
+                        <ul class="dropdown-menu">
+                            <li class="has-submenu">
+                                <a href="/adi-kailash">Adi Kailash &amp; Om Parvat <i
+                                        class="fa-solid fa-chevron-right submenu-arrow"></i></a>
+                                <ul class="submenu">
+                                    <li><a href="/adi-kailash">Overview</a></li>
+                                    <li class="sub-divider"></li>
+                                    <li><a href="/adi-kailash-from-pithoragarh">From Pithoragarh</a></li>
+                                    <li><a href="/adi-kailash-from-kathgodam">From Kathgodam</a></li>
+                                    <li><a href="/adi-kailash-from-delhi">From Delhi</a></li>
+                                    <li class="sub-divider"></li>
+                                    <li><a href="/adi-kailash-patal-bhuvaneshwar"
+                                            style="color:var(--color-gold-dark);font-weight:700;"><i
+                                                class="fa-solid fa-gopuram" style="margin-right:4px;"></i>With Patal
+                                            Bhuvaneshwar</a></li>
+                                </ul>
+                            </li>
+                            <li><a href="/khaliya-top">Khaliya Top Trek</a></li>
+                            <li><a href="/mt-kailash">Mt. Kailash Yatra</a></li>
+                            <li><a href="/darma-valley">Darma Valley Exploration</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="/whats-included" class="nav-link">What's Included</a></li>
+                    <li class="dropdown">
+                        <a href="/about" class="nav-link">About Us <i class="fa-solid fa-chevron-down"
+                                style="font-size:10px;margin-left:2px;"></i></a>
+                        <ul class="dropdown-menu">
+                            <li><a href="/about">About Us</a></li>
+                            <li><a href="/faq">FAQ</a></li>
+                            <li><a href="/contact">Contact</a></li>
+                            <li><a href="/privacy-policy">Privacy Policy</a></li>
+                            <li><a href="/terms-and-conditions">Terms &amp; Conditions</a></li>
+                            <li><a href="/refund-policy">Refund &amp; Cancellation Policy</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="/gallery" class="nav-link">Gallery</a></li>
+                    <li><a href="/blogs" class="nav-link active">Blogs</a></li>
+                    <li><button type="button" class="nav-btn" id="custom-trip-btn"
+                            aria-label="Plan your custom trip to Adi Kailash or Kumaon">Custom Trip <i
+                                class="fa-solid fa-compass"></i></button></li>
+                </ul>
+            </nav>
         </div>
     </header>
+<!-- SHARED:HEADER:END -->
 
     <!-- Hero Section -->
     <section class="hero"
@@ -664,171 +725,104 @@
         </div>
     </section>
 
+    <!-- SHARED:FOOTER:START -->
     <!-- Footer -->
     <footer>
         <div class="container footer-grid">
-            <div>
-                <a href="/" class="logo" style="margin-bottom: 20px;">
+            <div class="footer-about">
+                <a href="/" class="footer-logo">
                     <div class="logo-icon-img-wrap">
-                        <img src="/assets/images/logo.png" alt="Rudraansh Yatra Logo" class="logo-icon-img" width="44" height="44" loading="lazy">
+                        <img src="/assets/images/logo-88.webp" alt="Rudraansh Yatra Logo" class="logo-icon-img"
+                            width="44" height="44" decoding="async" loading="lazy">
                     </div>
-                    <div class="logo-text" style="color: #ffffff;">Rudraansh <span style="color: var(--color-gold);">Yatra</span></div>
+                    Rudraansh <span>Yatra</span>
                 </a>
-                <p style="color: rgba(255,255,255,0.6); margin-bottom: 24px;">Born in the hills, we are hyper-local experts curating clean, eco-friendly journeys and spiritual yatras across remote Himalayan borders.</p>
+                <p>A specialized, locally-owned ground tour operator based in Pithoragarh. Dedicated to executing
+                    authentic spiritual pilgrimages and adventure treks across the Kumaon border valleys.</p>
                 <div class="top-socials">
                     <a href="https://www.facebook.com/profile.php?id=61589223945628" target="_blank"
                         rel="noopener noreferrer" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
-                    <a href="https://www.instagram.com/rudraansh_yatra/" target="_blank"
-                        rel="noopener noreferrer" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-                    <a href="https://www.youtube.com/@Rudra-Anshyatra" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a><a href="https://medium.com/@rudraanshyatra" target="_blank" rel="noopener noreferrer" aria-label="Medium"><i class="fa-brands fa-medium"></i></a>
+                    <a href="https://www.instagram.com/rudraansh_yatra/" target="_blank" rel="noopener noreferrer"
+                        aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="https://www.youtube.com/@Rudra-Anshyatra" target="_blank" rel="noopener noreferrer"
+                        aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a><a
+                        href="https://medium.com/@rudraanshyatra" target="_blank" rel="noopener noreferrer"
+                        aria-label="Medium"><i class="fa-brands fa-medium"></i></a>
                 </div>
                 <div class="footer-certifications">
-                    <span class="footer-cert-badge" title="MSME Registration No: UDYAM-UK-09-0012985"><i class="fa-solid fa-award"></i> MSME Reg.</span>
-                    <span class="footer-cert-badge" title="NIDHI Registration ID: EUK000357"><i class="fa-solid fa-shield-halved"></i> NIDHI Cert.</span>
+                    <span class="footer-cert-badge" title="MSME Registration No: UDYAM-UK-09-0012985"><i
+                            class="fa-solid fa-award"></i> MSME Reg.</span>
+                    <span class="footer-cert-badge" title="NIDHI Registration ID: EUK000357"><i
+                            class="fa-solid fa-shield-halved"></i> NIDHI Cert.</span>
                 </div>
             </div>
             <div>
                 <h3>Adi Kailash Packages</h3>
                 <ul class="footer-links">
-                    <li><a href="adi-kailash">Overview &amp; All Routes</a></li>
-                    <li><a href="adi-kailash-from-pithoragarh">From Pithoragarh &#8377;18K</a></li>
-                    <li><a href="adi-kailash-from-kathgodam">From Kathgodam &#8377;30K</a></li>
-                    <li><a href="adi-kailash-from-delhi">From Delhi &#8377;35K</a></li>
-                    <li><a href="khaliya-top">Khaliya Top Trek</a></li>
-                    <li><a href="mt-kailash">Mt. Kailash Yatra</a></li>
+                    <li><a href="/adi-kailash">Overview &amp; All Routes</a></li>
+                    <li><a href="/adi-kailash-from-pithoragarh">From Pithoragarh &#8377;18K</a></li>
+                    <li><a href="/adi-kailash-from-kathgodam">From Kathgodam &#8377;30K</a></li>
+                    <li><a href="/adi-kailash-from-delhi">From Delhi &#8377;35K</a></li>
+                    <li><a href="/adi-kailash-patal-bhuvaneshwar">With Patal Bhuvaneshwar &#8377;22K</a></li>
+                    <li><a href="/khaliya-top">Khaliya Top Trek</a></li>
+                    <li><a href="/mt-kailash">Mt. Kailash Yatra</a></li>
                 </ul>
             </div>
             <div>
-                <h3>Treks & Adventures</h3>
+                <h3>Treks &amp; Adventures</h3>
                 <ul class="footer-links">
-                    <li><a href="darma-valley">Darma Valley Exploration</a></li>
+                    <li><a href="/darma-valley">Darma Valley Exploration</a></li>
+                </ul>
+                <h3 style="margin-top:24px;">Legal</h3>
+                <ul class="footer-links">
+                    <li><a href="/faq">FAQ</a></li>
+                    <li><a href="/contact">Contact</a></li>
+                    <li><a href="/privacy-policy">Privacy Policy</a></li>
+                    <li><a href="/terms-and-conditions">Terms &amp; Conditions</a></li>
+                    <li><a href="/refund-policy">Refund Policy</a></li>
                 </ul>
             </div>
             <div>
                 <h3>Contact Office</h3>
                 <ul class="footer-contact">
                     <li>
-                        <a href="https://www.google.com/maps/place/?q=place_id:ChIJUaOjOEsloTkRjOLS3RK_S_A" target="_blank" rel="noopener noreferrer" style="display: flex; gap: 12px; color: inherit; text-decoration: none;" title="Open Rudraansh Yatra Office in Google Maps">
+                        <a href="https://www.google.com/maps/place/?q=place_id:ChIJUaOjOEsloTkRjOLS3RK_S_A"
+                            target="_blank" rel="noopener noreferrer"
+                            style="display: flex; gap: 12px; color: inherit; text-decoration: none;"
+                            title="Open Rudraansh Yatra Office in Google Maps">
                             <i class="fa-solid fa-location-dot" style="margin-top: 4px; color: var(--color-gold);"></i>
-                            <span>1st Floor Above Maniram Punetha & Sons,<br>Simalgair Bazaar, Pithoragarh,<br>Uttarakhand - 262501</span>
+                            <span>1st Floor Above Maniram Punetha &amp; Sons,<br>Simalgair Bazaar,
+                                Pithoragarh,<br>Uttarakhand - 262501</span>
                         </a>
                     </li>
                     <li>
                         <i class="fa-solid fa-phone"></i>
-                        <span>+91 7617617651</span>
+                        <span><a href="tel:+917617617651" aria-label="Call +91 7617617651" style="color:inherit;text-decoration:none;">+91 7617617651</a></span>
                     </li>
                     <li>
                         <i class="fa-solid fa-envelope"></i>
-                        <span>info@rudraanshyatra.com</span>
+                        <span><a href="mailto:info@rudraanshyatra.com" style="color:inherit;text-decoration:none;">info@rudraanshyatra.com</a></span>
                     </li>
                 </ul>
             </div>
         </div>
-        
-        </div>
 
         <div class="footer-bottom">
             <div class="container">
-                <p>&copy; 2026 Rudraansh Yatra. All Rights Reserved. Managed Directly by Local Ground Experts in Pithoragarh.</p>
+                <p>&copy; 2026 Rudraansh Yatra. All Rights Reserved. Managed Directly by Local Ground Experts in
+                    Pithoragarh. |
+                    <a href="/privacy-policy" style="text-decoration: underline; color: #F5D76E;">Privacy Policy</a> |
+                    <a href="/terms-and-conditions" style="text-decoration: underline; color: #F5D76E;">Terms</a> |
+                    <a href="/refund-policy" style="text-decoration: underline; color: #F5D76E;">Refund Policy</a>
+                </p>
             </div>
         </div>
     </footer>
+<!-- SHARED:FOOTER:END -->
 
 
     <!-- Scripts -->
-    <script src="app.js?v=2.1" defer></script>
-
-    <!-- ===== Google Translate Init ===== -->
-    <div id="google_translate_element"></div>
-    <script type="text/javascript">
-        function googleTranslateElementInit() {
-            new google.translate.TranslateElement({
-                pageLanguage: 'en',
-                includedLanguages: 'hi,bn,gu,mr,ta,kn,te,ml,pa,ne,or',
-                autoDisplay: false,
-                layout: google.translate.TranslateElement.InlineLayout.SIMPLE
-            }, 'google_translate_element');
-        }
-
-        function setGoogleTranslateCookie(lang) {
-            var domain = window.location.hostname;
-            var cookieVal = (lang === 'en' ? '' : '/en/' + lang);
-
-            if (lang === 'en') {
-                document.cookie = 'googtrans=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
-                document.cookie = 'googtrans=; Path=/; Domain=' + domain + '; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
-                document.cookie = 'googtrans=; Path=/; Domain=.' + domain + '; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
-            } else {
-                document.cookie = 'googtrans=' + cookieVal + '; Path=/;';
-                document.cookie = 'googtrans=' + cookieVal + '; Path=/; Domain=' + domain + ';';
-                document.cookie = 'googtrans=' + cookieVal + '; Path=/; Domain=.' + domain + ';';
-            }
-        }
-
-        function rudraSetLanguage(langCode) {
-            setGoogleTranslateCookie(langCode);
-            try { localStorage.setItem('ry_lang', langCode); } catch(e){}
-
-            // Update UI state
-            document.querySelectorAll('.lang-option').forEach(function(el) {
-                el.classList.toggle('active', el.dataset.lang === langCode);
-            });
-            var chosen = document.querySelector('.lang-option[data-lang="' + langCode + '"]');
-            var btnLabel = document.querySelector('.lang-selector-btn .lang-label');
-            if (chosen && btnLabel) {
-                btnLabel.textContent = chosen.dataset.name || 'Language';
-            }
-            document.getElementById('langSelectorWrap')?.classList.remove('open');
-
-            // Dispatch translation to Google Translate widget
-            var selectEl = document.querySelector('.goog-te-combo') || document.querySelector('#google_translate_element select');
-            if (selectEl) {
-                selectEl.value = (langCode === 'en' ? '' : langCode);
-                selectEl.dispatchEvent(new Event('change', { bubbles: true }));
-                selectEl.dispatchEvent(new Event('input', { bubbles: true }));
-            } else {
-                // If translate widget not initialized yet, reload to let the cookie auto-translate
-                window.location.reload();
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', function() {
-            var wrap = document.getElementById('langSelectorWrap');
-            var btn = document.querySelector('.lang-selector-btn');
-            if (wrap && btn) {
-                btn.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    wrap.classList.toggle('open');
-                });
-                document.addEventListener('click', function(e) {
-                    if (!wrap.contains(e.target)) {
-                        wrap.classList.remove('open');
-                    }
-                });
-                wrap.querySelector('.lang-dropdown')?.addEventListener('click', function(e) {
-                    e.stopPropagation();
-                });
-            }
-
-            // Restore saved language on load
-            try {
-                var saved = localStorage.getItem('ry_lang');
-                if (saved && saved !== 'en') {
-                    var chosen = document.querySelector('.lang-option[data-lang="' + saved + '"]');
-                    var btnLabel = document.querySelector('.lang-selector-btn .lang-label');
-                    if (chosen && btnLabel) {
-                        btnLabel.textContent = chosen.dataset.name || 'Language';
-                    }
-                    document.querySelectorAll('.lang-option').forEach(function(el) {
-                        el.classList.toggle('active', el.dataset.lang === saved);
-                    });
-                }
-            } catch(e){}
-        });
-    </script>
-    <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
-    <!-- ===== End Google Translate Init ===== -->
+    <script src="/app.js?v=2.2" defer></script>
 </body>
 
 </html>

@@ -79,7 +79,7 @@
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What documents are required for Adi Kailash Inner Line Permit?","acceptedAnswer":{"@type":"Answer","text":"Required documents for Adi Kailash ILP: (1) Aadhaar Card — colour scan both sides, (2) Police Verification Certificate (PCC) from local police station, (3) 4 passport-size photographs, (4) MBBS Medical Fitness Certificate. All documents must be submitted at least 15 days before departure."}},{"@type":"Question","name":"Where is the Inner Line Permit for Adi Kailash issued?","acceptedAnswer":{"@type":"Answer","text":"The Inner Line Permit for Adi Kailash Yatra is issued by the SDM (Sub-Divisional Magistrate) office in Dharchula, Pithoragarh district, Uttarakhand. Rudraansh Yatra handles this process on behalf of all registered pilgrims."}},{"@type":"Question","name":"What is the fee for Adi Kailash Inner Line Permit?","acceptedAnswer":{"@type":"Answer","text":"As of 2026, the ILP fee for Adi Kailash is Rs.200-300 per person. This is included in all Rudraansh Yatra packages. The fee is subject to change by government authorities."}},{"@type":"Question","name":"Can foreigners get Inner Line Permit for Adi Kailash?","acceptedAnswer":{"@type":"Answer","text":"As of 2026, the Adi Kailash Yatra route in Vyas Valley is restricted to Indian nationals only due to its proximity to the India-China border. Foreign nationals including NRIs with foreign passports cannot obtain ILP for this route."}}]}</script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="../style.css?v=8.13">
+    <link rel="stylesheet" href="/style.css?v=8.15">
     <style>
         .blog-hero{padding:80px 0 60px;background:linear-gradient(to bottom,rgba(10,25,47,.82),rgba(10,25,47,.94)),url('../assets/images/adi-kailash-hero.webp') center/cover;text-align:center}
         .blog-container{width:100%;max-width:820px;margin:0 auto;padding:0 20px;box-sizing:border-box}
@@ -366,18 +366,139 @@
     </style>
 </head>
 <body>
-    <div class="top-bar"><div class="container"><div class="top-info"><span><i class="fa-solid fa-phone"></i> <a href="tel:+917617617651">+91 7617617651</a></span><span><i class="fa-solid fa-location-dot"></i> Simalgair Bazaar, Pithoragarh</span></div></div></div>
-    <header><div class="container navbar-shell">
-        <a href="/" class="logo"><div class="logo-icon-img-wrap"><img src="/assets/images/logo.png" alt="Rudraansh Yatra" class="logo-icon-img" width="44" height="44"></div><div class="logo-text">Rudraansh <span>Yatra</span></div></a>
-        <button class="menu-toggle" aria-label="Toggle Menu"><span></span><span></span><span></span></button>
-        <ul class="nav-menu">
-            <li><a href="/" class="nav-link">Home</a></li>
-            <li class="dropdown"><a href="/adi-kailash" class="nav-link">Adi Kailash</a></li>
-            <li><a href="/blogs" class="nav-link">Blogs</a></li>
-            <li><a href="/about" class="nav-link">About</a></li>
-            <li><a href="tel:+917617617651" class="btn btn-secondary nav-btn" style="padding:8px 16px;font-size:13px;"><i class="fa-solid fa-phone"></i> Call Us</a></li>
-        </ul>
-    </div></header>
+    <!-- SHARED:HEADER:START -->
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="container">
+            <div class="top-info">
+                <span><i class="fa-solid fa-phone"></i> <a href="tel:+917617617651" aria-label="Call +91 7617617651">+91
+                        7617617651</a></span>
+                <span><i class="fa-solid fa-location-dot"></i> <a
+                        href="https://www.google.com/maps/place/?q=place_id:ChIJUaOjOEsloTkRjOLS3RK_S_A" target="_blank"
+                        rel="noopener noreferrer" style="color: inherit; text-decoration: none;"
+                        title="Open Office Location in Google Maps"><span class="top-addr-desktop">1st Floor Above
+                            Maniram Punetha &amp; Sons, </span>Simalgair Bazaar, Pithoragarh, Uttarakhand - 262501</a></span>
+            </div>
+            <div class="top-socials">
+                <a href="https://www.facebook.com/profile.php?id=61589223945628" target="_blank"
+                    rel="noopener noreferrer" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+                <a href="https://www.instagram.com/rudraansh_yatra/" target="_blank" rel="noopener noreferrer"
+                    aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                <a href="https://www.youtube.com/@Rudra-Anshyatra" target="_blank" rel="noopener noreferrer"
+                    aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a><a
+                    href="https://medium.com/@rudraanshyatra" target="_blank" rel="noopener noreferrer"
+                    aria-label="Medium"><i class="fa-brands fa-medium"></i></a>
+            </div>
+
+            <div class="lang-selector-wrap" id="langSelectorWrap">
+                <button type="button" class="lang-selector-btn" aria-label="Select Language" aria-expanded="false">
+                    <span class="lang-globe">🌐</span>
+                    <span class="lang-label">Language</span>
+                    <span class="lang-arrow">▼</span>
+                </button>
+                <div class="lang-dropdown" role="listbox" aria-label="Available Languages">
+                    <div class="lang-dropdown-title">Select Language</div>
+                    <div class="lang-option active" data-lang="en" data-name="English" onclick="rudraSetLanguage('en')"
+                        role="option">English <span class="lang-native">English</span></div>
+                    <div class="lang-option" data-lang="hi" data-name="हिन्दी" onclick="rudraSetLanguage('hi')"
+                        role="option">Hindi <span class="lang-native">हिन्दी</span></div>
+                    <div class="lang-option" data-lang="bn" data-name="বাংলা" onclick="rudraSetLanguage('bn')"
+                        role="option">Bengali <span class="lang-native">বাংলা</span></div>
+                    <div class="lang-option" data-lang="gu" data-name="ગુજરાતી" onclick="rudraSetLanguage('gu')"
+                        role="option">Gujarati <span class="lang-native">ગુજરાતી</span></div>
+                    <div class="lang-option" data-lang="mr" data-name="मराठी" onclick="rudraSetLanguage('mr')"
+                        role="option">Marathi <span class="lang-native">मराठी</span></div>
+                    <div class="lang-option" data-lang="ta" data-name="தமிழ்" onclick="rudraSetLanguage('ta')"
+                        role="option">Tamil <span class="lang-native">தமிழ்</span></div>
+                    <div class="lang-option" data-lang="te" data-name="తెలుగు" onclick="rudraSetLanguage('te')"
+                        role="option">Telugu <span class="lang-native">తెలుగు</span></div>
+                    <div class="lang-option" data-lang="kn" data-name="ಕನ್ನಡ" onclick="rudraSetLanguage('kn')"
+                        role="option">Kannada <span class="lang-native">ಕನ್ನಡ</span></div>
+                    <div class="lang-option" data-lang="ml" data-name="മലയാളം" onclick="rudraSetLanguage('ml')"
+                        role="option">Malayalam <span class="lang-native">മലയാളം</span></div>
+                    <div class="lang-option" data-lang="pa" data-name="ਪੰਜਾਬੀ" onclick="rudraSetLanguage('pa')"
+                        role="option">Punjabi <span class="lang-native">ਪੰਜਾਬੀ</span></div>
+                    <div class="lang-option" data-lang="ne" data-name="नेपाली" onclick="rudraSetLanguage('ne')"
+                        role="option">Nepali <span class="lang-native">नेपाली</span></div>
+                    <div class="lang-option" data-lang="or" data-name="ଓଡ଼ିଆ" onclick="rudraSetLanguage('or')"
+                        role="option">Odia <span class="lang-native">ଓଡ଼ିଆ</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Navbar -->
+    <header role="banner">
+        <div class="container navbar-shell">
+            <a href="/" class="logo">
+                <div class="logo-icon-img-wrap">
+                    <picture>
+                        <source srcset="/assets/images/logo-88.webp" type="image/webp">
+                        <img src="/assets/images/logo.png" alt="Rudraansh Yatra Logo" class="logo-icon-img" width="44"
+                            height="44" decoding="async">
+                    </picture>
+                </div>
+                <div class="logo-text">Rudraansh <span>Yatra</span></div>
+            </a>
+
+            <button type="button" class="menu-toggle" aria-label="Toggle Menu" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <nav aria-label="Main navigation">
+                <ul class="nav-menu">
+                    <li><a href="/" class="nav-link">Home</a></li>
+                    <li class="dropdown">
+                        <button type="button" class="nav-link nav-dropdown-toggle" aria-haspopup="true"
+                            aria-expanded="false">Destinations <i class="fa-solid fa-chevron-down"
+                                style="font-size:10px;margin-left:2px;"></i></button>
+                        <ul class="dropdown-menu">
+                            <li class="has-submenu">
+                                <a href="/adi-kailash">Adi Kailash &amp; Om Parvat <i
+                                        class="fa-solid fa-chevron-right submenu-arrow"></i></a>
+                                <ul class="submenu">
+                                    <li><a href="/adi-kailash">Overview</a></li>
+                                    <li class="sub-divider"></li>
+                                    <li><a href="/adi-kailash-from-pithoragarh">From Pithoragarh</a></li>
+                                    <li><a href="/adi-kailash-from-kathgodam">From Kathgodam</a></li>
+                                    <li><a href="/adi-kailash-from-delhi">From Delhi</a></li>
+                                    <li class="sub-divider"></li>
+                                    <li><a href="/adi-kailash-patal-bhuvaneshwar"
+                                            style="color:var(--color-gold-dark);font-weight:700;"><i
+                                                class="fa-solid fa-gopuram" style="margin-right:4px;"></i>With Patal
+                                            Bhuvaneshwar</a></li>
+                                </ul>
+                            </li>
+                            <li><a href="/khaliya-top">Khaliya Top Trek</a></li>
+                            <li><a href="/mt-kailash">Mt. Kailash Yatra</a></li>
+                            <li><a href="/darma-valley">Darma Valley Exploration</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="/whats-included" class="nav-link">What's Included</a></li>
+                    <li class="dropdown">
+                        <a href="/about" class="nav-link">About Us <i class="fa-solid fa-chevron-down"
+                                style="font-size:10px;margin-left:2px;"></i></a>
+                        <ul class="dropdown-menu">
+                            <li><a href="/about">About Us</a></li>
+                            <li><a href="/faq">FAQ</a></li>
+                            <li><a href="/contact">Contact</a></li>
+                            <li><a href="/privacy-policy">Privacy Policy</a></li>
+                            <li><a href="/terms-and-conditions">Terms &amp; Conditions</a></li>
+                            <li><a href="/refund-policy">Refund &amp; Cancellation Policy</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="/gallery" class="nav-link">Gallery</a></li>
+                    <li><a href="/blogs" class="nav-link active">Blogs</a></li>
+                    <li><button type="button" class="nav-btn" id="custom-trip-btn"
+                            aria-label="Plan your custom trip to Adi Kailash or Kumaon">Custom Trip <i
+                                class="fa-solid fa-compass"></i></button></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+<!-- SHARED:HEADER:END -->
 
     <section class="blog-hero">
         <div class="blog-container">
@@ -461,13 +582,101 @@
         </div>
     </section>
     <a href="https://wa.me/917617617651" class="whatsapp-floating" target="_blank" aria-label="Chat on WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
-    <footer><div class="container footer-grid">
-        <div class="footer-about"><a href="/" class="footer-logo"><div class="logo-icon-img-wrap"><img src="/assets/images/logo.png" alt="Rudraansh Yatra Logo" class="logo-icon-img" width="44" height="44" loading="lazy"></div>Rudraansh <span>Yatra</span></a><p>Local ground operator in Pithoragarh. Direct execution of Adi Kailash, Om Parvat and Kumaon border yatras.</p></div>
-        <div><h3>Adi Kailash Packages</h3><ul class="footer-links"><li><a href="/adi-kailash">Overview and Hub</a></li><li><a href="/adi-kailash-from-pithoragarh">From Pithoragarh Rs.18K</a></li><li><a href="/adi-kailash-from-kathgodam">From Kathgodam Rs.30K</a></li><li><a href="/adi-kailash-from-delhi">From Delhi Rs.35K</a></li></ul></div>
-        <div><h3>Blog</h3><ul class="footer-links"><li><a href="/blog/adi-kailash-yatra-complete-guide-2026">Adi Kailash Guide 2026</a></li><li><a href="/blog/om-parvat-darshan-complete-guide-2026">Om Parvat Darshan Guide</a></li><li><a href="/blog/inner-line-permit-adi-kailash-2026-step-by-step">ILP Step-by-Step 2026</a></li></ul></div>
-        <div><h3>Contact</h3><ul class="footer-contact"><li><i class="fa-solid fa-location-dot" style="color:var(--color-gold);"></i><span>Simalgair Bazaar, Pithoragarh 262501</span></li><li><i class="fa-solid fa-phone"></i><span>+91 7617617651</span></li></ul></div>
-    </div><div class="footer-bottom"><div class="container"><p>&copy; 2026 Rudraansh Yatra. All Rights Reserved.</p></div></div></footer>
-    <script src="../app.js?v=2.1" defer></script>
+    <!-- SHARED:FOOTER:START -->
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-grid">
+            <div class="footer-about">
+                <a href="/" class="footer-logo">
+                    <div class="logo-icon-img-wrap">
+                        <img src="/assets/images/logo-88.webp" alt="Rudraansh Yatra Logo" class="logo-icon-img"
+                            width="44" height="44" decoding="async" loading="lazy">
+                    </div>
+                    Rudraansh <span>Yatra</span>
+                </a>
+                <p>A specialized, locally-owned ground tour operator based in Pithoragarh. Dedicated to executing
+                    authentic spiritual pilgrimages and adventure treks across the Kumaon border valleys.</p>
+                <div class="top-socials">
+                    <a href="https://www.facebook.com/profile.php?id=61589223945628" target="_blank"
+                        rel="noopener noreferrer" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+                    <a href="https://www.instagram.com/rudraansh_yatra/" target="_blank" rel="noopener noreferrer"
+                        aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="https://www.youtube.com/@Rudra-Anshyatra" target="_blank" rel="noopener noreferrer"
+                        aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a><a
+                        href="https://medium.com/@rudraanshyatra" target="_blank" rel="noopener noreferrer"
+                        aria-label="Medium"><i class="fa-brands fa-medium"></i></a>
+                </div>
+                <div class="footer-certifications">
+                    <span class="footer-cert-badge" title="MSME Registration No: UDYAM-UK-09-0012985"><i
+                            class="fa-solid fa-award"></i> MSME Reg.</span>
+                    <span class="footer-cert-badge" title="NIDHI Registration ID: EUK000357"><i
+                            class="fa-solid fa-shield-halved"></i> NIDHI Cert.</span>
+                </div>
+            </div>
+            <div>
+                <h3>Adi Kailash Packages</h3>
+                <ul class="footer-links">
+                    <li><a href="/adi-kailash">Overview &amp; All Routes</a></li>
+                    <li><a href="/adi-kailash-from-pithoragarh">From Pithoragarh &#8377;18K</a></li>
+                    <li><a href="/adi-kailash-from-kathgodam">From Kathgodam &#8377;30K</a></li>
+                    <li><a href="/adi-kailash-from-delhi">From Delhi &#8377;35K</a></li>
+                    <li><a href="/adi-kailash-patal-bhuvaneshwar">With Patal Bhuvaneshwar &#8377;22K</a></li>
+                    <li><a href="/khaliya-top">Khaliya Top Trek</a></li>
+                    <li><a href="/mt-kailash">Mt. Kailash Yatra</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3>Treks &amp; Adventures</h3>
+                <ul class="footer-links">
+                    <li><a href="/darma-valley">Darma Valley Exploration</a></li>
+                </ul>
+                <h3 style="margin-top:24px;">Legal</h3>
+                <ul class="footer-links">
+                    <li><a href="/faq">FAQ</a></li>
+                    <li><a href="/contact">Contact</a></li>
+                    <li><a href="/privacy-policy">Privacy Policy</a></li>
+                    <li><a href="/terms-and-conditions">Terms &amp; Conditions</a></li>
+                    <li><a href="/refund-policy">Refund Policy</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3>Contact Office</h3>
+                <ul class="footer-contact">
+                    <li>
+                        <a href="https://www.google.com/maps/place/?q=place_id:ChIJUaOjOEsloTkRjOLS3RK_S_A"
+                            target="_blank" rel="noopener noreferrer"
+                            style="display: flex; gap: 12px; color: inherit; text-decoration: none;"
+                            title="Open Rudraansh Yatra Office in Google Maps">
+                            <i class="fa-solid fa-location-dot" style="margin-top: 4px; color: var(--color-gold);"></i>
+                            <span>1st Floor Above Maniram Punetha &amp; Sons,<br>Simalgair Bazaar,
+                                Pithoragarh,<br>Uttarakhand - 262501</span>
+                        </a>
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-phone"></i>
+                        <span><a href="tel:+917617617651" aria-label="Call +91 7617617651" style="color:inherit;text-decoration:none;">+91 7617617651</a></span>
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-envelope"></i>
+                        <span><a href="mailto:info@rudraanshyatra.com" style="color:inherit;text-decoration:none;">info@rudraanshyatra.com</a></span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <div class="container">
+                <p>&copy; 2026 Rudraansh Yatra. All Rights Reserved. Managed Directly by Local Ground Experts in
+                    Pithoragarh. |
+                    <a href="/privacy-policy" style="text-decoration: underline; color: #F5D76E;">Privacy Policy</a> |
+                    <a href="/terms-and-conditions" style="text-decoration: underline; color: #F5D76E;">Terms</a> |
+                    <a href="/refund-policy" style="text-decoration: underline; color: #F5D76E;">Refund Policy</a>
+                </p>
+            </div>
+        </div>
+    </footer>
+<!-- SHARED:FOOTER:END -->
+    <script src="/app.js?v=2.2" defer></script>
 
     <!-- Mobile sticky CTA bar -->
     <div class="mob-wa-bar">

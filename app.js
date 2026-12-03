@@ -78,48 +78,94 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     initResponsiveTables();
 
-    // 2. Mobile Navigation & Mobile Dropdowns
+    // 2. Shared Navigation: Active Route Sync, Mobile Drawer & Mobile Dropdowns
+    const initSharedNavActive = () => {
+        const navLinks = document.querySelectorAll('header nav .nav-menu a.nav-link, header nav .nav-menu .dropdown-menu a, header .nav-menu a.nav-link, header .nav-menu .dropdown-menu a');
+        if (!navLinks.length) return;
+        let currentPath = (window.location.pathname || '/').toLowerCase().replace(/\.html$/, '');
+        if (currentPath.length > 1 && currentPath.endsWith('/')) currentPath = currentPath.slice(0, -1);
+        if (!currentPath) currentPath = '/';
+        const isBlogPost = currentPath === '/blog' || currentPath.startsWith('/blog/');
+
+        navLinks.forEach((link) => link.classList.remove('active'));
+        navLinks.forEach((link) => {
+            const rawHref = link.getAttribute('href') || '';
+            if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('javascript:')) return;
+            let linkPath = rawHref;
+            try {
+                linkPath = new URL(rawHref, window.location.origin).pathname.toLowerCase().replace(/\.html$/, '');
+            } catch (e) {}
+            if (linkPath.length > 1 && linkPath.endsWith('/')) linkPath = linkPath.slice(0, -1);
+            if (!linkPath) linkPath = '/';
+
+            const matched = (isBlogPost && linkPath === '/blogs') || (!isBlogPost && linkPath === currentPath);
+            if (matched) {
+                link.classList.add('active');
+                const parentSub = link.closest('.has-submenu');
+                if (parentSub) {
+                    const subTrigger = parentSub.querySelector(':scope > a');
+                    if (subTrigger) subTrigger.classList.add('active');
+                }
+                const parentDropdown = link.closest('.dropdown');
+                if (parentDropdown) {
+                    const ddTrigger = parentDropdown.querySelector(':scope > .nav-link');
+                    if (ddTrigger) ddTrigger.classList.add('active');
+                }
+            }
+        });
+    };
+    initSharedNavActive();
+
     const menuToggle = document.querySelector('.menu-toggle');
     const navMenu = document.querySelector('.nav-menu');
-    const dropdownTrigger = document.querySelector('.dropdown > a');
-    const dropdownParent = document.querySelector('.dropdown');
 
-    if (menuToggle && navMenu) {
-        menuToggle.addEventListener('click', (e) => {
-            e.stopPropagation();
-            navMenu.classList.toggle('active');
-            document.body.classList.toggle('menu-open');
-
-            // Hamburger animation
+    const closeMobileMenu = () => {
+        if (!navMenu || !navMenu.classList.contains('active')) return;
+        navMenu.classList.remove('active');
+        document.body.classList.remove('menu-open');
+        if (menuToggle) {
+            menuToggle.setAttribute('aria-expanded', 'false');
             const spans = menuToggle.querySelectorAll('span');
-            if (navMenu.classList.contains('active')) {
-                spans[0].style.transform = 'rotate(45deg) translate(6px, 6px)';
-                spans[1].style.opacity = '0';
-                spans[2].style.transform = 'rotate(-45deg) translate(6px, -6px)';
-            } else {
+            if (spans.length >= 3) {
                 spans[0].style.transform = 'none';
                 spans[1].style.opacity = '1';
                 spans[2].style.transform = 'none';
             }
-        });
-    }
+        }
+    };
 
-    // Dismiss mobile navigation on clicking outside the drawer
-    document.addEventListener('click', (e) => {
-        if (navMenu && navMenu.classList.contains('active')) {
-            if (!navMenu.contains(e.target) && !menuToggle.contains(e.target)) {
-                navMenu.classList.remove('active');
-                document.body.classList.remove('menu-open');
-                
-                // Reset hamburger animation
-                const spans = menuToggle.querySelectorAll('span');
-                if (spans.length >= 3) {
+    if (menuToggle && navMenu) {
+        menuToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isOpen = navMenu.classList.toggle('active');
+            document.body.classList.toggle('menu-open', isOpen);
+            menuToggle.setAttribute('aria-expanded', String(isOpen));
+
+            const spans = menuToggle.querySelectorAll('span');
+            if (spans.length >= 3) {
+                if (isOpen) {
+                    spans[0].style.transform = 'rotate(45deg) translate(6px, 6px)';
+                    spans[1].style.opacity = '0';
+                    spans[2].style.transform = 'rotate(-45deg) translate(6px, -6px)';
+                } else {
                     spans[0].style.transform = 'none';
                     spans[1].style.opacity = '1';
                     spans[2].style.transform = 'none';
                 }
             }
+        });
+    }
+
+    // Dismiss mobile navigation on clicking outside the drawer or pressing Escape
+    document.addEventListener('click', (e) => {
+        if (navMenu && navMenu.classList.contains('active')) {
+            if (!navMenu.contains(e.target) && (!menuToggle || !menuToggle.contains(e.target))) {
+                closeMobileMenu();
+            }
         }
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeMobileMenu();
     });
 
     // Mobile: all top-level dropdowns toggle (supports both <a> and <button> triggers)
@@ -129,11 +175,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 e.preventDefault();
                 const parent = trigger.closest('.dropdown');
                 const isActive = parent.classList.contains('active');
-                // Close others
                 document.querySelectorAll('.nav-menu .dropdown').forEach(d => d.classList.remove('active'));
                 if (!isActive) parent.classList.add('active');
             }
-            // Update aria-expanded for desktop dropdowns too
             const expanded = trigger.getAttribute('aria-expanded') === 'true';
             trigger.setAttribute('aria-expanded', String(!expanded));
         });
@@ -496,9 +540,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // Estimate base days
-            let baseDays = 8;
-            if (selectedDestination.includes('Kailash Yatra')) baseDays = 14;
-            else if (selectedDestination.includes('Darma')) baseDays = 6;
+            let baseDays = 6;
+            if (selectedDestination.includes('Mt. Kailash')) baseDays = 13;
+            else if (selectedDestination.includes('Darma')) baseDays = 5;
             else if (selectedDestination.includes('Khaliya')) baseDays = 4;
 
             const requestData = {
@@ -957,8 +1001,9 @@ function initializeDiscountPopup() {
     if (phoneInput) phoneInput.addEventListener('input', updateSplitUI);
     updateSplitUI();
 
-    // Auto-show once per session after 10 seconds
-    if (!sessionStorage.getItem('discountPopupShown')) {
+    // Auto-show once per session after 10 seconds (skip auto-popup on checkout page)
+    const isPaymentCheckoutPage = window.location.pathname.toLowerCase().includes('payment');
+    if (!isPaymentCheckoutPage && !sessionStorage.getItem('discountPopupShown')) {
         autoPopupTimer = setTimeout(() => {
             if (!modal.classList.contains('active')) {
                 modal.classList.add('active');
@@ -1468,4 +1513,145 @@ function initializeDiscountPopup() {
     }
     initMobileBottomBar();
 
+    // Shared On-Demand Language Selector Initialization
+    function initSharedLanguageSelector() {
+        const wrap = document.getElementById('langSelectorWrap');
+        const btn = document.querySelector('.lang-selector-btn');
+        if (wrap && btn && wrap.dataset.langInit !== 'true') {
+            wrap.dataset.langInit = 'true';
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                const open = wrap.classList.toggle('open');
+                btn.setAttribute('aria-expanded', String(open));
+                window.loadGoogleTranslateOnce();
+            });
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    wrap.classList.remove('open');
+                    btn.setAttribute('aria-expanded', 'false');
+                }
+            });
+            const dd = wrap.querySelector('.lang-dropdown');
+            if (dd) {
+                dd.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                });
+            }
+        }
+
+        try {
+            const saved = localStorage.getItem('ry_lang');
+            const hasGoogCookie = /googtrans=\/en\/[a-z]+/i.test(document.cookie);
+            if ((saved && saved !== 'en') || hasGoogCookie) {
+                if (saved && saved !== 'en') {
+                    const chosen = document.querySelector('.lang-option[data-lang="' + saved + '"]');
+                    const btnLabel = document.querySelector('.lang-selector-btn .lang-label');
+                    if (chosen && btnLabel) {
+                        btnLabel.textContent = chosen.dataset.name || 'Language';
+                    }
+                    document.querySelectorAll('.lang-option').forEach(function (el) {
+                        el.classList.toggle('active', el.dataset.lang === saved);
+                    });
+                }
+                window.loadGoogleTranslateOnce();
+            }
+        } catch (e) {}
+    }
+    initSharedLanguageSelector();
+
 });
+
+// ===== Shared On-Demand Google Translate Loader (global handlers for header language selector) =====
+(function () {
+    if (typeof window === 'undefined' || window.__ryTranslateLoaded) return;
+    window.__ryTranslateLoaded = true;
+    var _gtLoading = false;
+
+    function ensureGoogleTranslateContainer() {
+        if (!document.getElementById('google_translate_element') && document.body) {
+            var el = document.createElement('div');
+            el.id = 'google_translate_element';
+            document.body.appendChild(el);
+        }
+    }
+
+    window.loadGoogleTranslateOnce = function (cb) {
+        ensureGoogleTranslateContainer();
+        if (window.google && window.google.translate) {
+            if (cb) cb();
+            return;
+        }
+        window._gtPendingCb = cb || window._gtPendingCb;
+        if (_gtLoading) return;
+        _gtLoading = true;
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+        document.body.appendChild(s);
+    };
+
+    window.googleTranslateElementInit = function () {
+        ensureGoogleTranslateContainer();
+        new google.translate.TranslateElement({
+            pageLanguage: 'en',
+            includedLanguages: 'hi,bn,gu,mr,ta,kn,te,ml,pa,ne,or',
+            autoDisplay: false,
+            layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+        }, 'google_translate_element');
+        if (typeof window._gtPendingCb === 'function') {
+            var fn = window._gtPendingCb;
+            window._gtPendingCb = null;
+            setTimeout(fn, 250);
+        }
+    };
+
+    function setGoogleTranslateCookie(lang) {
+        var domain = window.location.hostname;
+        var cookieVal = (lang === 'en' ? '' : '/en/' + lang);
+        if (lang === 'en') {
+            document.cookie = 'googtrans=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+            document.cookie = 'googtrans=; Path=/; Domain=' + domain + '; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+            document.cookie = 'googtrans=; Path=/; Domain=.' + domain + '; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+        } else {
+            document.cookie = 'googtrans=' + cookieVal + '; Path=/;';
+            document.cookie = 'googtrans=' + cookieVal + '; Path=/; Domain=' + domain + ';';
+            document.cookie = 'googtrans=' + cookieVal + '; Path=/; Domain=.' + domain + ';';
+        }
+    }
+
+    function applyGoogleTranslateSelect(langCode) {
+        var selectEl = document.querySelector('.goog-te-combo') || document.querySelector('#google_translate_element select');
+        if (selectEl) {
+            selectEl.value = (langCode === 'en' ? '' : langCode);
+            selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+            selectEl.dispatchEvent(new Event('input', { bubbles: true }));
+            return true;
+        }
+        return false;
+    }
+
+    window.rudraSetLanguage = function (langCode) {
+        setGoogleTranslateCookie(langCode);
+        try { localStorage.setItem('ry_lang', langCode); } catch (e) {}
+
+        document.querySelectorAll('.lang-option').forEach(function (el) {
+            el.classList.toggle('active', el.dataset.lang === langCode);
+        });
+        var chosen = document.querySelector('.lang-option[data-lang="' + langCode + '"]');
+        var btnLabel = document.querySelector('.lang-selector-btn .lang-label');
+        if (chosen && btnLabel) {
+            btnLabel.textContent = chosen.dataset.name || 'Language';
+        }
+        var wrap = document.getElementById('langSelectorWrap');
+        if (wrap) wrap.classList.remove('open');
+
+        if (!applyGoogleTranslateSelect(langCode)) {
+            window.loadGoogleTranslateOnce(function () {
+                if (!applyGoogleTranslateSelect(langCode)) {
+                    window.location.reload();
+                }
+            });
+        }
+    };
+})();

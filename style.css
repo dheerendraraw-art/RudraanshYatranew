@@ -375,6 +375,204 @@ footer .top-socials a {
     transform: translateY(-1px);
 }
 
+/* On-Demand Language Selector & Google Translate Overrides */
+#google_translate_element {
+    position: absolute !important;
+    top: -9999px !important;
+    left: -9999px !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+.goog-te-banner-frame,
+.goog-te-banner-frame.skiptranslate,
+.goog-te-balloon-frame,
+#goog-gt-tt,
+#goog-gt-vt,
+[id^="goog-gt-"],
+.goog-gt-tt,
+.VIpgJd-yAWNEb-L7lbkb,
+.VIpgJd-yAWNEb-hvhgNd,
+.VIpgJd-yAWNEb-nUpftc,
+.VIpgJd-yAWNEb-SIsr4b,
+.VIpgJd-ZVi9od-ORHb-OEVmcd,
+.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
+.VIpgJd-ZVi9od-l4eHX-hSRGPd,
+.goog-te-spinner-pos,
+iframe.skiptranslate,
+body > .skiptranslate:not(#google_translate_element) {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+    position: absolute !important;
+    left: -99999px !important;
+}
+
+body {
+    top: 0px !important;
+    position: static !important;
+}
+
+.goog-tooltip,
+.goog-tooltip:hover {
+    display: none !important;
+}
+
+.goog-text-highlight {
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.lang-selector-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    z-index: 10000;
+}
+
+.lang-selector-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    user-select: none;
+}
+
+.lang-selector-btn:hover {
+    background: rgba(212, 175, 55, 0.25);
+    border-color: #f5c842;
+    color: #f5c842;
+}
+
+.lang-selector-btn .lang-globe {
+    font-size: 13px;
+    line-height: 1;
+}
+
+.lang-selector-btn .lang-arrow {
+    font-size: 9px;
+    transition: transform 0.25s ease;
+    margin-left: 2px;
+}
+
+.lang-selector-wrap.open .lang-arrow {
+    transform: rotate(180deg);
+}
+
+.lang-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    background: #0f172a;
+    border: 1.5px solid rgba(212, 175, 55, 0.45);
+    border-radius: 12px;
+    padding: 8px;
+    min-width: 210px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.7);
+    z-index: 9999999 !important;
+    animation: langFadeIn 0.2s ease;
+    max-height: 380px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #d4af37 #0f172a;
+}
+
+.lang-selector-wrap.open .lang-dropdown {
+    display: block;
+}
+
+@keyframes langFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.lang-dropdown-title {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #d4af37;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 6px 10px 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 6px;
+}
+
+.lang-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    color: #e2e8f0;
+    font-size: 13px;
+    font-weight: 500;
+    user-select: none;
+}
+
+.lang-option:hover {
+    background: rgba(212, 175, 55, 0.18);
+    color: #f5c842;
+}
+
+.lang-option.active {
+    background: rgba(212, 175, 55, 0.25);
+    color: #f5c842;
+    font-weight: 700;
+}
+
+.lang-option .lang-native {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-left: 8px;
+}
+
+.lang-option.active .lang-native {
+    color: #d4af37;
+    font-weight: 700;
+}
+
+@media (max-width: 768px) {
+    .lang-selector-btn .lang-label {
+        display: none;
+    }
+
+    .lang-selector-btn {
+        padding: 5px 8px;
+    }
+
+    .lang-dropdown {
+        right: -10px;
+        min-width: 190px;
+    }
+}
+
 /* Header Navbar */
 header {
     background-color: var(--glass-bg);
@@ -569,6 +767,12 @@ button.nav-dropdown-toggle {
     background-color: rgba(10, 25, 47, 0.03);
     color: var(--color-gold-dark);
     padding-left: 24px;
+}
+
+.dropdown-menu li a.active,
+.submenu li a.active {
+    color: var(--color-gold-dark);
+    font-weight: 700;
 }
 
 /* Nav CTA Buttons */

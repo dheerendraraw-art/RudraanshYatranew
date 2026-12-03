@@ -5,6 +5,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 let errors = 0;
 
@@ -90,6 +91,78 @@ if (!fs.existsSync(llmsPath)) {
         pass(`llms.txt is present and indexed (${stats.size} bytes)`);
     } else {
         fail('llms.txt is unusually small');
+    }
+}
+
+console.log('\n--- 4. Verifying Shared Header & Footer Consistency ---');
+const canonicalHeaderPath = path.join(rootDir, 'components', 'header.html');
+const canonicalFooterPath = path.join(rootDir, 'components', 'footer.html');
+if (!fs.existsSync(canonicalHeaderPath) || !fs.existsSync(canonicalFooterPath)) {
+    fail('Canonical components/header.html or components/footer.html is missing!');
+} else {
+    const normalizeLayout = (str) => str
+        .replace(/\sclass="active"/g, '')
+        .replace(/(\bclass="[^"]*)\s+active\b/g, '$1')
+        .replace(/\r\n/g, '\n')
+        .trim();
+    const hashLayout = (str) => crypto.createHash('md5').update(normalizeLayout(str)).digest('hex');
+
+    const expectedHeaderHash = hashLayout(fs.readFileSync(canonicalHeaderPath, 'utf8'));
+    const expectedFooterHash = hashLayout(fs.readFileSync(canonicalFooterPath, 'utf8'));
+    const excludedLayoutFiles = new Set(['admin.html', 'lead-details.html']);
+    const publicRootHtml = fs.readdirSync(rootDir)
+        .filter((f) => f.endsWith('.html') && !excludedLayoutFiles.has(f))
+        .sort();
+    const blogHtmlDir = path.join(rootDir, 'blog');
+    const publicBlogHtml = fs.existsSync(blogHtmlDir)
+        ? fs.readdirSync(blogHtmlDir).filter((f) => f.endsWith('.html')).sort().map((f) => path.join('blog', f))
+        : [];
+    const layoutTargets = [...publicRootHtml, ...publicBlogHtml];
+
+    let layoutMismatches = 0;
+    const requiredNavTokens = [
+        'id="langSelectorWrap"',
+        'With Patal Bhuvaneshwar',
+        'href="/faq"',
+        'href="/contact"',
+        'href="/privacy-policy"',
+        'href="/terms-and-conditions"',
+        'href="/refund-policy"'
+    ];
+
+    layoutTargets.forEach((relFile) => {
+        const html = fs.readFileSync(path.join(rootDir, relFile), 'utf8');
+        const hMatch = html.match(/<!--\s*SHARED:HEADER:START\s*-->[\s\S]*?<!--\s*SHARED:HEADER:END\s*-->/);
+        const fMatch = html.match(/<!--\s*SHARED:FOOTER:START\s*-->[\s\S]*?<!--\s*SHARED:FOOTER:END\s*-->/);
+        const displayName = relFile.replace(/\\/g, '/');
+
+        if (!hMatch || hashLayout(hMatch[0]) !== expectedHeaderHash) {
+            fail(`${displayName} header does not match components/header.html (run: npm run sync-layout)`);
+            layoutMismatches++;
+        }
+        if (!fMatch || hashLayout(fMatch[0]) !== expectedFooterHash) {
+            fail(`${displayName} footer does not match components/footer.html (run: npm run sync-layout)`);
+            layoutMismatches++;
+        }
+        for (const token of requiredNavTokens) {
+            if (!html.includes(token)) {
+                fail(`${displayName} is missing shared layout element: ${token}`);
+                layoutMismatches++;
+            }
+        }
+        if (/<li\s+class="(?:dropdown|has-submenu)[^"]*\bactive\b/i.test(html)) {
+            fail(`${displayName} has forbidden .active class on <li> dropdown/submenu element`);
+            layoutMismatches++;
+        }
+        const appScriptCount = (html.match(/<script\b[^>]*src="\/app(?:\.min)?\.js\?v=2\.2"[^>]*>/g) || []).length;
+        if (appScriptCount !== 1) {
+            fail(`${displayName} has ${appScriptCount} /app(.min).js?v=2.2 script tags (expected 1)`);
+            layoutMismatches++;
+        }
+    });
+
+    if (layoutMismatches === 0) {
+        pass(`All ${layoutTargets.length} public HTML pages share exact canonical Header & Footer components`);
     }
 }
 

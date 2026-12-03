@@ -1,8 +1,8 @@
 // Rudraansh Yatra Staff & Admin Portal - Service Worker (Phase 7)
-const CACHE_NAME = 'ry-admin-cache-v20';
+const CACHE_NAME = 'ry-admin-cache-v21';
 
 const STATIC_SHELL_ASSETS = [
-    '/style.css?v=8.12',
+    '/style.css?v=8.15',
     '/style.css',
     '/manifest.json',
     '/assets/images/logo.png'

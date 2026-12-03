@@ -1315,11 +1315,31 @@
 
         /* Prevent Google Translate banner from pushing page down */
         .goog-te-banner-frame,
+        .goog-te-banner-frame.skiptranslate,
         .goog-te-balloon-frame,
         #goog-gt-tt,
-        .goog-te-banner-frame.skiptranslate {
+        #goog-gt-vt,
+        [id^="goog-gt-"],
+        .goog-gt-tt,
+        .VIpgJd-yAWNEb-L7lbkb,
+        .VIpgJd-yAWNEb-hvhgNd,
+        .VIpgJd-yAWNEb-nUpftc,
+        .VIpgJd-yAWNEb-SIsr4b,
+        .VIpgJd-ZVi9od-ORHb-OEVmcd,
+        .VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
+        .VIpgJd-ZVi9od-l4eHX-hSRGPd,
+        .goog-te-spinner-pos,
+        iframe.skiptranslate,
+        body > .skiptranslate:not(#google_translate_element) {
             display: none !important;
             visibility: hidden !important;
+            opacity: 0 !important;
+            width: 0 !important;
+            height: 0 !important;
+            overflow: hidden !important;
+            pointer-events: none !important;
+            position: absolute !important;
+            left: -99999px !important;
         }
 
         body {
@@ -1583,16 +1603,6 @@
             padding-bottom: 56px !important;
         }
 
-        /* FIX: Gallery nav should not appear active/gold on homepage */
-        header nav .nav-link[href="gallery"] {
-            color: var(--color-primary) !important;
-            border-bottom: none !important;
-        }
-
-        header nav .nav-link[href="gallery"]:hover {
-            color: var(--color-gold) !important;
-        }
-
         /* FIX: Wizard summary bar — show only when has content */
         .wizard-summary-bar {
             transition: opacity 0.4s ease;
@@ -1624,6 +1634,7 @@
         onfocus="this.style.left='10px';this.style.top='10px';this.style.width='auto';this.style.height='auto';"
         onblur="this.style.left='-9999px';">Skip to main content</a>
 
+    <!-- SHARED:HEADER:START -->
     <!-- Top Bar -->
     <div class="top-bar">
         <div class="container">
@@ -1634,7 +1645,7 @@
                         href="https://www.google.com/maps/place/?q=place_id:ChIJUaOjOEsloTkRjOLS3RK_S_A" target="_blank"
                         rel="noopener noreferrer" style="color: inherit; text-decoration: none;"
                         title="Open Office Location in Google Maps"><span class="top-addr-desktop">1st Floor Above
-                            Maniram Punetha & Sons, </span>Simalgair Bazaar, Pithoragarh, Uttarakhand</a></span>
+                            Maniram Punetha &amp; Sons, </span>Simalgair Bazaar, Pithoragarh, Uttarakhand - 262501</a></span>
             </div>
             <div class="top-socials">
                 <a href="https://www.facebook.com/profile.php?id=61589223945628" target="_blank"
@@ -1648,7 +1659,7 @@
             </div>
 
             <div class="lang-selector-wrap" id="langSelectorWrap">
-                <button class="lang-selector-btn" aria-label="Select Language" aria-expanded="false">
+                <button type="button" class="lang-selector-btn" aria-label="Select Language" aria-expanded="false">
                     <span class="lang-globe">🌐</span>
                     <span class="lang-label">Language</span>
                     <span class="lang-arrow">▼</span>
@@ -1684,24 +1695,21 @@
         </div>
     </div>
 
-    </div>
-    </div>
-
     <!-- Header Navbar -->
     <header role="banner">
         <div class="container navbar-shell">
             <a href="/" class="logo">
                 <div class="logo-icon-img-wrap">
                     <picture>
-                        <source srcset="assets/images/logo-88.webp" type="image/webp">
-                        <img src="assets/images/logo.png" alt="Rudraansh Yatra Logo" class="logo-icon-img" width="44"
+                        <source srcset="/assets/images/logo-88.webp" type="image/webp">
+                        <img src="/assets/images/logo.png" alt="Rudraansh Yatra Logo" class="logo-icon-img" width="44"
                             height="44" decoding="async">
                     </picture>
                 </div>
                 <div class="logo-text">Rudraansh <span>Yatra</span></div>
             </a>
 
-            <button class="menu-toggle" aria-label="Toggle Menu">
+            <button type="button" class="menu-toggle" aria-label="Toggle Menu" aria-expanded="false">
                 <span></span>
                 <span></span>
                 <span></span>
@@ -1716,48 +1724,49 @@
                                 style="font-size:10px;margin-left:2px;"></i></button>
                         <ul class="dropdown-menu">
                             <li class="has-submenu">
-                                <a href="adi-kailash">Adi Kailash &amp; Om Parvat <i
+                                <a href="/adi-kailash">Adi Kailash &amp; Om Parvat <i
                                         class="fa-solid fa-chevron-right submenu-arrow"></i></a>
                                 <ul class="submenu">
-                                    <li><a href="adi-kailash">Overview</a></li>
+                                    <li><a href="/adi-kailash">Overview</a></li>
                                     <li class="sub-divider"></li>
-                                    <li><a href="adi-kailash-from-pithoragarh">From Pithoragarh</a></li>
-                                    <li><a href="adi-kailash-from-kathgodam">From Kathgodam</a></li>
-                                    <li><a href="adi-kailash-from-delhi">From Delhi</a></li>
+                                    <li><a href="/adi-kailash-from-pithoragarh">From Pithoragarh</a></li>
+                                    <li><a href="/adi-kailash-from-kathgodam">From Kathgodam</a></li>
+                                    <li><a href="/adi-kailash-from-delhi">From Delhi</a></li>
                                     <li class="sub-divider"></li>
-                                    <li><a href="adi-kailash-patal-bhuvaneshwar"
+                                    <li><a href="/adi-kailash-patal-bhuvaneshwar"
                                             style="color:var(--color-gold-dark);font-weight:700;"><i
                                                 class="fa-solid fa-gopuram" style="margin-right:4px;"></i>With Patal
                                             Bhuvaneshwar</a></li>
                                 </ul>
                             </li>
-                            <li><a href="khaliya-top">Khaliya Top Trek</a></li>
-                            <li><a href="mt-kailash">Mt. Kailash Yatra</a></li>
-                            <li><a href="darma-valley">Darma Valley Exploration</a></li>
+                            <li><a href="/khaliya-top">Khaliya Top Trek</a></li>
+                            <li><a href="/mt-kailash">Mt. Kailash Yatra</a></li>
+                            <li><a href="/darma-valley">Darma Valley Exploration</a></li>
                         </ul>
                     </li>
-                    <li><a href="whats-included" class="nav-link">What's Included</a></li>
+                    <li><a href="/whats-included" class="nav-link">What's Included</a></li>
                     <li class="dropdown">
-                        <a href="about" class="nav-link">About Us <i class="fa-solid fa-chevron-down"
+                        <a href="/about" class="nav-link">About Us <i class="fa-solid fa-chevron-down"
                                 style="font-size:10px;margin-left:2px;"></i></a>
                         <ul class="dropdown-menu">
-                            <li><a href="about">About Us</a></li>
+                            <li><a href="/about">About Us</a></li>
                             <li><a href="/faq">FAQ</a></li>
                             <li><a href="/contact">Contact</a></li>
-                            <li><a href="privacy-policy">Privacy Policy</a></li>
-                            <li><a href="terms-and-conditions">Terms &amp; Conditions</a></li>
-                            <li><a href="refund-policy">Refund &amp; Cancellation Policy</a></li>
+                            <li><a href="/privacy-policy">Privacy Policy</a></li>
+                            <li><a href="/terms-and-conditions">Terms &amp; Conditions</a></li>
+                            <li><a href="/refund-policy">Refund &amp; Cancellation Policy</a></li>
                         </ul>
                     </li>
-                    <li><a href="gallery" class="nav-link">Gallery</a></li>
-                    <li><a href="blogs" class="nav-link">Blogs</a></li>
-                    <li><button class="nav-btn" id="custom-trip-btn"
+                    <li><a href="/gallery" class="nav-link">Gallery</a></li>
+                    <li><a href="/blogs" class="nav-link">Blogs</a></li>
+                    <li><button type="button" class="nav-btn" id="custom-trip-btn"
                             aria-label="Plan your custom trip to Adi Kailash or Kumaon">Custom Trip <i
                                 class="fa-solid fa-compass"></i></button></li>
                 </ul>
             </nav>
         </div>
     </header>
+<!-- SHARED:HEADER:END -->
 
     <!-- Main page content starts here -->
     <main id="main-content">
@@ -1832,9 +1841,8 @@
                 <div class="section-header text-center">
                     <span class="section-subtitle">Our Featured Expeditions</span>
                     <h2 class="section-title">Pilgrimages & Remote Treks</h2>
-                    <p class="section-desc">Choose from our specialized routes. Each trip starts directly from
-                        Pithoragarh
-                        and features local guidance, permits, and organic Kumaoni meals.</p>
+                    <p class="section-desc">Choose from our specialized routes with pickup options from
+                        Pithoragarh, Kathgodam, and Delhi/Dehradun — featuring local guidance, permits, and organic Kumaoni meals.</p>
                 </div>
 
                 <div class="grid-3" style="row-gap: 40px;">
@@ -1853,7 +1861,7 @@
                         <div class="card-content">
                             <div class="card-meta">
                                 <span><i class="fa-solid fa-mountain"></i> Max: 4,570m</span>
-                                <span><i class="fa-solid fa-star" style="color:var(--color-gold);"></i> 5.0 / 5 (39
+                                <span><i class="fa-solid fa-star" style="color:var(--color-gold);"></i> 5.0 / 5 (<span data-google-review-count>39</span>
                                     reviews)</span>
                             </div>
                             <h3 class="card-title" itemprop="name">Adi Kailash &amp; Om Parvat Yatra</h3>
@@ -1923,7 +1931,7 @@
                         <div class="card-content">
                             <div class="card-meta">
                                 <span><i class="fa-solid fa-mountain"></i> Max: 4,570m</span>
-                                <span><i class="fa-solid fa-star" style="color:var(--color-gold);"></i> 5.0 / 5 (38
+                                <span><i class="fa-solid fa-star" style="color:var(--color-gold);"></i> 5.0 / 5 (<span data-google-review-count>39</span>
                                     reviews)</span>
                             </div>
                             <h3 class="card-title" itemprop="name">Adi Kailash &amp; Patal Bhuvaneshwar Yatra</h3>
@@ -1993,7 +2001,7 @@
                         </div>
                         <div class="card-content">
                             <div class="card-meta">
-                                <span><i class="fa-solid fa-route"></i> Delhi / Dehradun Start</span>
+                                <span><i class="fa-solid fa-route"></i> Pithoragarh / Kathgodam / Delhi</span>
                                 <span><i class="fa-solid fa-snowflake"></i> Alpine Meadows</span>
                             </div>
                             <h3 class="card-title" itemprop="name">Khaliya Top Meadow Trek</h3>
@@ -2038,7 +2046,7 @@
                                         aria-label="Itinerary — Khaliya Top Trek">Itinerary <i
                                             class="fa-solid fa-chevron-right"></i></a>
                                 </div>
-                                <a href="https://wa.me/917617617651?text=Namaste!%20I%20would%20like%20to%20request%20the%20detailed%20itinerary%20for%20the%20Khaliya%20Top%20Meadow%20Trek%20(Starting Point%3A%20Delhi%20/%20Dehradun).%20Please%20share%20the%20details."
+                                <a href="https://wa.me/917617617651?text=Namaste!%20I%20would%20like%20to%20request%20the%20detailed%20itinerary%20for%20the%20Khaliya%20Top%20Meadow%20Trek%20(Starting Point%3A%20Pithoragarh).%20Please%20share%20the%20details."
                                     class="btn btn-whatsapp" target="_blank"
                                     aria-label="Request Itinerary on WhatsApp for Khaliya Top Trek"
                                     style="padding: 10px 16px; font-size: 11px; width: 100%;">
@@ -2062,7 +2070,7 @@
                         </div>
                         <div class="card-content">
                             <div class="card-meta">
-                                <span><i class="fa-solid fa-route"></i> Delhi / Dehradun Start</span>
+                                <span><i class="fa-solid fa-route"></i> Pithoragarh Start</span>
                                 <span><i class="fa-solid fa-passport"></i> Cross-Border</span>
                             </div>
                             <h3 class="card-title" itemprop="name">Mt. Kailash Yatra (Via Lipulekh)</h3>
@@ -2086,7 +2094,7 @@
                                         aria-label="Itinerary — Mt. Kailash Yatra">Itinerary <i
                                             class="fa-solid fa-chevron-right"></i></a>
                                 </div>
-                                <a href="https://wa.me/917617617651?text=Namaste!%20I%20would%20like%20to%20request%20the%20detailed%20itinerary%20for%20the%20Mt.%20Kailash%20Yatra%20(Starting Point%3A%20Delhi%20/%20Dehradun).%20Please%20share%20the%20details."
+                                <a href="https://wa.me/917617617651?text=Namaste!%20I%20would%20like%20to%20request%20the%20detailed%20itinerary%20for%20the%20Mt.%20Kailash%20Yatra%20(Starting Point%3A%20Pithoragarh).%20Please%20share%20the%20details."
                                     class="btn btn-whatsapp" target="_blank"
                                     aria-label="Request Itinerary on WhatsApp for Mt. Kailash Yatra"
                                     style="padding: 10px 16px; font-size: 11px; width: 100%;">
@@ -2198,8 +2206,8 @@
                     <i class="fa-solid fa-map-location-dot"></i>
                     <div>
                         <h3>Direct Local Ground Safeguard</h3>
-                        <p>Unlike ticketing portal sites, our office is physically located at 1st Floor Above Punetha
-                            Bookstore, Simailgair Bazaar, Pithoragarh.
+                        <p>Unlike ticketing portal sites, our office is physically located at 1st Floor Above Maniram Punetha
+                            &amp; Sons, Simalgair Bazaar, Pithoragarh, Uttarakhand - 262501.
                             In case of unexpected weather, permit delays, or emergencies, we solve issues instantly on
                             the
                             spot.</p>
@@ -2261,7 +2269,7 @@
                                     </div>
                                     <div>
                                         <div class="dest-card-features">
-                                            <span class="dest-card-tag">8 Days</span>
+                                            <span class="dest-card-tag">3–6 Days</span>
                                             <span class="dest-card-tag"><i class="fa-solid fa-star"
                                                     style="color:var(--color-gold);"></i> 4.9</span>
                                             <span class="dest-card-tag">Pithoragarh Start</span>
@@ -2280,7 +2288,7 @@
                                     </div>
                                     <div>
                                         <div class="dest-card-features">
-                                            <span class="dest-card-tag">14 Days</span>
+                                            <span class="dest-card-tag">13 Days</span>
                                             <span class="dest-card-tag"><i class="fa-solid fa-star"
                                                     style="color:var(--color-gold);"></i> 5.0</span>
                                             <span class="dest-card-tag">Border Permit</span>
@@ -2299,7 +2307,7 @@
                                     </div>
                                     <div>
                                         <div class="dest-card-features">
-                                            <span class="dest-card-tag">6 Days</span>
+                                            <span class="dest-card-tag">5 Days</span>
                                             <span class="dest-card-tag"><i class="fa-solid fa-star"
                                                     style="color:var(--color-gold);"></i> 4.9</span>
                                             <span class="dest-card-tag">Frontier Culture</span>
@@ -2320,7 +2328,7 @@
                                         <div class="dest-card-features">
                                             <span class="dest-card-tag">4 Days</span>
                                             <span class="dest-card-tag"><i class="fa-solid fa-star"
-                                                    style="color:var(--color-gold);"></i> 4.8</span>
+                                                    style="color:var(--color-gold);"></i> 4.9</span>
                                             <span class="dest-card-tag">Easy to Moderate</span>
                                         </div>
                                         <div class="selected-check"><i class="fa-solid fa-check"></i></div>
@@ -2617,7 +2625,7 @@
                     and Bhotiya homestay families in Gunji, Nabi, and Dharchula, and processes all <strong>Inner Line
                         Permits (ILP)</strong> directly at the Dharchula SDM office. The team has personally guided over
                     10,000 pilgrims and trekkers across Adi Kailash, Om Parvat, Mt. Kailash, Khaliya Top, and Darma
-                    Valley since inception, with a live Google rating of 5.0&#9733; across 34 verified reviews.
+                    Valley since inception, with a live Google rating of 5.0&#9733; across <span data-google-review-count>39</span> verified reviews.
                 </p>
                 <div style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap;">
                     <a href="about" class="btn btn-secondary" style="font-size:14px;"><i
@@ -3366,7 +3374,10 @@
                         }
                     }
                     if (data.user_ratings_total) {
-                        reviewsCountEl.textContent = `${data.user_ratings_total} reviews`;
+                        if (reviewsCountEl) reviewsCountEl.textContent = `${data.user_ratings_total} reviews`;
+                        document.querySelectorAll('[data-google-review-count]').forEach(el => {
+                            el.textContent = data.user_ratings_total;
+                        });
                     }
 
                     if (data.reviews && data.reviews.length > 0) {
@@ -3501,13 +3512,14 @@
 
     </main><!-- /#main-content -->
 
+    <!-- SHARED:FOOTER:START -->
     <!-- Footer -->
     <footer>
         <div class="container footer-grid">
             <div class="footer-about">
                 <a href="/" class="footer-logo">
                     <div class="logo-icon-img-wrap">
-                        <img src="assets/images/logo-88.webp" alt="Rudraansh Yatra Logo" class="logo-icon-img"
+                        <img src="/assets/images/logo-88.webp" alt="Rudraansh Yatra Logo" class="logo-icon-img"
                             width="44" height="44" decoding="async" loading="lazy">
                     </div>
                     Rudraansh <span>Yatra</span>
@@ -3534,27 +3546,27 @@
             <div>
                 <h3>Adi Kailash Packages</h3>
                 <ul class="footer-links">
-                    <li><a href="adi-kailash">Overview &amp; All Routes</a></li>
-                    <li><a href="adi-kailash-from-pithoragarh">From Pithoragarh &#8377;18K</a></li>
-                    <li><a href="adi-kailash-from-kathgodam">From Kathgodam &#8377;30K</a></li>
-                    <li><a href="adi-kailash-from-delhi">From Delhi &#8377;35K</a></li>
-                    <li><a href="adi-kailash-patal-bhuvaneshwar">With Patal Bhuvaneshwar &#8377;22K</a></li>
-                    <li><a href="khaliya-top">Khaliya Top Trek</a></li>
-                    <li><a href="mt-kailash">Mt. Kailash Yatra</a></li>
+                    <li><a href="/adi-kailash">Overview &amp; All Routes</a></li>
+                    <li><a href="/adi-kailash-from-pithoragarh">From Pithoragarh &#8377;18K</a></li>
+                    <li><a href="/adi-kailash-from-kathgodam">From Kathgodam &#8377;30K</a></li>
+                    <li><a href="/adi-kailash-from-delhi">From Delhi &#8377;35K</a></li>
+                    <li><a href="/adi-kailash-patal-bhuvaneshwar">With Patal Bhuvaneshwar &#8377;22K</a></li>
+                    <li><a href="/khaliya-top">Khaliya Top Trek</a></li>
+                    <li><a href="/mt-kailash">Mt. Kailash Yatra</a></li>
                 </ul>
             </div>
             <div>
-                <h3>Treks & Adventures</h3>
+                <h3>Treks &amp; Adventures</h3>
                 <ul class="footer-links">
-                    <li><a href="darma-valley">Darma Valley Exploration</a></li>
+                    <li><a href="/darma-valley">Darma Valley Exploration</a></li>
                 </ul>
                 <h3 style="margin-top:24px;">Legal</h3>
                 <ul class="footer-links">
                     <li><a href="/faq">FAQ</a></li>
                     <li><a href="/contact">Contact</a></li>
-                    <li><a href="privacy-policy">Privacy Policy</a></li>
-                    <li><a href="terms-and-conditions">Terms & Conditions</a></li>
-                    <li><a href="refund-policy">Refund Policy</a></li>
+                    <li><a href="/privacy-policy">Privacy Policy</a></li>
+                    <li><a href="/terms-and-conditions">Terms &amp; Conditions</a></li>
+                    <li><a href="/refund-policy">Refund Policy</a></li>
                 </ul>
             </div>
             <div>
@@ -3566,17 +3578,17 @@
                             style="display: flex; gap: 12px; color: inherit; text-decoration: none;"
                             title="Open Rudraansh Yatra Office in Google Maps">
                             <i class="fa-solid fa-location-dot" style="margin-top: 4px; color: var(--color-gold);"></i>
-                            <span>1st Floor Above Maniram Punetha & Sons,<br>Simalgair Bazaar,
+                            <span>1st Floor Above Maniram Punetha &amp; Sons,<br>Simalgair Bazaar,
                                 Pithoragarh,<br>Uttarakhand - 262501</span>
                         </a>
                     </li>
                     <li>
                         <i class="fa-solid fa-phone"></i>
-                        <span>+91 7617617651</span>
+                        <span><a href="tel:+917617617651" aria-label="Call +91 7617617651" style="color:inherit;text-decoration:none;">+91 7617617651</a></span>
                     </li>
                     <li>
                         <i class="fa-solid fa-envelope"></i>
-                        <span>info@rudraanshyatra.com</span>
+                        <span><a href="mailto:info@rudraanshyatra.com" style="color:inherit;text-decoration:none;">info@rudraanshyatra.com</a></span>
                     </li>
                 </ul>
             </div>
@@ -3586,137 +3598,17 @@
             <div class="container">
                 <p>&copy; 2026 Rudraansh Yatra. All Rights Reserved. Managed Directly by Local Ground Experts in
                     Pithoragarh. |
-                    <a href="privacy-policy" style="text-decoration: underline; color: #F5D76E;">Privacy Policy</a> |
-                    <a href="terms-and-conditions" style="text-decoration: underline; color: #F5D76E;">Terms</a> |
-                    <a href="refund-policy" style="text-decoration: underline; color: #F5D76E;">Refund Policy</a>
+                    <a href="/privacy-policy" style="text-decoration: underline; color: #F5D76E;">Privacy Policy</a> |
+                    <a href="/terms-and-conditions" style="text-decoration: underline; color: #F5D76E;">Terms</a> |
+                    <a href="/refund-policy" style="text-decoration: underline; color: #F5D76E;">Refund Policy</a>
                 </p>
             </div>
         </div>
     </footer>
+<!-- SHARED:FOOTER:END -->
 
 
-    <script src="app.min.js?v=2.1" defer></script>
-
-    <!-- ===== On-Demand Google Translate Init (zero JS loaded on English visits until user opens selector) ===== -->
-    <div id="google_translate_element"></div>
-    <script>
-        var _gtLoading = false;
-        function loadGoogleTranslateOnce(cb) {
-            if (window.google && window.google.translate) { if (cb) cb(); return; }
-            window._gtPendingCb = cb || window._gtPendingCb;
-            if (_gtLoading) return;
-            _gtLoading = true;
-            var s = document.createElement('script');
-            s.async = true;
-            s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
-            document.body.appendChild(s);
-        }
-
-        function googleTranslateElementInit() {
-            new google.translate.TranslateElement({
-                pageLanguage: 'en',
-                includedLanguages: 'hi,bn,gu,mr,ta,kn,te,ml,pa,ne,or',
-                autoDisplay: false,
-                layout: google.translate.TranslateElement.InlineLayout.SIMPLE
-            }, 'google_translate_element');
-            if (typeof window._gtPendingCb === 'function') {
-                var fn = window._gtPendingCb;
-                window._gtPendingCb = null;
-                setTimeout(fn, 250);
-            }
-        }
-
-        function setGoogleTranslateCookie(lang) {
-            var domain = window.location.hostname;
-            var cookieVal = (lang === 'en' ? '' : '/en/' + lang);
-
-            if (lang === 'en') {
-                document.cookie = 'googtrans=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
-                document.cookie = 'googtrans=; Path=/; Domain=' + domain + '; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
-                document.cookie = 'googtrans=; Path=/; Domain=.' + domain + '; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
-            } else {
-                document.cookie = 'googtrans=' + cookieVal + '; Path=/;';
-                document.cookie = 'googtrans=' + cookieVal + '; Path=/; Domain=' + domain + ';';
-                document.cookie = 'googtrans=' + cookieVal + '; Path=/; Domain=.' + domain + ';';
-            }
-        }
-
-        function applyGoogleTranslateSelect(langCode) {
-            var selectEl = document.querySelector('.goog-te-combo') || document.querySelector('#google_translate_element select');
-            if (selectEl) {
-                selectEl.value = (langCode === 'en' ? '' : langCode);
-                selectEl.dispatchEvent(new Event('change', { bubbles: true }));
-                selectEl.dispatchEvent(new Event('input', { bubbles: true }));
-                return true;
-            }
-            return false;
-        }
-
-        function rudraSetLanguage(langCode) {
-            setGoogleTranslateCookie(langCode);
-            try { localStorage.setItem('ry_lang', langCode); } catch (e) { }
-
-            // Update UI state
-            document.querySelectorAll('.lang-option').forEach(function (el) {
-                el.classList.toggle('active', el.dataset.lang === langCode);
-            });
-            var chosen = document.querySelector('.lang-option[data-lang="' + langCode + '"]');
-            var btnLabel = document.querySelector('.lang-selector-btn .lang-label');
-            if (chosen && btnLabel) {
-                btnLabel.textContent = chosen.dataset.name || 'Language';
-            }
-            document.getElementById('langSelectorWrap')?.classList.remove('open');
-
-            if (!applyGoogleTranslateSelect(langCode)) {
-                loadGoogleTranslateOnce(function () {
-                    if (!applyGoogleTranslateSelect(langCode)) {
-                        window.location.reload();
-                    }
-                });
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', function () {
-            var wrap = document.getElementById('langSelectorWrap');
-            var btn = document.querySelector('.lang-selector-btn');
-            if (wrap && btn) {
-                btn.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    wrap.classList.toggle('open');
-                    loadGoogleTranslateOnce();
-                });
-                document.addEventListener('click', function (e) {
-                    if (!wrap.contains(e.target)) {
-                        wrap.classList.remove('open');
-                    }
-                });
-                wrap.querySelector('.lang-dropdown')?.addEventListener('click', function (e) {
-                    e.stopPropagation();
-                });
-            }
-
-            // Restore saved language on load & load widget only if non-English is active
-            try {
-                var saved = localStorage.getItem('ry_lang');
-                var hasGoogCookie = /googtrans=\/en\/[a-z]+/i.test(document.cookie);
-                if ((saved && saved !== 'en') || hasGoogCookie) {
-                    if (saved && saved !== 'en') {
-                        var chosen = document.querySelector('.lang-option[data-lang="' + saved + '"]');
-                        var btnLabel = document.querySelector('.lang-selector-btn .lang-label');
-                        if (chosen && btnLabel) {
-                            btnLabel.textContent = chosen.dataset.name || 'Language';
-                        }
-                        document.querySelectorAll('.lang-option').forEach(function (el) {
-                            el.classList.toggle('active', el.dataset.lang === saved);
-                        });
-                    }
-                    loadGoogleTranslateOnce();
-                }
-            } catch (e) { }
-        });
-    </script>
-    <!-- ===== End On-Demand Google Translate ===== -->
+    <script src="/app.min.js?v=2.2" defer></script>
     <script>
         // Show summary bar when user starts interacting
         function showSummaryBar() {
