@@ -257,6 +257,52 @@
             .mob-btn-save { background: var(--gold); color: #000; }
         }
     </style>
+
+  <style id="ry-unslop-lead-details">
+    :root {
+      --bg-body: #0b0d14 !important;
+      --bg-card: #11141c !important;
+      --bg-card-alt: #161a24 !important;
+      --bg-input: #1a1e28 !important;
+      --border: rgba(238, 240, 245, 0.085) !important;
+      --border-gold: rgba(212, 175, 55, 0.35) !important;
+      --text-main: #eef0f5 !important;
+      --text-sub: #9ba1b4 !important;
+      --text-muted: #646b80 !important;
+      --gold: #d4af37 !important;
+      --gold-hover: #dfc054 !important;
+    }
+    body {
+      background: #0b0d14 !important;
+      font-family: 'Plus Jakarta Sans', sans-serif !important;
+      color: #eef0f5 !important;
+      font-variant-numeric: tabular-nums;
+    }
+    .card {
+      background: #11141c !important;
+      border: 1px solid rgba(238, 240, 245, 0.085) !important;
+      box-shadow: none !important;
+    }
+    .form-label {
+      text-transform: none !important;
+      letter-spacing: 0 !important;
+      font-size: 12px !important;
+      font-weight: 500 !important;
+      color: #9ba1b4 !important;
+    }
+    .btn, .btn-full {
+      font-weight: 600 !important;
+      border-radius: 6px !important;
+    }
+    #client-notes-card {
+      background: #11141c !important;
+      background-image: none !important;
+      border-left: 3px solid #d4af37 !important;
+    }
+    .nav-title { font-weight: 600 !important; }
+    .profile-name { font-weight: 600 !important; }
+  </style>
+  
 </head>
 
 <body>
@@ -334,16 +380,16 @@
                         <div class="form-group">
                             <label class="form-label">Lead Status</label>
                             <select id="property-status" class="form-control" onchange="saveAllLeadProperties()">
-                                <option value="New">✨ New</option>
-                                <option value="Answered">📞 Answered</option>
+                                <option value="New">New</option>
+                                <option value="Answered">Answered</option>
                                 <option value="Busy">⏳ Busy</option>
-                                <option value="Incorrect Number">🚫 Incorrect Number</option>
-                                <option value="Follow up required">🔁 Follow up required</option>
-                                <option value="Not Answered">🔇 Not Answered</option>
-                                <option value="No. not reachable">📴 No. not reachable</option>
-                                <option value="Lost">❌ Lost</option>
-                                <option value="Switch Off">🔴 Switch Off</option>
-                                <option value="Kailash Mansarovar Yatra">🏔️ Kailash Mansarovar Yatra</option>
+                                <option value="Incorrect Number">Incorrect Number</option>
+                                <option value="Follow up required">Follow up required</option>
+                                <option value="Not Answered">Not Answered</option>
+                                <option value="No. not reachable">No. not reachable</option>
+                                <option value="Lost">Lost</option>
+                                <option value="Switch Off">Switch Off</option>
+                                <option value="Kailash Mansarovar Yatra">Kailash Mansarovar Yatra</option>
                                 <option value="Postpone">⏳ Postpone</option>
                             </select>
                         </div>
@@ -364,14 +410,14 @@
                         <div class="form-group">
                             <label class="form-label">Final Status</label>
                             <select id="property-final-status" class="form-control" onchange="saveAllLeadProperties()">
-                                <option value="">🔘 None</option>
-                                <option value="Booking confirmed">🎉 Booking confirmed</option>
-                                <option value="Booked elsewhere">🏢 Booked elsewhere</option>
+                                <option value="">None</option>
+                                <option value="Booking confirmed">Booking confirmed</option>
+                                <option value="Booked elsewhere">Booked elsewhere</option>
                                 <option value="Postpone">⏳ Postpone</option>
-                                <option value="Follow Up">🔁 Follow Up</option>
-                                <option value="Kailash Mansarovar Yatra">🏔️ Kailash Mansarovar Yatra</option>
-                                <option value="Not Interested">🚫 Not Interested</option>
-                                <option value="Lost lead">🗑️ Lost lead</option>
+                                <option value="Follow Up">Follow Up</option>
+                                <option value="Kailash Mansarovar Yatra">Kailash Mansarovar Yatra</option>
+                                <option value="Not Interested">Not Interested</option>
+                                <option value="Lost lead">Lost lead</option>
                             </select>
                         </div>
                         <div class="form-group">
@@ -497,7 +543,7 @@
                     <label class="form-label">Priority</label>
                     <select id="lead-reminder-priority" class="form-control">
                         <option value="Normal">Normal</option>
-                        <option value="High">🔥 High</option>
+                        <option value="High">High</option>
                         <option value="Low">Low</option>
                     </select>
                 </div>
