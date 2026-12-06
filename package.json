@@ -8,6 +8,8 @@
     "test": "node scripts/verify-assets.js",
     "verify-treks": "node scripts/verify-treks-sync.js",
     "sync-treks": "node scripts/sync-treks.js",
+    "sync-metadata": "node scripts/sync-metadata.js",
+    "verify-metadata": "node scripts/verify-metadata.js",
     "sync-layout": "node scripts/sync-components.js"
   },
   "dependencies": {

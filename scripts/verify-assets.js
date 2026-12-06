@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { verifyTreksSync } = require('./verify-treks-sync');
+const { verifyMetadata } = require('./verify-metadata');
 
 let errors = 0;
 
@@ -169,6 +170,9 @@ if (!fs.existsSync(canonicalHeaderPath) || !fs.existsSync(canonicalFooterPath)) 
 
 console.log('\n--- 5. Verifying Canonical data/treks.json & Zero Drift ---');
 errors += verifyTreksSync({ pass, fail });
+
+console.log('\n--- 6. Verifying Metadata, Titles, H1s, Year Policy & Modified Time ---');
+errors += verifyMetadata({ pass, fail });
 
 console.log('\n----------------------------------------');
 if (errors === 0) {

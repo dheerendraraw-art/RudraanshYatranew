@@ -32,7 +32,6 @@
     <meta property="og:image" content="https://rudraanshyatra.com/assets/images/adi-kailash-parvat.webp">
     <meta property="og:locale" content="en_IN">
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
-    <meta name="keywords" content="adi kailash yatra from delhi, adi kailash package delhi, om parvat yatra from delhi, adi kailash yatra 2027 delhi, adi kailash yatra cost from delhi">
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -503,7 +502,393 @@
             letter-spacing: 1px;
             text-transform: uppercase;
             padding: 6px 10px 8px;
-            border-bo
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 6px;
+        }
+
+        .lang-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            color: #e2e8f0;
+            font-size: 13px;
+            font-weight: 500;
+            user-select: none;
+        }
+
+        .lang-option:hover {
+            background: rgba(179, 75, 38, 0.18);
+            color: #E89D72;
+        }
+
+        .lang-option.active {
+            background: rgba(179, 75, 38, 0.25);
+            color: #E89D72;
+            font-weight: 700;
+        }
+
+        .lang-option .lang-native {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-left: 8px;
+        }
+
+        .lang-option.active .lang-native {
+            color: #B34B26;
+            font-weight: 700;
+        }
+
+        @media (max-width: 768px) {
+            .lang-selector-btn .lang-label {
+                display: none;
+            }
+            .lang-selector-btn {
+                padding: 5px 8px;
+            }
+            .lang-dropdown {
+                right: -10px;
+                min-width: 190px;
+            }
+        }
+
+        /* ============================================================
+           Fixed Departure Dates 2027 — Compact Modern Redesign
+           ============================================================ */
+        .dates-schedule-box {
+            background: #FFFFFF;
+            border: 1.5px solid rgba(179, 75, 38, 0.35);
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(23, 35, 43, 0.05);
+            overflow: hidden;
+            margin-bottom: 24px;
+            scroll-margin-top: 90px;
+        }
+
+        .dates-header-banner {
+            background: linear-gradient(135deg, #17232B 0%, #152B4D 100%);
+            padding: 12px 18px;
+            color: #FFFFFF;
+            border-bottom: 2px solid var(--color-gold);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .dates-header-banner-left {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .dates-header-title {
+            font-family: var(--font-serif);
+            font-size: clamp(16px, 2.2vw, 20px);
+            color: #FFFFFF;
+            margin: 0;
+            line-height: 1.25;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dates-header-title i {
+            color: var(--color-gold);
+            font-size: 15px;
+        }
+
+        .dates-header-subtitle {
+            color: rgba(255, 255, 255, 0.82);
+            font-size: 12px;
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        .dates-urgency-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(179, 75, 38, 0.15);
+            border: 1px solid rgba(179, 75, 38, 0.45);
+            color: var(--color-gold);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .dates-table-container {
+            padding: 12px 16px 8px;
+        }
+
+        .dates-table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 8px;
+            border: 1px solid #E2E8F0;
+        }
+
+        .dates-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: var(--font-sans);
+            background: #FFFFFF;
+            table-layout: auto;
+        }
+
+        .dates-table thead th {
+            background: linear-gradient(135deg, #5E4306 0%, #963B1B 100%);
+            color: #FFFFFF;
+            font-size: 11.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 9px 12px;
+            text-align: left;
+            border-bottom: 2px solid #996515;
+            white-space: nowrap;
+        }
+
+        .dates-table thead th.col-th-month {
+            width: 22%;
+            min-width: 135px;
+        }
+
+        .dates-table thead th.col-th-dates {
+            width: 52%;
+            min-width: 280px;
+        }
+
+        .dates-table thead th.col-th-status {
+            width: 13%;
+            text-align: center;
+        }
+
+        .dates-table thead th.col-th-action {
+            width: 13%;
+            text-align: right;
+        }
+
+        .dates-table tbody tr {
+            border-bottom: 1px solid #E2E8F0;
+            transition: background 0.15s ease;
+        }
+
+        .dates-table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .dates-table tbody td {
+            padding: 10px 12px;
+            font-size: 13.5px;
+            color: #1E293B;
+            vertical-align: middle;
+        }
+
+        .dates-table tbody td.col-month {
+            vertical-align: middle;
+        }
+
+        .col-month-title {
+            display: block;
+            font-weight: 800;
+            font-size: 14px;
+            color: #C5221F;
+            line-height: 1.25;
+        }
+
+        .col-month-title.closing {
+            color: #1E6B47;
+        }
+
+        .col-hub-sub {
+            display: block;
+            font-size: 11px;
+            color: #64748B;
+            font-weight: 600;
+            margin-top: 3px;
+        }
+
+        .col-hub-sub i {
+            color: var(--color-gold-dark);
+            font-size: 9.5px;
+        }
+
+        .dates-table tbody td.col-dates {
+            font-weight: 600;
+        }
+
+        .dates-table tbody td.col-status {
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .dates-table tbody td.col-action {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .dates-table tr.row-active:hover {
+            background: #F6F3EC;
+        }
+
+        /* Status Badges */
+        .status-pill {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .status-pill.soldout {
+            background: #C5221F;
+            color: #FFFFFF;
+        }
+
+        .status-pill.available {
+            background: #0369A1;
+            color: #FFFFFF;
+        }
+
+        .status-pill.limited {
+            background: #1E6B47;
+            color: #FFFFFF;
+        }
+
+        /* Date Chips (Horizontal Flow) */
+        .dates-chip-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px 8px;
+            align-items: center;
+        }
+
+        .date-chip {
+            background: #F1F5F9;
+            border: 1px solid #CBD5E1;
+            color: #17232B;
+            min-height: 30px; padding: 6px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            text-decoration: none;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .date-chip i {
+            font-size: 9.5px;
+            color: var(--color-gold-dark);
+        }
+
+        .date-chip:hover {
+            background: #F8ECE6;
+            border-color: #963B1B;
+            color: #713F12;
+            transform: translateY(-1px);
+        }
+
+        .closing-badge-tag {
+            font-size: 11px;
+            color: #1E6B47;
+            font-weight: 700;
+            margin-left: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        /* Book Button */
+        .btn-book-batch {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #1E3A34;
+            color: #FFFFFF;
+            min-height: 36px; padding: 8px 12px;
+            border-radius: 5px;
+            font-size: 11.5px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.15s ease;
+            box-shadow: 0 1px 4px rgba(37, 211, 102, 0.25);
+        }
+
+        .btn-book-batch:hover {
+            background: #0F5C2C;
+            color: #FFFFFF;
+            transform: translateY(-1px);
+        }
+
+        /* Past Batches Social Proof Strip */
+        .dates-soldout-strip {
+            margin-top: 8px;
+            padding: 7px 12px;
+            background: #F6F3EC;
+            border: 1px dashed #CBD5E1;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .dates-soldout-strip .soldout-tag {
+            background: #B91C1C;
+            color: #FFFFFF;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Footer Call Strip */
+        .dates-footer-cta {
+            background: #FAFAFA;
+            border-top: 1px solid #E2E8F0;
+            padding: 9px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 12.5px;
+        }
+
+        .dates-footer-cta .call-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #334155;
+            font-size: 12.5px;
+        }
+
+        .dates-footer-cta .call-info strong {
+            color: var(--color-gold-dark);
+        }
+
+    </style>
+    <!-- ===== End Language Selector CSS ===== -->
+
     <!-- ============================================================
          SEO / GEO / AEO / AIO Enhancements — adi-kailash-from-delhi
          ============================================================ -->
@@ -535,7 +920,6 @@
     <meta name="twitter:image:alt" content="Adi Kailash sacred peak — Delhi tour package, Pithoragarh, Uttarakhand">
 
     <!-- Expanded Keywords -->
-    <meta name="keywords" content="Adi Kailash Yatra from Delhi 2027, adi kailash package delhi, om parvat yatra from delhi, adi kailash tour delhi ncr, adi kailash yatra cost from delhi, chhota kailash yatra from delhi, adi kailash 6 days delhi, door to door adi kailash yatra, adi kailash delhi package price, inner line permit adi kailash delhi, jyolingkong yatra delhi, nabidhang om parvat delhi, delhi to pithoragarh adi kailash, adi kailash yatra noida gurgaon faridabad">
 
     <!-- GEO Meta -->
     <meta name="geo.region" content="IN-DL">
@@ -885,393 +1269,6 @@
   }
 }
     </script>
-
-ttom: 1px solid rgba(255, 255, 255, 0.1);
-            margin-bottom: 6px;
-        }
-
-        .lang-option {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 8px 12px;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            color: #e2e8f0;
-            font-size: 13px;
-            font-weight: 500;
-            user-select: none;
-        }
-
-        .lang-option:hover {
-            background: rgba(179, 75, 38, 0.18);
-            color: #E89D72;
-        }
-
-        .lang-option.active {
-            background: rgba(179, 75, 38, 0.25);
-            color: #E89D72;
-            font-weight: 700;
-        }
-
-        .lang-option .lang-native {
-            font-size: 12px;
-            color: #94a3b8;
-            margin-left: 8px;
-        }
-
-        .lang-option.active .lang-native {
-            color: #B34B26;
-            font-weight: 700;
-        }
-
-        @media (max-width: 768px) {
-            .lang-selector-btn .lang-label {
-                display: none;
-            }
-            .lang-selector-btn {
-                padding: 5px 8px;
-            }
-            .lang-dropdown {
-                right: -10px;
-                min-width: 190px;
-            }
-        }
-
-        /* ============================================================
-           Fixed Departure Dates 2026 — Compact Modern Redesign
-           ============================================================ */
-        .dates-schedule-box {
-            background: #FFFFFF;
-            border: 1.5px solid rgba(179, 75, 38, 0.35);
-            border-radius: 12px;
-            box-shadow: 0 4px 16px rgba(23, 35, 43, 0.05);
-            overflow: hidden;
-            margin-bottom: 24px;
-            scroll-margin-top: 90px;
-        }
-
-        .dates-header-banner {
-            background: linear-gradient(135deg, #17232B 0%, #152B4D 100%);
-            padding: 12px 18px;
-            color: #FFFFFF;
-            border-bottom: 2px solid var(--color-gold);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .dates-header-banner-left {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-
-        .dates-header-title {
-            font-family: var(--font-serif);
-            font-size: clamp(16px, 2.2vw, 20px);
-            color: #FFFFFF;
-            margin: 0;
-            line-height: 1.25;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .dates-header-title i {
-            color: var(--color-gold);
-            font-size: 15px;
-        }
-
-        .dates-header-subtitle {
-            color: rgba(255, 255, 255, 0.82);
-            font-size: 12px;
-            margin: 0;
-            line-height: 1.4;
-        }
-
-        .dates-urgency-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            background: rgba(179, 75, 38, 0.15);
-            border: 1px solid rgba(179, 75, 38, 0.45);
-            color: var(--color-gold);
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            white-space: nowrap;
-        }
-
-        .dates-table-container {
-            padding: 12px 16px 8px;
-        }
-
-        .dates-table-responsive {
-            width: 100%;
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-            border-radius: 8px;
-            border: 1px solid #E2E8F0;
-        }
-
-        .dates-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-family: var(--font-sans);
-            background: #FFFFFF;
-            table-layout: auto;
-        }
-
-        .dates-table thead th {
-            background: linear-gradient(135deg, #5E4306 0%, #963B1B 100%);
-            color: #FFFFFF;
-            font-size: 11.5px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            padding: 9px 12px;
-            text-align: left;
-            border-bottom: 2px solid #996515;
-            white-space: nowrap;
-        }
-
-        .dates-table thead th.col-th-month {
-            width: 22%;
-            min-width: 135px;
-        }
-
-        .dates-table thead th.col-th-dates {
-            width: 52%;
-            min-width: 280px;
-        }
-
-        .dates-table thead th.col-th-status {
-            width: 13%;
-            text-align: center;
-        }
-
-        .dates-table thead th.col-th-action {
-            width: 13%;
-            text-align: right;
-        }
-
-        .dates-table tbody tr {
-            border-bottom: 1px solid #E2E8F0;
-            transition: background 0.15s ease;
-        }
-
-        .dates-table tbody tr:last-child {
-            border-bottom: none;
-        }
-
-        .dates-table tbody td {
-            padding: 10px 12px;
-            font-size: 13.5px;
-            color: #1E293B;
-            vertical-align: middle;
-        }
-
-        .dates-table tbody td.col-month {
-            vertical-align: middle;
-        }
-
-        .col-month-title {
-            display: block;
-            font-weight: 800;
-            font-size: 14px;
-            color: #C5221F;
-            line-height: 1.25;
-        }
-
-        .col-month-title.closing {
-            color: #1E6B47;
-        }
-
-        .col-hub-sub {
-            display: block;
-            font-size: 11px;
-            color: #64748B;
-            font-weight: 600;
-            margin-top: 3px;
-        }
-
-        .col-hub-sub i {
-            color: var(--color-gold-dark);
-            font-size: 9.5px;
-        }
-
-        .dates-table tbody td.col-dates {
-            font-weight: 600;
-        }
-
-        .dates-table tbody td.col-status {
-            text-align: center;
-            white-space: nowrap;
-        }
-
-        .dates-table tbody td.col-action {
-            text-align: right;
-            white-space: nowrap;
-        }
-
-        .dates-table tr.row-active:hover {
-            background: #F6F3EC;
-        }
-
-        /* Status Badges */
-        .status-pill {
-            display: inline-block;
-            padding: 3px 9px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-        }
-
-        .status-pill.soldout {
-            background: #C5221F;
-            color: #FFFFFF;
-        }
-
-        .status-pill.available {
-            background: #0369A1;
-            color: #FFFFFF;
-        }
-
-        .status-pill.limited {
-            background: #1E6B47;
-            color: #FFFFFF;
-        }
-
-        /* Date Chips (Horizontal Flow) */
-        .dates-chip-wrap {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 7px 8px;
-            align-items: center;
-        }
-
-        .date-chip {
-            background: #F1F5F9;
-            border: 1px solid #CBD5E1;
-            color: #17232B;
-            min-height: 30px; padding: 6px 10px;
-            border-radius: 5px;
-            font-size: 12px;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            text-decoration: none;
-            transition: all 0.15s ease;
-            white-space: nowrap;
-        }
-
-        .date-chip i {
-            font-size: 9.5px;
-            color: var(--color-gold-dark);
-        }
-
-        .date-chip:hover {
-            background: #F8ECE6;
-            border-color: #963B1B;
-            color: #713F12;
-            transform: translateY(-1px);
-        }
-
-        .closing-badge-tag {
-            font-size: 11px;
-            color: #1E6B47;
-            font-weight: 700;
-            margin-left: 4px;
-            display: inline-flex;
-            align-items: center;
-            gap: 3px;
-        }
-
-        /* Book Button */
-        .btn-book-batch {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            background: #1E3A34;
-            color: #FFFFFF;
-            min-height: 36px; padding: 8px 12px;
-            border-radius: 5px;
-            font-size: 11.5px;
-            font-weight: 700;
-            text-decoration: none;
-            transition: all 0.15s ease;
-            box-shadow: 0 1px 4px rgba(37, 211, 102, 0.25);
-        }
-
-        .btn-book-batch:hover {
-            background: #0F5C2C;
-            color: #FFFFFF;
-            transform: translateY(-1px);
-        }
-
-        /* Past Batches Social Proof Strip */
-        .dates-soldout-strip {
-            margin-top: 8px;
-            padding: 7px 12px;
-            background: #F6F3EC;
-            border: 1px dashed #CBD5E1;
-            border-radius: 6px;
-            font-size: 12px;
-            color: #475569;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .dates-soldout-strip .soldout-tag {
-            background: #B91C1C;
-            color: #FFFFFF;
-            font-size: 10px;
-            font-weight: 800;
-            padding: 2px 6px;
-            border-radius: 4px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        /* Footer Call Strip */
-        .dates-footer-cta {
-            background: #FAFAFA;
-            border-top: 1px solid #E2E8F0;
-            padding: 9px 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px;
-            font-size: 12.5px;
-        }
-
-        .dates-footer-cta .call-info {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            color: #334155;
-            font-size: 12.5px;
-        }
-
-        .dates-footer-cta .call-info strong {
-            color: var(--color-gold-dark);
-        }
-
-    </style>
-    <!-- ===== End Language Selector CSS ===== -->
 
     <script type="application/ld+json">
     {"@context":"https://schema.org","@graph":[{"@type":"TouristTrip","@id":"https://rudraanshyatra.com/adi-kailash-from-delhi#tour","name":"Adi Kailash Yatra from Delhi — 6 Days / 5 Nights","description":"Complete Adi Kailash and Om Parvat Yatra from Delhi in 6 days and 5 nights. Starting from Rs.35,000 per person. Includes pickup from Delhi, ILP, 4x4 Bolero, Rung homestay, meals, Jageshwar Dham, Kainchi Dham on return. Direct local ground operator.","image":"https://rudraanshyatra.com/assets/images/adi-kailash-hero.webp","touristType":["Spiritual Pilgrims","Family Groups","Senior Citizens"],"offers":{"@type":"Offer","url":"https://rudraanshyatra.com/adi-kailash-from-delhi","price":"35000","priceCurrency":"INR","availability":"https://schema.org/InStock","validFrom":"2027-05-15","validThrough":"2027-11-15"},"provider":{"@id":"https://rudraanshyatra.com/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rudraanshyatra.com/"},{"@type":"ListItem","position":2,"name":"Adi Kailash Yatra","item":"https://rudraanshyatra.com/adi-kailash"},{"@type":"ListItem","position":3,"name":"From Delhi (6D)","item":"https://rudraanshyatra.com/adi-kailash-from-delhi"}]}]}
@@ -2250,7 +2247,7 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
 
         <div class="footer-bottom">
             <div class="container">
-                <p>&copy; 2026 Rudraansh Yatra. All Rights Reserved. Managed Directly by Local Ground Experts in
+                <p>&copy; 2027 Rudraansh Yatra. All Rights Reserved. Managed Directly by Local Ground Experts in
                     Pithoragarh. |
                     <a href="/privacy-policy" style="text-decoration: underline; color: #E89D72;">Privacy Policy</a> |
                     <a href="/terms-and-conditions" style="text-decoration: underline; color: #E89D72;">Terms</a> |

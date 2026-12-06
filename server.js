@@ -39,6 +39,7 @@ const multer = require('multer');
 const compression = require('compression');
 const rateLimit = require('express-rate-limit');
 const { getBlogEnhancement } = require('./blog-enhancers');
+const { computeLatestContentTimestamp } = require('./lib/metadata-sync');
 
 // Rate limiter for admin login — max 10 failed attempts per IP per 15 minutes
 const adminLoginLimiter = rateLimit({
@@ -726,6 +727,19 @@ app.get('/', async (req, res) => {
 
         // Replace with regex to handle different OS line endings safely
         indexHtml = indexHtml.replace(/<!-- Blogs Section -->\s*<section id="homepage-blogs"[^>]*>[\s\S]*?<\/section>/i, replacement);
+        const latestContent = computeLatestContentTimestamp(
+            __dirname,
+            dbBlogs.map((b) => b.updated_at || b.date_modified || b.created_at).filter(Boolean)
+        );
+        indexHtml = indexHtml
+            .replace(
+                /(<meta\b[^>]*\bproperty=["']article:modified_time["'][^>]*\bcontent=["'])[^"']*(["'][^>]*>)/i,
+                `$1${latestContent.iso}$2`
+            )
+            .replace(
+                /("@type"\s*:\s*"WebPage"[\s\S]*?"dateModified"\s*:\s*")[^"]*(")/,
+                `$1${latestContent.iso}$2`
+            );
         indexHtml = applySharedLayout(indexHtml, '/');
 
         res.send(indexHtml);
@@ -798,6 +812,13 @@ app.get('/blog/:slug', async (req, res) => {
     }
 
     try {
+        // Prefer curated static ./blog/<slug>.html when present so live traffic reflects audited repo files
+        const blogRootDir = path.resolve(__dirname, 'blog');
+        const staticFilePath = path.resolve(blogRootDir, `${targetSlug}.html`);
+        if (staticFilePath.startsWith(blogRootDir + path.sep) && fs.existsSync(staticFilePath)) {
+            return res.sendFile(staticFilePath);
+        }
+
         let blog = null;
         let adjacentBlogsHtml = '';
 
