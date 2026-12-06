@@ -633,22 +633,52 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 7. Book Your Trip triggers are wired by initializeDiscountPopup() to the single shared discount modal
 
-    // 8. Add Announcement Bar
-    const announcementHtml = `
-        <div class="announcement-bar">
-            <div class="announcement-marquee">
-                <span>🔥 NOW BOOKING: Adi Kailash & Om Parvat Yatra 2027! Secure Your Seats Today. 🔥</span>
-                <span>🔥 NOW BOOKING: Adi Kailash & Om Parvat Yatra 2027! Secure Your Seats Today. 🔥</span>
-                <span>🔥 NOW BOOKING: Adi Kailash & Om Parvat Yatra 2027! Secure Your Seats Today. 🔥</span>
-                <span>🔥 NOW BOOKING: Adi Kailash & Om Parvat Yatra 2027! Secure Your Seats Today. 🔥</span>
-            </div>
-        </div>
-    `;
-    document.body.insertAdjacentHTML('afterbegin', announcementHtml);
+    // 8. Add Calm Dismissible 2027 Yatra Bulletin Banner
+    (function inject2027Bulletin() {
+        const curPath = (window.location.pathname || '').toLowerCase();
+        if (curPath.includes('admin') || curPath.includes('lead-details')) return;
+        let dismissed = false;
+        try { dismissed = sessionStorage.getItem('ry2027BulletinDismissed') === '1'; } catch (e) {}
+        if (dismissed || document.getElementById('ry-2027-bulletin')) return;
+
+        const bar = document.createElement('div');
+        bar.id = 'ry-2027-bulletin';
+        bar.className = 'ry-2027-bulletin';
+        bar.setAttribute('role', 'region');
+        bar.setAttribute('aria-label', '2027 Yatra Season Bulletin');
+        bar.innerHTML =
+            '<div class="ry-2027-bulletin-inner">' +
+            '  <span class="ry-bulletin-dot" aria-hidden="true"></span>' +
+            '  <span class="ry-bulletin-copy ry-bulletin-copy-full"><strong>2027 Yatra Bulletin</strong> — Adi Kailash &amp; Om Parvat registrations open for May–June &amp; Sept–Oct batches</span>' +
+            '  <span class="ry-bulletin-copy ry-bulletin-copy-short"><strong>2027 Yatra Open</strong></span>' +
+            '  <button type="button" class="ry-bulletin-cta" id="ry-bulletin-offer-btn">Claim 10% Direct Offer &rarr;</button>' +
+            '</div>' +
+            '<button type="button" class="ry-bulletin-close" id="ry-bulletin-close-btn" aria-label="Dismiss 2027 Yatra Bulletin">&times;</button>';
+        document.body.insertBefore(bar, document.body.firstChild);
+
+        const closeBtn = document.getElementById('ry-bulletin-close-btn');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => {
+                bar.remove();
+                try { sessionStorage.setItem('ry2027BulletinDismissed', '1'); } catch (e) {}
+            });
+        }
+    })();
 
     // 9. Load Dynamic Shared Discount Modal
     injectDialogs();
     initializeDiscountPopup();
+
+    // 10. Editorial Layout Polish (section order & sidebar portrait image framing)
+    const cancelEl = document.getElementById('cancellation-policy');
+    const ctaEl = document.querySelector('.cta-section, .cta-yatra-banner');
+    if (cancelEl && ctaEl && (cancelEl.compareDocumentPosition(ctaEl) & Node.DOCUMENT_POSITION_PRECEDING)) {
+        ctaEl.parentNode.insertBefore(cancelEl, ctaEl);
+    }
+    document.querySelectorAll('.tour-grid > div:last-child .blog-card img, .tour-sidebar img[src*="road-closed"]').forEach((img) => {
+        img.style.height = '148px';
+        img.style.objectFit = 'cover';
+    });
 
 
 
@@ -971,10 +1001,10 @@ function initializeDiscountPopup() {
         modal.classList.add('active');
     };
 
-    // Wire navbar CTA, banner CTA, and any declarative modal triggers cleanly
+    // Wire navbar CTA, banner CTA, bulletin CTA, and declarative modal triggers cleanly
     const navBtn = document.getElementById('custom-trip-btn');
     if (navBtn) {
-        navBtn.innerHTML = 'Book Your Trip <i class="fa-solid fa-calendar-check"></i>';
+        navBtn.textContent = 'Plan Your Trip';
         navBtn.addEventListener('click', (e) => {
             e.preventDefault();
             openDiscountModal();
@@ -983,8 +1013,17 @@ function initializeDiscountPopup() {
 
     const bannerBtn = document.getElementById('banner-custom-trip-btn');
     if (bannerBtn) {
-        bannerBtn.innerHTML = 'Book Your Trip Now <i class="fa-solid fa-arrow-right"></i>';
+        bannerBtn.textContent = 'Plan Your Trip';
         bannerBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            openDiscountModal();
+        });
+    }
+
+    const bulletinOfferBtn = document.getElementById('ry-bulletin-offer-btn');
+    if (bulletinOfferBtn && bulletinOfferBtn.dataset.bound !== 'true') {
+        bulletinOfferBtn.dataset.bound = 'true';
+        bulletinOfferBtn.addEventListener('click', (e) => {
             e.preventDefault();
             openDiscountModal();
         });
@@ -1001,7 +1040,7 @@ function initializeDiscountPopup() {
     if (phoneInput) phoneInput.addEventListener('input', updateSplitUI);
     updateSplitUI();
 
-    // Auto-show once per session after 10 seconds (skip auto-popup on checkout page)
+    // Auto-show once per session after 4.5 seconds (skip auto-popup on checkout page)
     const isPaymentCheckoutPage = window.location.pathname.toLowerCase().includes('payment');
     if (!isPaymentCheckoutPage && !sessionStorage.getItem('discountPopupShown')) {
         autoPopupTimer = setTimeout(() => {
@@ -1009,7 +1048,7 @@ function initializeDiscountPopup() {
                 modal.classList.add('active');
                 sessionStorage.setItem('discountPopupShown', 'true');
             }
-        }, 10000);
+        }, 4500);
     }
 
     // Close controls (button, overlay backdrop, Escape key)

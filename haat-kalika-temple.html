@@ -274,11 +274,11 @@
     .place-content-grid{display:grid;grid-template-columns:1fr 340px;gap:40px;align-items:start;margin-top:40px}
     @media(max-width:992px){.place-content-grid{grid-template-columns:1fr}}
     .place-facts-table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--glass-border);border-radius:10px;overflow:hidden;margin:20px 0}
-    .place-facts-table tr:nth-child(even){background:rgba(212,175,55,.04)}
-    .place-facts-table td{padding:11px 16px;font-size:13.5px;border-top:1px solid rgba(10,25,47,.06)}
+    .place-facts-table tr:nth-child(even){background:rgba(179, 75, 38,.04)}
+    .place-facts-table td{padding:11px 16px;font-size:13.5px;border-top:1px solid rgba(23, 35, 43,.06)}
     .place-facts-table td:first-child{font-weight:700;color:var(--color-primary);white-space:nowrap;width:38%}
     .place-section{margin-bottom:32px}
-    .place-section h2{font-family:var(--font-serif);font-size:22px;color:var(--color-primary);margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid rgba(212,175,55,.25)}
+    .place-section h2{font-family:var(--font-serif);font-size:22px;color:var(--color-primary);margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid rgba(179, 75, 38,.25)}
     .place-section p{color:var(--color-text-secondary);font-size:15px;line-height:1.8;margin-bottom:12px}
     .faq-accordion{margin-top:8px}
     .faq-item{border:1px solid var(--glass-border);border-radius:10px;margin-bottom:10px;overflow:hidden}
@@ -286,14 +286,15 @@
     .faq-answer{padding:14px 18px;background:#fff;font-size:14px;color:var(--color-text-secondary);line-height:1.7;border-top:1px solid var(--glass-border);display:none}
     .faq-item.open .faq-answer{display:block}
     .faq-item.open .faq-question i{transform:rotate(180deg)}
-    .sidebar-place-widget{background:linear-gradient(145deg,var(--color-primary),#0d2244);border-radius:16px;padding:24px;color:#fff;position:sticky;top:96px}
+    .sidebar-place-widget{background:linear-gradient(145deg,var(--color-primary),#20303B);border-radius:16px;padding:24px;color:#fff;position:sticky;top:96px}
     .related-place-card{display:flex;align-items:center;gap:12px;padding:10px;border-radius:8px;text-decoration:none;color:#fff;background:rgba(255,255,255,.05);margin-bottom:8px;transition:var(--transition-smooth);font-size:13px}
-    .related-place-card:hover{background:rgba(212,175,55,.2);transform:translateX(4px)}
+    .related-place-card:hover{background:rgba(179, 75, 38,.2);transform:translateX(4px)}
     .related-place-card img{width:52px;height:38px;object-fit:cover;border-radius:4px}
-    .cta-yatra-banner{background:linear-gradient(135deg,rgba(212,175,55,.12),rgba(10,25,47,.05));border:1.5px solid rgba(212,175,55,.3);border-radius:14px;padding:24px;margin-top:32px;text-align:center}
-    .vikram-batra-callout{background:linear-gradient(135deg,rgba(10,25,47,.06),rgba(212,175,55,.08));border-left:3px solid var(--color-gold);border-radius:0 10px 10px 0;padding:14px 18px;margin:18px 0;font-size:14px;color:var(--color-text-secondary);line-height:1.7}
+    .cta-yatra-banner{background:linear-gradient(135deg,rgba(179, 75, 38,.12),rgba(23, 35, 43,.05));border:1.5px solid rgba(179, 75, 38,.3);border-radius:14px;padding:24px;margin-top:32px;text-align:center}
+    .vikram-batra-callout{background:linear-gradient(135deg,rgba(23, 35, 43,.06),rgba(179, 75, 38,.08));border-left:3px solid var(--color-gold);border-radius:0 10px 10px 0;padding:14px 18px;margin:18px 0;font-size:14px;color:var(--color-text-secondary);line-height:1.7}
     .vikram-batra-callout strong{color:var(--color-primary)}
 </style>
+    <link rel="stylesheet" href="/assets/css/theme-unslop.css?v=1.0">
 </head>
 
 <body>
@@ -323,9 +324,9 @@
 
             <div class="lang-selector-wrap" id="langSelectorWrap">
                 <button type="button" class="lang-selector-btn" aria-label="Select Language" aria-expanded="false">
-                    <span class="lang-globe">🌐</span>
+                    <span class="lang-globe"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></span>
                     <span class="lang-label">Language</span>
-                    <span class="lang-arrow">▼</span>
+                    <span class="lang-arrow"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
                 </button>
                 <div class="lang-dropdown" role="listbox" aria-label="Available Languages">
                     <div class="lang-dropdown-title">Select Language</div>
@@ -423,15 +424,14 @@
                     <li><a href="/gallery" class="nav-link">Gallery</a></li>
                     <li><a href="/blogs" class="nav-link">Blogs</a></li>
                     <li><button type="button" class="nav-btn" id="custom-trip-btn"
-                            aria-label="Plan your custom trip to Adi Kailash or Kumaon">Custom Trip <i
-                                class="fa-solid fa-compass"></i></button></li>
+                            aria-label="Plan your custom trip to Adi Kailash or Kumaon">Plan Your Trip</button></li>
                 </ul>
             </nav>
         </div>
     </header>
 <!-- SHARED:HEADER:END -->
 
-<section class="place-hero" style="background-image:linear-gradient(to bottom, rgba(10, 25, 47, 0.75),rgba(10,25,47,.72)),url('assets/images/haat-kalika-temple-new.webp')">
+<section class="place-hero" style="background-image:linear-gradient(to bottom, rgba(23, 35, 43, 0.75),rgba(23, 35, 43,.72)),url('assets/images/haat-kalika-temple-new.webp')">
     <div class="hero-content" style="z-index:2;position:relative;text-align:center;">
         <ol class="breadcrumbs-list">
             <li><a href="/"><span><i class="fa-solid fa-house"></i> Home</span></a></li>
@@ -440,7 +440,7 @@
             <li class="breadcrumb-sep"><i class="fa-solid fa-chevron-right"></i></li>
             <li><span>Haat Kalika Temple</span></li>
         </ol>
-        <span class="hero-badge" style="background:rgba(212,175,55,.18);border:1px solid var(--color-gold);color:var(--color-gold);padding:6px 16px;border-radius:50px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;display:inline-block;margin-bottom:12px;">Ancient Mahakali Shaktipeeth &middot; Gangolihat &middot; 1,760 m</span>
+        <span class="hero-badge" style="background:rgba(179, 75, 38,.18);border:1px solid var(--color-gold);color:var(--color-gold);padding:6px 16px;border-radius:50px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;display:inline-block;margin-bottom:12px;">Ancient Mahakali Shaktipeeth &middot; Gangolihat &middot; 1,760 m</span>
         <h1 class="hero-title" style="font-family:var(--font-serif);font-size:clamp(28px,4.5vw,46px);color:#fff;margin-bottom:12px;">Maa Haat Kalika Temple, Gangolihat</h1>
         <p class="hero-desc" style="color:rgba(255,255,255,.9);font-size:16px;max-width:680px;margin:0 auto;line-height:1.6;">Revered Mahakali Shakti shrine at 1,760 m, consecrated by Adi Shankaracharya &amp; Isht Devi of the Indian Army's Kumaon Regiment. Open 5 AM – 9 PM · Entry Free.</p>
     </div>
@@ -462,7 +462,7 @@
         <source srcset="assets/images/haat-kalika-temple-new.webp" type="image/webp">
         <img src="assets/images/haat-kalika-temple-new.jpg" alt="Maa Haat Kalika Temple Gangolihat — main sanctum entrance adorned with brass bells and victory offerings from Kumaon Regiment soldiers" style="width:100%;height:auto;display:block;" width="1024" height="512" loading="eager">
       </picture>
-      <div style="padding:10px 16px;background:#ffffff;font-size:13px;color:var(--color-text-secondary);text-align:center;border-top:1px solid rgba(10,25,47,0.06);">
+      <div style="padding:10px 16px;background:#ffffff;font-size:13px;color:var(--color-text-secondary);text-align:center;border-top:1px solid rgba(23, 35, 43,0.06);">
         <i class="fa-solid fa-camera" style="color:var(--color-gold);margin-right:6px;"></i> The sacred sanctum of Maa Haat Kalika Temple, Gangolihat — adorned with thousands of brass victory bells gifted by Kumaon Regiment soldiers.
       </div>
     </div>
@@ -544,7 +544,7 @@
   <div class="sidebar-place-widget">
     <div style="font-family:var(--font-serif);font-size:19px;color:#fff;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.1);">Visit Haat Kalika</div>
     <p style="color:rgba(255,255,255,.75);font-size:13px;margin-bottom:14px;">Seek the blessings of Maa Haat Kalika and explore Patal Bhuvaneshwar on your holy Adi Kailash pilgrimage.</p>
-    <a href="https://wa.me/917617617651?text=Namaste!%20I%20want%20to%20visit%20Maa%20Haat%20Kalika%20Temple%20Gangolihat%20on%20my%20Adi%20Kailash%20Yatra." target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width:100%;text-align:center;margin-bottom:10px;background: #127035;display:block;"><i class="fa-brands fa-whatsapp"></i> WhatsApp Booking</a>
+    <a href="https://wa.me/917617617651?text=Namaste!%20I%20want%20to%20visit%20Maa%20Haat%20Kalika%20Temple%20Gangolihat%20on%20my%20Adi%20Kailash%20Yatra." target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width:100%;text-align:center;margin-bottom:10px;background: #1E3A34;display:block;"><i class="fa-brands fa-whatsapp"></i> WhatsApp Booking</a>
     <a href="tel:+917617617651" aria-label="Call +91 7617617651" class="btn btn-secondary" style="width:100%;text-align:center;display:block;"><i class="fa-solid fa-phone"></i> Call +91 7617617651</a>
 
     <div style="margin-top:20px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);">
@@ -631,7 +631,7 @@
                             target="_blank" rel="noopener noreferrer"
                             style="display: flex; gap: 12px; color: inherit; text-decoration: none;"
                             title="Open Rudraansh Yatra Office in Google Maps">
-                            <i class="fa-solid fa-location-dot" style="margin-top: 4px; color: var(--color-gold);"></i>
+                            <i class="fa-solid fa-location-dot" style="margin-top: 4px; color: #E89D72;"></i>
                             <span>1st Floor Above Maniram Punetha &amp; Sons,<br>Simalgair Bazaar,
                                 Pithoragarh,<br>Uttarakhand - 262501</span>
                         </a>
@@ -652,9 +652,9 @@
             <div class="container">
                 <p>&copy; 2026 Rudraansh Yatra. All Rights Reserved. Managed Directly by Local Ground Experts in
                     Pithoragarh. |
-                    <a href="/privacy-policy" style="text-decoration: underline; color: #F5D76E;">Privacy Policy</a> |
-                    <a href="/terms-and-conditions" style="text-decoration: underline; color: #F5D76E;">Terms</a> |
-                    <a href="/refund-policy" style="text-decoration: underline; color: #F5D76E;">Refund Policy</a>
+                    <a href="/privacy-policy" style="text-decoration: underline; color: #E89D72;">Privacy Policy</a> |
+                    <a href="/terms-and-conditions" style="text-decoration: underline; color: #E89D72;">Terms</a> |
+                    <a href="/refund-policy" style="text-decoration: underline; color: #E89D72;">Refund Policy</a>
                 </p>
             </div>
         </div>
@@ -665,5 +665,6 @@
     // Note: FAQ accordion and menu toggle handled globally by app.js
 </script>
 <script src="/app.js?v=2.2" defer></script>
+    <script src="/assets/js/theme-unslop.js?v=1.0" defer></script>
 </body>
 </html>

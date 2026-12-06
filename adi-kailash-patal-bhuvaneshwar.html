@@ -137,19 +137,19 @@
     <style>
         .tour-grid{display:grid;grid-template-columns:2.1fr 0.9fr;gap:40px}
         @media(max-width:992px){.tour-grid{grid-template-columns:1fr}}
-        .hero{background-image:linear-gradient(to bottom, rgba(10, 25, 47, 0.75),rgba(10,25,47,.85)),url('assets/images/patal-bhuvaneshwar-new.webp');background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:120px 0 80px}
+        .hero{background-image:linear-gradient(to bottom, rgba(23, 35, 43, 0.75),rgba(23, 35, 43,.85)),url('assets/images/patal-bhuvaneshwar-new.webp');background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:120px 0 80px}
         .hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:100px;background:linear-gradient(to top,var(--color-bg-base),transparent);pointer-events:none}
         .hero-content{text-align:center;max-width:850px;padding:0 20px;z-index:2;animation:fadeInUp 1s cubic-bezier(.16,1,.3,1)}
         @keyframes fadeInUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
-        .hero-badge{background:rgba(212,175,55,.18);border:1px solid var(--color-gold);color:var(--color-gold);padding:8px 20px;border-radius:50px;font-size:12.5px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px;margin-bottom:20px}
+        .hero-badge{background:rgba(179, 75, 38,.18);border:1px solid var(--color-gold);color:var(--color-gold);padding:8px 20px;border-radius:50px;font-size:12.5px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px;margin-bottom:20px}
         .hero-badge span{width:8px;height:8px;background:var(--color-gold);border-radius:50%;box-shadow:0 0 10px var(--color-gold)}
-        .hero-title{font-family:var(--font-serif);font-size:clamp(28px,4.8vw,48px);color:#fff;margin-bottom:14px;text-shadow:0 4px 15px rgba(10,25,47,.5);line-height:1.2}
+        .hero-title{font-family:var(--font-serif);font-size:clamp(28px,4.8vw,48px);color:#fff;margin-bottom:14px;text-shadow:0 4px 15px rgba(23, 35, 43,.5);line-height:1.2}
         .hero-desc{color:rgba(255,255,255,.9);font-size:16px;max-width:680px;margin:0 auto 24px;line-height:1.65}
         
         /* Starting Points Cards */
         .route-switchers-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:32px}
         @media(max-width:768px){.route-switchers-grid{grid-template-columns:1fr}}
-        .route-switcher-card{background:#fff;border:1.5px solid rgba(10,25,47,.08);border-radius:12px;padding:16px 18px;text-decoration:none;display:flex;flex-direction:column;gap:6px;transition:var(--transition-smooth);box-shadow:var(--shadow-subtle)}
+        .route-switcher-card{background:#fff;border:1.5px solid rgba(23, 35, 43,.08);border-radius:12px;padding:16px 18px;text-decoration:none;display:flex;flex-direction:column;gap:6px;transition:var(--transition-smooth);box-shadow:var(--shadow-subtle)}
         .route-switcher-card:hover,.route-switcher-card.active{border-color:var(--color-gold);box-shadow:var(--shadow-md);transform:translateY(-2px)}
         .route-switcher-card .route-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:var(--color-primary)}
         .route-switcher-card .route-head i{color:var(--color-gold)}
@@ -157,7 +157,7 @@
         .route-switcher-card .route-duration{font-size:11.5px;color:var(--color-text-secondary)}
 
         /* Tab Layout */
-        .tab-navigation{display:flex;flex-wrap:wrap;gap:8px;background:rgba(10,25,47,.03);border:1px solid rgba(10,25,47,.05);padding:6px;border-radius:12px;margin-bottom:28px}
+        .tab-navigation{display:flex;flex-wrap:wrap;gap:8px;background:rgba(23, 35, 43,.03);border:1px solid rgba(23, 35, 43,.05);padding:6px;border-radius:12px;margin-bottom:28px}
         .tab-btn{background:transparent;border:none;color:var(--color-text-secondary);padding:11px 18px;font-family:var(--font-sans);font-weight:700;font-size:13.5px;cursor:pointer;border-radius:8px;transition:var(--transition-smooth);flex-grow:1;text-align:center}
         .tab-btn.active{background:var(--color-primary);color:#fff;box-shadow:var(--shadow-md)}
         .tab-content{display:none;background:var(--color-bg-card);border:1px solid var(--glass-border);border-radius:var(--border-radius-md);padding:32px;box-shadow:var(--shadow-subtle)}
@@ -166,13 +166,13 @@
 
         /* Timeline / Itinerary */
         .timeline{position:relative;padding-left:28px;margin-top:16px}
-        .timeline::before{content:'';position:absolute;left:9px;top:10px;bottom:10px;width:2px;background:rgba(212,175,55,.35)}
-        .timeline-item{position:relative;margin-bottom:18px;background:#fff;border:1px solid rgba(10,25,47,.06);border-radius:10px;overflow:hidden;transition:var(--transition-smooth)}
-        .timeline-item:hover{border-color:rgba(212,175,55,.4);box-shadow:var(--shadow-subtle)}
+        .timeline::before{content:'';position:absolute;left:9px;top:10px;bottom:10px;width:2px;background:rgba(179, 75, 38,.35)}
+        .timeline-item{position:relative;margin-bottom:18px;background:#fff;border:1px solid rgba(23, 35, 43,.06);border-radius:10px;overflow:hidden;transition:var(--transition-smooth)}
+        .timeline-item:hover{border-color:rgba(179, 75, 38,.4);box-shadow:var(--shadow-subtle)}
         .timeline-dot{position:absolute;left:-24px;top:21px;width:10px;height:10px;background:var(--color-gold);border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px var(--color-gold)}
         .timeline-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;cursor:pointer;gap:12px}
         .timeline-header h4{font-size:14.5px;font-weight:700;color:var(--color-primary);flex-grow:1;margin:0}
-        .timeline-header span{font-size:11px;font-weight:700;color:var(--color-gold);background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.25);border-radius:20px;padding:3px 10px;flex-shrink:0}
+        .timeline-header span{font-size:11px;font-weight:700;color:var(--color-gold);background:rgba(179, 75, 38,.08);border:1px solid rgba(179, 75, 38,.25);border-radius:20px;padding:3px 10px;flex-shrink:0}
         .timeline-header i{color:var(--color-text-secondary);font-size:11px;flex-shrink:0;transition:transform .25s}
         .timeline-item.open .timeline-header i{transform:rotate(180deg)}
         .timeline-body{display:none}
@@ -180,9 +180,9 @@
         .timeline-body-content{padding:0 20px 18px;color:var(--color-text-secondary);font-size:14.5px;line-height:1.75}
 
         /* Trek facts table */
-        .trek-facts-table{border:1px solid rgba(10,25,47,.05);border-radius:8px;overflow:hidden;border-collapse:separate;border-spacing:0;margin-bottom:24px;width:100%}
-        .trek-facts-table th{background:rgba(10,25,47,.03);color:var(--color-primary);font-weight:700;padding:13px 18px;font-size:13px;text-transform:uppercase;letter-spacing:.5px}
-        .trek-facts-table td{padding:13px 18px;border-top:1px solid rgba(10,25,47,.05);font-size:14px}
+        .trek-facts-table{border:1px solid rgba(23, 35, 43,.05);border-radius:8px;overflow:hidden;border-collapse:separate;border-spacing:0;margin-bottom:24px;width:100%}
+        .trek-facts-table th{background:rgba(23, 35, 43,.03);color:var(--color-primary);font-weight:700;padding:13px 18px;font-size:13px;text-transform:uppercase;letter-spacing:.5px}
+        .trek-facts-table td{padding:13px 18px;border-top:1px solid rgba(23, 35, 43,.05);font-size:14px}
 
         /* Inclusions / Exclusions */
         .inc-exc-container{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:12px}
@@ -190,16 +190,16 @@
         .inc-card,.exc-card{padding:22px;border-radius:12px}
         .inc-card{background:rgba(22,163,74,.05);border:1px solid rgba(22,163,74,.15)}
         .exc-card{background:rgba(220,38,38,.05);border:1px solid rgba(220,38,38,.1)}
-        .inc-card h4{color:#15803d;font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+        .inc-card h4{color:#1E6B47;font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
         .exc-card h4{color:#dc2626;font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
         .custom-checklist{list-style:none;padding:0;margin:0}
-        .custom-checklist li{padding:7px 0;font-size:13.5px;color:var(--color-text-secondary);border-bottom:1px solid rgba(10,25,47,.04);display:flex;gap:8px;align-items:flex-start}
+        .custom-checklist li{padding:7px 0;font-size:13.5px;color:var(--color-text-secondary);border-bottom:1px solid rgba(23, 35, 43,.04);display:flex;gap:8px;align-items:flex-start}
         .custom-checklist li:last-child{border-bottom:none}
         .custom-checklist li::before{content:'✓';color:#16a34a;font-weight:700;flex-shrink:0}
         .exc-card .custom-checklist li::before{content:'✗';color:#dc2626}
 
         /* Sidebar Widget */
-        .sidebar-widget{background:linear-gradient(145deg,var(--color-primary),#0d2244);border-radius:16px;padding:26px 22px;position:sticky;top:96px;color:#fff}
+        .sidebar-widget{background:linear-gradient(145deg,var(--color-primary),#20303B);border-radius:16px;padding:26px 22px;position:sticky;top:96px;color:#fff}
         .sidebar-price-box{border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:18px;margin-bottom:18px}
         .sidebar-price-label{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,.7)}
         .sidebar-price-num{font-size:32px;font-weight:800;color:var(--color-gold);margin:4px 0}
@@ -208,17 +208,18 @@
         .sidebar-usp-list li i{color:var(--color-gold);font-size:12px}
 
         /* Cave Highlight Box */
-        .cave-callout{background:linear-gradient(135deg,rgba(212,175,55,.08),rgba(10,25,47,.04));border:1px solid rgba(212,175,55,.25);border-radius:12px;padding:20px;margin:24px 0}
+        .cave-callout{background:linear-gradient(135deg,rgba(179, 75, 38,.08),rgba(23, 35, 43,.04));border:1px solid rgba(179, 75, 38,.25);border-radius:12px;padding:20px;margin:24px 0}
         .cave-callout h4{color:var(--color-primary);font-size:16px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
         .cave-callout p{font-size:14px;color:var(--color-text-secondary);line-height:1.7;margin:0}
 
         /* FAQ Accordion */
-        .faq-item{border:1px solid rgba(10,25,47,.08);border-radius:10px;margin-bottom:12px;overflow:hidden;background:#fff}
+        .faq-item{border:1px solid rgba(23, 35, 43,.08);border-radius:10px;margin-bottom:12px;overflow:hidden;background:#fff}
         .faq-question{width:100%;background:none;border:none;padding:16px 20px;text-align:left;font-family:var(--font-sans);font-weight:700;font-size:14px;color:var(--color-primary);display:flex;justify-content:space-between;align-items:center;cursor:pointer}
         .faq-answer{padding:0 20px 16px;font-size:14px;color:var(--color-text-secondary);line-height:1.7;display:none}
         .faq-item.open .faq-answer{display:block}
         .faq-item.open .faq-question i{transform:rotate(180deg)}
     </style>
+    <link rel="stylesheet" href="/assets/css/theme-unslop.css?v=1.0">
 </head>
 
 <body>
@@ -248,9 +249,9 @@
 
             <div class="lang-selector-wrap" id="langSelectorWrap">
                 <button type="button" class="lang-selector-btn" aria-label="Select Language" aria-expanded="false">
-                    <span class="lang-globe">🌐</span>
+                    <span class="lang-globe"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></span>
                     <span class="lang-label">Language</span>
-                    <span class="lang-arrow">▼</span>
+                    <span class="lang-arrow"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
                 </button>
                 <div class="lang-dropdown" role="listbox" aria-label="Available Languages">
                     <div class="lang-dropdown-title">Select Language</div>
@@ -348,8 +349,7 @@
                     <li><a href="/gallery" class="nav-link">Gallery</a></li>
                     <li><a href="/blogs" class="nav-link">Blogs</a></li>
                     <li><button type="button" class="nav-btn" id="custom-trip-btn"
-                            aria-label="Plan your custom trip to Adi Kailash or Kumaon">Custom Trip <i
-                                class="fa-solid fa-compass"></i></button></li>
+                            aria-label="Plan your custom trip to Adi Kailash or Kumaon">Plan Your Trip</button></li>
                 </ul>
             </nav>
         </div>
@@ -671,25 +671,25 @@
                         </p>
                         
                         <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
-                            <div style="background:#fff;border:1px solid rgba(10,25,47,.08);padding:16px;border-radius:10px;">
+                            <div style="background:#fff;border:1px solid rgba(23, 35, 43,.08);padding:16px;border-radius:10px;">
                                 <h5 style="color:var(--color-primary);font-size:14px;margin-bottom:8px;"><i class="fa-solid fa-shoe-prints" style="color:var(--color-gold);"></i> Footwear &amp; Clothing</h5>
                                 <p style="font-size:13px;color:var(--color-text-secondary);margin:0;line-height:1.6;">Footwear is not permitted inside the sanctum. Wear comfortable cotton socks as the stone pathways can be cool and damp. Wear flexible clothes allowing free movement while descending the chains.</p>
                             </div>
-                            <div style="background:#fff;border:1px solid rgba(10,25,47,.08);padding:16px;border-radius:10px;">
+                            <div style="background:#fff;border:1px solid rgba(23, 35, 43,.08);padding:16px;border-radius:10px;">
                                 <h5 style="color:var(--color-primary);font-size:14px;margin-bottom:8px;"><i class="fa-solid fa-link" style="color:var(--color-gold);"></i> Chain Descent</h5>
                                 <p style="font-size:13px;color:var(--color-text-secondary);margin:0;line-height:1.6;">The entry tunnel descends approximately 75–80 feet down a steep incline fitted with heavy steel chains on both sides. Hold the chains firmly and step slowly. Electric lighting is provided throughout.</p>
                             </div>
-                            <div style="background:#fff;border:1px solid rgba(10,25,47,.08);padding:16px;border-radius:10px;">
+                            <div style="background:#fff;border:1px solid rgba(23, 35, 43,.08);padding:16px;border-radius:10px;">
                                 <h5 style="color:var(--color-primary);font-size:14px;margin-bottom:8px;"><i class="fa-solid fa-camera-slash" style="color:var(--color-gold);"></i> Photography &amp; Mobiles</h5>
                                 <p style="font-size:13px;color:var(--color-text-secondary);margin:0;line-height:1.6;">Photography and video recording inside the inner cave sanctum are strictly prohibited by the Archaeological Survey of India (ASI) to preserve the sacred sanctity and fragile stalactites.</p>
                             </div>
-                            <div style="background:#fff;border:1px solid rgba(10,25,47,.08);padding:16px;border-radius:10px;">
+                            <div style="background:#fff;border:1px solid rgba(23, 35, 43,.08);padding:16px;border-radius:10px;">
                                 <h5 style="color:var(--color-primary);font-size:14px;margin-bottom:8px;"><i class="fa-solid fa-lungs" style="color:var(--color-gold);"></i> Air &amp; Health</h5>
                                 <p style="font-size:13px;color:var(--color-text-secondary);margin:0;line-height:1.6;">The cave is ventilated with natural air circulation; however, it can feel humid and enclosed. Those with severe asthma or acute heart conditions should consult our team before entering.</p>
                             </div>
                         </div>
 
-                        <div style="background:rgba(212,175,55,.07);border-left:3px solid var(--color-gold);padding:14px 18px;border-radius:0 8px 8px 0;">
+                        <div style="background:rgba(179, 75, 38,.07);border-left:3px solid var(--color-gold);padding:14px 18px;border-radius:0 8px 8px 0;">
                             <strong style="color:var(--color-primary);font-size:13.5px;">Pro-Tip from Rudraansh Yatra:</strong>
                             <p style="color:var(--color-text-secondary);font-size:13px;margin:4px 0 0;line-height:1.6;">Our local driver-escorts ensure timely entry tokens early in the morning so you avoid tourist queues and have peaceful, unhurried darshan inside the cavern.</p>
                         </div>
@@ -846,7 +846,7 @@
                             target="_blank" rel="noopener noreferrer"
                             style="display: flex; gap: 12px; color: inherit; text-decoration: none;"
                             title="Open Rudraansh Yatra Office in Google Maps">
-                            <i class="fa-solid fa-location-dot" style="margin-top: 4px; color: var(--color-gold);"></i>
+                            <i class="fa-solid fa-location-dot" style="margin-top: 4px; color: #E89D72;"></i>
                             <span>1st Floor Above Maniram Punetha &amp; Sons,<br>Simalgair Bazaar,
                                 Pithoragarh,<br>Uttarakhand - 262501</span>
                         </a>
@@ -867,9 +867,9 @@
             <div class="container">
                 <p>&copy; 2026 Rudraansh Yatra. All Rights Reserved. Managed Directly by Local Ground Experts in
                     Pithoragarh. |
-                    <a href="/privacy-policy" style="text-decoration: underline; color: #F5D76E;">Privacy Policy</a> |
-                    <a href="/terms-and-conditions" style="text-decoration: underline; color: #F5D76E;">Terms</a> |
-                    <a href="/refund-policy" style="text-decoration: underline; color: #F5D76E;">Refund Policy</a>
+                    <a href="/privacy-policy" style="text-decoration: underline; color: #E89D72;">Privacy Policy</a> |
+                    <a href="/terms-and-conditions" style="text-decoration: underline; color: #E89D72;">Terms</a> |
+                    <a href="/refund-policy" style="text-decoration: underline; color: #E89D72;">Refund Policy</a>
                 </p>
             </div>
         </div>
@@ -902,5 +902,6 @@
 
     </script>
     <script src="/app.js?v=2.2" defer></script>
+    <script src="/assets/js/theme-unslop.js?v=1.0" defer></script>
 </body>
 </html>

@@ -303,13 +303,13 @@
 
     <style>
         :root {
-            --color-primary: #0a192f;
+            --color-primary: #17232B;
             --color-secondary: #0f2b48;
             --color-gold: #c5a059;
             --color-gold-light: #e6ca85;
-            --color-bg-light: #f8fafc;
+            --color-bg-light: #F6F3EC;
             --color-text-main: #334155;
-            --font-serif: 'Cinzel', Georgia, serif;
+            --font-serif: 'Cormorant Garamond', Georgia, serif;
             --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
         }
 
@@ -323,7 +323,7 @@
         }
 
         .blog-hero {
-            background: linear-gradient(135deg, rgba(10, 25, 47, 0.85), rgba(15, 43, 72, 0.80)), url('../assets/images/adi-kailash-parikrama-run-2-0.jpg') center/cover no-repeat;
+            background: linear-gradient(135deg, rgba(23, 35, 43, 0.85), rgba(15, 43, 72, 0.80)), url('../assets/images/adi-kailash-parikrama-run-2-0.jpg') center/cover no-repeat;
             color: #ffffff;
             padding: 60px 0 45px;
             text-align: center;
@@ -420,7 +420,7 @@
             border-radius: 12px;
             padding: 24px;
             margin-bottom: 35px;
-            box-shadow: 0 8px 24px rgba(10, 25, 47, 0.06);
+            box-shadow: 0 8px 24px rgba(23, 35, 43, 0.06);
             position: relative;
         }
 
@@ -454,7 +454,7 @@
         }
 
         .aeo-item {
-            background: #f8fafc;
+            background: #F6F3EC;
             border-left: 3px solid var(--color-gold);
             padding: 10px 14px;
             border-radius: 0 6px 6px 0;
@@ -470,7 +470,7 @@
         .aeo-val {
             font-size: 14.5px;
             font-weight: 700;
-            color: #0f172a;
+            color: #17232B;
         }
 
         /* Leaderboard Tables */
@@ -522,7 +522,7 @@
             font-size: 12px;
         }
 
-        .rank-1 { background: #fef08a; color: #854d0e; }
+        .rank-1 { background: #F8ECE6; color: #854d0e; }
         .rank-2 { background: #e2e8f0; color: #334155; }
         .rank-3 { background: #fed7aa; color: #9a3412; }
 
@@ -564,7 +564,7 @@
         }
 
         .custom-results-table tr:hover {
-            background: #f8fafc;
+            background: #F6F3EC;
         }
 
         /* Callout Boxes */
@@ -628,7 +628,7 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: #127035;
+            background: #1E3A34;
             color: #ffffff;
             padding: 12px 24px;
             border-radius: 6px;
@@ -649,9 +649,9 @@
             bottom: 0; left: 0; right: 0;
             z-index: 999;
             background: rgba(255,255,255,0.98);
-            border-top: 1px solid rgba(10,25,47,0.1);
+            border-top: 1px solid rgba(23, 35, 43,0.1);
             padding: 10px 14px;
-            box-shadow: 0 -4px 20px rgba(10,25,47,0.08);
+            box-shadow: 0 -4px 20px rgba(23, 35, 43,0.08);
             gap: 8px;
         }
 
@@ -668,7 +668,7 @@
             font-size: 14px;
         }
 
-        .mob-wa-btn.wa { background: #127035; color: #fff; }
+        .mob-wa-btn.wa { background: #1E3A34; color: #fff; }
         .mob-wa-btn.call { background: var(--color-primary); color: #fff; }
 
         @media (max-width: 768px) {
@@ -680,6 +680,8 @@
     .blog-hero .hero-desc{color:#ffffff;}
     .toc-box a { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 0; }
         </style>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="/assets/css/theme-unslop.css?v=1.0">
 </head>
 
 <body>
@@ -709,9 +711,9 @@
 
             <div class="lang-selector-wrap" id="langSelectorWrap">
                 <button type="button" class="lang-selector-btn" aria-label="Select Language" aria-expanded="false">
-                    <span class="lang-globe">🌐</span>
+                    <span class="lang-globe"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></span>
                     <span class="lang-label">Language</span>
-                    <span class="lang-arrow">▼</span>
+                    <span class="lang-arrow"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
                 </button>
                 <div class="lang-dropdown" role="listbox" aria-label="Available Languages">
                     <div class="lang-dropdown-title">Select Language</div>
@@ -809,8 +811,7 @@
                     <li><a href="/gallery" class="nav-link">Gallery</a></li>
                     <li><a href="/blogs" class="nav-link active">Blogs</a></li>
                     <li><button type="button" class="nav-btn" id="custom-trip-btn"
-                            aria-label="Plan your custom trip to Adi Kailash or Kumaon">Custom Trip <i
-                                class="fa-solid fa-compass"></i></button></li>
+                            aria-label="Plan your custom trip to Adi Kailash or Kumaon">Plan Your Trip</button></li>
                 </ul>
             </nav>
         </div>
@@ -854,7 +855,7 @@
                 <ol style="margin:0;padding-left:18px;color:var(--color-primary);font-size:14px;line-height:2;">
                     <li><a href="#race-stats" style="color:var(--color-primary);text-decoration:none;">Race at a Glance — Key Statistics</a></li>
                     <li><a href="#altitude-challenge" style="color:var(--color-primary);text-decoration:none;">The High-Altitude Challenge: Running at 3,200m–4,600m</a></li>
-                    <li><a href="#results-70k" style="color:var(--color-primary);text-decoration:none;">🏆 70 KM Ultra Run Results (Flagship)</a></li>
+                    <li><a href="#results-70k" style="color:var(--color-primary);text-decoration:none;"> 70 KM Ultra Run Results (Flagship)</a></li>
                     <li><a href="#results-21k" style="color:var(--color-primary);text-decoration:none;">21.1 KM (Half Marathon) Results</a></li>
                     <li><a href="#results-10k" style="color:var(--color-primary);text-decoration:none;">10 KM Race Results</a></li>
                     <li><a href="#results-5k" style="color:var(--color-primary);text-decoration:none;">5 KM & Youth Results</a></li>
@@ -902,27 +903,27 @@
             <section id="race-stats" style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:24px;margin-bottom:32px;">
                 <h2 style="font-family:var(--font-serif);font-size:20px;color:var(--color-primary);margin:0 0 16px;"><i class="fa-solid fa-chart-bar" style="color:var(--color-gold);margin-right:8px;"></i>Race at a Glance — Key Statistics</h2>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;">
-                    <div style="text-align:center;background:#f8fafc;border-radius:8px;padding:14px 10px;">
+                    <div style="text-align:center;background:#F6F3EC;border-radius:8px;padding:14px 10px;">
                         <div style="font-size:26px;font-weight:800;color:var(--color-primary);">4,600<span style="font-size:14px;font-weight:600;">m</span></div>
                         <div style="font-size:12px;color:#64748b;font-weight:600;text-transform:uppercase;">Max Altitude (Ultra)</div>
                     </div>
-                    <div style="text-align:center;background:#f8fafc;border-radius:8px;padding:14px 10px;">
+                    <div style="text-align:center;background:#F6F3EC;border-radius:8px;padding:14px 10px;">
                         <div style="font-size:26px;font-weight:800;color:var(--color-primary);">5</div>
                         <div style="font-size:12px;color:#64748b;font-weight:600;text-transform:uppercase;">Race Categories</div>
                     </div>
-                    <div style="text-align:center;background:#f8fafc;border-radius:8px;padding:14px 10px;">
+                    <div style="text-align:center;background:#F6F3EC;border-radius:8px;padding:14px 10px;">
                         <div style="font-size:26px;font-weight:800;color:var(--color-primary);">70<span style="font-size:14px;font-weight:600;">km</span></div>
                         <div style="font-size:12px;color:#64748b;font-weight:600;text-transform:uppercase;">Longest Race (Ultra)</div>
                     </div>
-                    <div style="text-align:center;background:#f8fafc;border-radius:8px;padding:14px 10px;">
+                    <div style="text-align:center;background:#F6F3EC;border-radius:8px;padding:14px 10px;">
                         <div style="font-size:26px;font-weight:800;color:var(--color-primary);">5:05:00</div>
                         <div style="font-size:12px;color:#64748b;font-weight:600;text-transform:uppercase;">Ultra Winning Time</div>
                     </div>
-                    <div style="text-align:center;background:#f8fafc;border-radius:8px;padding:14px 10px;">
+                    <div style="text-align:center;background:#F6F3EC;border-radius:8px;padding:14px 10px;">
                         <div style="font-size:26px;font-weight:800;color:var(--color-primary);">1,100<span style="font-size:12px;">+</span></div>
                         <div style="font-size:12px;color:#64748b;font-weight:600;text-transform:uppercase;">Runners (26 States)</div>
                     </div>
-                    <div style="text-align:center;background:#f8fafc;border-radius:8px;padding:14px 10px;">
+                    <div style="text-align:center;background:#F6F3EC;border-radius:8px;padding:14px 10px;">
                         <div style="font-size:26px;font-weight:800;color:var(--color-primary);">RFID</div>
                         <div style="font-size:12px;color:#64748b;font-weight:600;text-transform:uppercase;">Chip Timing by Runizen</div>
                     </div>
@@ -935,7 +936,7 @@
             <p>The event, felicitated by <strong>Uttarakhand Chief Minister Pushkar Singh Dhami</strong>, is part of the Government of India's <strong>Vibrant Villages Programme</strong>, designed to promote border tourism and bring economic opportunities to the remote Rung tribal settlements. Athletes crossed the same rugged mountain terrain that yatris traverse to seek blessings of <strong>Adi Kailash (Chota Kailash)</strong> and <strong>Om Parvat</strong>. <a href="/blog/om-parvat-darshan-complete-guide-2026" style="color:var(--color-primary);font-weight:600;">Learn about Om Parvat Darshan →</a></p>
 
             <div class="info-callout">
-                <strong>💡 Note on Yatra Route Logistics:</strong> To guarantee runner safety, medical response availability, and unimpeded movement on the narrow mountain roads of Vyas Valley, tourist Inner Line Permits (ILP) were temporarily paused by SDM Dharchula between <strong>October 19 and October 26, 2026</strong>. Regular pilgrim movement resumes smoothly from October 27 onwards. <a href="/blog/inner-line-permit-adi-kailash-2026-step-by-step" style="color:var(--color-primary);font-weight:600;">Read the complete ILP guide →</a>
+                <strong> Note on Yatra Route Logistics:</strong> To guarantee runner safety, medical response availability, and unimpeded movement on the narrow mountain roads of Vyas Valley, tourist Inner Line Permits (ILP) were temporarily paused by SDM Dharchula between <strong>October 19 and October 26, 2026</strong>. Regular pilgrim movement resumes smoothly from October 27 onwards. <a href="/blog/inner-line-permit-adi-kailash-2026-step-by-step" style="color:var(--color-primary);font-weight:600;">Read the complete ILP guide →</a>
             </div>
 
             <!-- 70 KM Ultra Run Leaderboard (FLAGSHIP) -->
@@ -945,7 +946,7 @@
                     <span class="category-pill" style="background:rgba(197,160,89,0.3);color:#7a4a00;">Jyolingkong (4,600m) → Gunji (3,200m)</span>
                 </div>
                 <div class="info-callout" style="margin-bottom:16px;">
-                    <strong>🏔️ India's Highest Ultra:</strong> The 70 KM Ultra Run is the <strong>flagship marquee category</strong> of Adi Kailash Parikrama Run 2.0. Starting at <strong>Jyolingkong</strong> (base of Adi Kailash, ~4,600m / 15,000 ft), runners descended through Gunji, Nabi, and Budhi before the final Chialekh Pass climb, finishing at Gunji. Uttarakhand CM <strong>Pushkar Singh Dhami</strong> personally felicitated the ultra finishers.
+                    <strong> India's Highest Ultra:</strong> The 70 KM Ultra Run is the <strong>flagship marquee category</strong> of Adi Kailash Parikrama Run 2.0. Starting at <strong>Jyolingkong</strong> (base of Adi Kailash, ~4,600m / 15,000 ft), runners descended through Gunji, Nabi, and Budhi before the final Chialekh Pass climb, finishing at Gunji. Uttarakhand CM <strong>Pushkar Singh Dhami</strong> personally felicitated the ultra finishers.
                 </div>
                 <h4 style="margin:0 0 12px;font-family:var(--font-serif);color:var(--color-primary);">Men's Ultra Run Podium</h4>
                 <div class="ry-table-responsive-wrap">
@@ -1433,7 +1434,7 @@
                             target="_blank" rel="noopener noreferrer"
                             style="display: flex; gap: 12px; color: inherit; text-decoration: none;"
                             title="Open Rudraansh Yatra Office in Google Maps">
-                            <i class="fa-solid fa-location-dot" style="margin-top: 4px; color: var(--color-gold);"></i>
+                            <i class="fa-solid fa-location-dot" style="margin-top: 4px; color: #E89D72;"></i>
                             <span>1st Floor Above Maniram Punetha &amp; Sons,<br>Simalgair Bazaar,
                                 Pithoragarh,<br>Uttarakhand - 262501</span>
                         </a>
@@ -1454,9 +1455,9 @@
             <div class="container">
                 <p>&copy; 2026 Rudraansh Yatra. All Rights Reserved. Managed Directly by Local Ground Experts in
                     Pithoragarh. |
-                    <a href="/privacy-policy" style="text-decoration: underline; color: #F5D76E;">Privacy Policy</a> |
-                    <a href="/terms-and-conditions" style="text-decoration: underline; color: #F5D76E;">Terms</a> |
-                    <a href="/refund-policy" style="text-decoration: underline; color: #F5D76E;">Refund Policy</a>
+                    <a href="/privacy-policy" style="text-decoration: underline; color: #E89D72;">Privacy Policy</a> |
+                    <a href="/terms-and-conditions" style="text-decoration: underline; color: #E89D72;">Terms</a> |
+                    <a href="/refund-policy" style="text-decoration: underline; color: #E89D72;">Refund Policy</a>
                 </p>
             </div>
         </div>
@@ -1474,6 +1475,7 @@
     </div>
 
     <script src="/app.js?v=2.2" defer></script>
+    <script src="/assets/js/theme-unslop.js?v=1.0" defer></script>
 </body>
 
 </html>

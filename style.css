@@ -1,24 +1,24 @@
 /* Rudraansh Yatra Premium Design System - style.css */
 
 :root {
-    /* Color System */
-    --color-primary: #0A192F;          /* Majestic Deep Navy Blue (Himalayan Sky) */
-    --color-primary-light: #172A45;    /* Lighter Navy for surface elements */
-    --color-primary-rgb: 10, 25, 47;
+    /* Color System — Himalayan Limestone / Deep Slate Basalt / Pine / Copper Oxide */
+    --color-primary: #17232B;          /* Himalayan Slate Basalt */
+    --color-primary-light: #20303B;    /* Elevated Basalt Surface */
+    --color-primary-rgb: 23, 35, 43;
     
-    --color-bg-base: #F4F1EA;          /* Raw Linen (Nature, Purity, Earth) */
-    --color-bg-card: #FAF9F6;          /* Clean off-white/alabaster */
+    --color-bg-base: #F6F3EC;          /* Warm Limestone Canvas */
+    --color-bg-card: #FFFFFF;          /* Snow Surface */
     
-    --color-gold: #D4AF37;             /* Sacred Himalayan Gold (Spiritual energy) */
-    --color-gold-dark: #78580A;        /* Darkened Gold - WCAG AA 5.82:1 on linen, 6.24:1 on card */
-    --color-gold-glow: rgba(212, 175, 55, 0.15);
+    --color-gold: #B34B26;             /* Copper Oxide Accent */
+    --color-gold-dark: #963B1B;        /* Deep Copper Hover / Text Accent */
+    --color-gold-glow: rgba(179, 75, 38, 0.12);
     
-    --color-slate: #3D5A6A;            /* Darkened Slate Blue - WCAG AA compliant on white */
-    --color-slate-glow: rgba(94, 122, 138, 0.1);
+    --color-slate: #4B5661;            /* Himalayan Slate Secondary Ink */
+    --color-slate-glow: rgba(75, 86, 97, 0.1);
     
-    --color-text-primary: #111827;     /* Slate-900 for body reading text */
-    --color-text-secondary: #374151;   /* Slate-700: WCAG AA 8.6:1+ on linen/white */
-    --color-text-light: #F4F1EA;       /* Raw Linen text on dark surfaces */
+    --color-text-primary: #182026;     /* Obsidian Ink */
+    --color-text-secondary: #4B5661;   /* Slate Body Ink */
+    --color-text-light: #F6F3EC;       /* Warm Limestone on Dark Surfaces */
     
     /* Typography */
     --font-serif: 'Cormorant Garamond', serif;
@@ -33,12 +33,12 @@
     --transition-colors: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     
     /* Shadows */
-    --shadow-subtle: 0 4px 20px rgba(10, 25, 47, 0.03);
-    --shadow-md: 0 10px 30px rgba(10, 25, 47, 0.06);
-    --shadow-lg: 0 20px 40px rgba(10, 25, 47, 0.1);
+    --shadow-subtle: 0 1px 2px rgba(23, 35, 43, 0.04);
+    --shadow-md: 0 8px 24px rgba(23, 35, 43, 0.08);
+    --shadow-lg: 0 20px 40px rgba(23, 35, 43, 0.1);
     
-    --glass-bg: rgba(250, 249, 246, 0.85);
-    --glass-border: rgba(10, 25, 47, 0.08);
+    --glass-bg: rgba(246, 243, 236, 0.94);
+    --glass-border: #DDD6C9;
 }
 
 /* GPU rendering optimizations */
@@ -74,7 +74,7 @@ body {
 }
 
 p {
-    text-align: justify;
+    text-align: left;
 }
 
 /* Reset alignments for centered/left-aligned blocks */

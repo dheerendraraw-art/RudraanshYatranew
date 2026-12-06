@@ -689,24 +689,24 @@
     <!-- CRITICAL CSS: Inline above-the-fold styles for instant first paint & zero CLS -->
     <style>
         :root {
-            --color-primary: #0A192F;
-            --color-primary-light: #172A45;
-            --color-bg-base: #F4F1EA;
-            --color-bg-card: #FAF9F6;
-            --color-gold: #D4AF37;
-            --color-gold-dark: #78580A;
+            --color-primary: #17232B;
+            --color-primary-light: #20303B;
+            --color-bg-base: #F6F3EC;
+            --color-bg-card: #FFFFFF;
+            --color-gold: #B34B26;
+            --color-gold-dark: #963B1B;
             --color-text-primary: #111827;
             --color-text-secondary: #374151;
-            --color-text-light: #F4F1EA;
+            --color-text-light: #F6F3EC;
             --font-serif: 'Cormorant Garamond', 'Cormorant Fallback', Georgia, serif;
             --font-sans: 'Plus Jakarta Sans', 'PJSans Fallback', system-ui, sans-serif;
             --max-width: 1240px;
             --border-radius-sm: 6px;
             --border-radius-md: 14px;
             --glass-bg: rgba(250, 249, 246, 0.85);
-            --glass-border: rgba(10, 25, 47, 0.08);
-            --shadow-subtle: 0 4px 20px rgba(10, 25, 47, 0.03);
-            --shadow-md: 0 10px 30px rgba(10, 25, 47, 0.06);
+            --glass-border: rgba(23, 35, 43, 0.08);
+            --shadow-subtle: 0 4px 20px rgba(23, 35, 43, 0.03);
+            --shadow-md: 0 10px 30px rgba(23, 35, 43, 0.06);
             --transition-smooth: all 0.3s cubic-bezier(0.16, 1, 0.3, 1)
         }
 
@@ -934,7 +934,7 @@
             position: relative;
             height: 85vh;
             min-height: 600px;
-            background-color: #0A192F;
+            background-color: #17232B;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -950,7 +950,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: linear-gradient(180deg, rgba(10, 25, 47, 0.45) 0%, rgba(10, 25, 47, 0.8) 100%);
+            background: linear-gradient(180deg, rgba(23, 35, 43, 0.45) 0%, rgba(23, 35, 43, 0.8) 100%);
             z-index: 1
         }
 
@@ -978,15 +978,15 @@
         }
 
         .hero-badge {
-            background-color: rgba(10, 25, 47, 0.88);
-            border: 1px solid rgba(212, 175, 55, 0.55);
+            background-color: rgba(23, 35, 43, 0.88);
+            border: 1px solid rgba(179, 75, 38, 0.55);
             padding: 10px 20px;
             border-radius: 50px;
             font-size: 12px;
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 2px;
-            color: #FDE047;
+            color: #E89D72;
             display: inline-flex;
             align-items: center;
             gap: 10px;
@@ -1047,7 +1047,7 @@
         }
 
         .btn-whatsapp {
-            background-color: #127035;
+            background-color: #1E3A34;
             color: #fff
         }
 
@@ -1207,7 +1207,7 @@
                 padding: 4px 10px !important;
                 background-color: #0a192fe6 !important;
                 border-color: #d4af3799 !important;
-                color: #f5c842 !important
+                color: #E89D72 !important
             }
 
             .hero-title {
@@ -1223,7 +1223,7 @@
                 line-height: 1.6 !important;
                 max-width: 100% !important;
                 margin: 10px 0 40px !important;
-                color: #f8fafc !important
+                color: #F6F3EC !important
             }
 
             .btn-container {
@@ -1371,7 +1371,7 @@
             align-items: center;
             gap: 6px;
             background: rgba(255, 255, 255, 0.12);
-            border: 1px solid rgba(212, 175, 55, 0.4);
+            border: 1px solid rgba(179, 75, 38, 0.4);
             color: #ffffff;
             font-size: 12px;
             font-weight: 700;
@@ -1385,9 +1385,9 @@
         }
 
         .lang-selector-btn:hover {
-            background: rgba(212, 175, 55, 0.25);
-            border-color: #f5c842;
-            color: #f5c842;
+            background: rgba(179, 75, 38, 0.25);
+            border-color: #E89D72;
+            color: #E89D72;
         }
 
         .lang-selector-btn .lang-globe {
@@ -1410,8 +1410,8 @@
             position: absolute;
             top: calc(100% + 8px);
             right: 0;
-            background: #0f172a;
-            border: 1.5px solid rgba(212, 175, 55, 0.45);
+            background: #17232B;
+            border: 1.5px solid rgba(179, 75, 38, 0.45);
             border-radius: 12px;
             padding: 8px;
             min-width: 210px;
@@ -1421,7 +1421,7 @@
             max-height: 380px;
             overflow-y: auto;
             scrollbar-width: thin;
-            scrollbar-color: #d4af37 #0f172a;
+            scrollbar-color: #B34B26 #17232B;
         }
 
         .lang-selector-wrap.open .lang-dropdown {
@@ -1443,7 +1443,7 @@
         .lang-dropdown-title {
             font-size: 10.5px;
             font-weight: 800;
-            color: #d4af37;
+            color: #B34B26;
             letter-spacing: 1px;
             text-transform: uppercase;
             padding: 6px 10px 8px;
@@ -1466,13 +1466,13 @@
         }
 
         .lang-option:hover {
-            background: rgba(212, 175, 55, 0.18);
-            color: #f5c842;
+            background: rgba(179, 75, 38, 0.18);
+            color: #E89D72;
         }
 
         .lang-option.active {
-            background: rgba(212, 175, 55, 0.25);
-            color: #f5c842;
+            background: rgba(179, 75, 38, 0.25);
+            color: #E89D72;
             font-weight: 700;
         }
 
@@ -1483,7 +1483,7 @@
         }
 
         .lang-option.active .lang-native {
-            color: #d4af37;
+            color: #B34B26;
             font-weight: 700;
         }
 
@@ -1552,9 +1552,9 @@
             }
 
             .hero-badge {
-                background-color: rgba(10, 25, 47, 0.9) !important;
-                border-color: rgba(212, 175, 55, 0.6) !important;
-                color: #f5c842 !important;
+                background-color: rgba(23, 35, 43, 0.9) !important;
+                border-color: rgba(179, 75, 38, 0.6) !important;
+                color: #E89D72 !important;
                 box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5) !important;
                 backdrop-filter: blur(8px) !important;
                 -webkit-backdrop-filter: blur(8px) !important;
@@ -1577,7 +1577,7 @@
             }
 
             .hero-desc {
-                color: #f8fafc !important;
+                color: #F6F3EC !important;
                 text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85) !important;
                 font-weight: 400 !important;
                 line-height: 1.6 !important;
@@ -1587,8 +1587,8 @@
             .hero-desc>span span {
                 font-size: 11.5px !important;
                 padding: 4px 10px !important;
-                background: rgba(10, 25, 47, 0.82) !important;
-                border: 1px solid rgba(212, 175, 55, 0.45) !important;
+                background: rgba(23, 35, 43, 0.82) !important;
+                border: 1px solid rgba(179, 75, 38, 0.45) !important;
                 color: #ffffff !important;
                 font-weight: 500 !important;
                 backdrop-filter: blur(6px) !important;
@@ -1624,13 +1624,14 @@
             padding-bottom: 48px !important;
         }
     </style>
+    <link rel="stylesheet" href="/assets/css/theme-unslop.css?v=1.0">
 </head>
 
 <body>
 
     <!-- Skip navigation link: for screen readers and AI agents -->
     <a class="skip-link" href="#main-content"
-        style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;z-index:9999;background:#0A192F;color:#D4AF37;padding:8px 16px;text-decoration:none;font-weight:600;"
+        style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;z-index:9999;background:#17232B;color:#B34B26;padding:8px 16px;text-decoration:none;font-weight:600;"
         onfocus="this.style.left='10px';this.style.top='10px';this.style.width='auto';this.style.height='auto';"
         onblur="this.style.left='-9999px';">Skip to main content</a>
 
@@ -1660,9 +1661,9 @@
 
             <div class="lang-selector-wrap" id="langSelectorWrap">
                 <button type="button" class="lang-selector-btn" aria-label="Select Language" aria-expanded="false">
-                    <span class="lang-globe">🌐</span>
+                    <span class="lang-globe"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></span>
                     <span class="lang-label">Language</span>
-                    <span class="lang-arrow">▼</span>
+                    <span class="lang-arrow"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
                 </button>
                 <div class="lang-dropdown" role="listbox" aria-label="Available Languages">
                     <div class="lang-dropdown-title">Select Language</div>
@@ -1760,8 +1761,7 @@
                     <li><a href="/gallery" class="nav-link">Gallery</a></li>
                     <li><a href="/blogs" class="nav-link">Blogs</a></li>
                     <li><button type="button" class="nav-btn" id="custom-trip-btn"
-                            aria-label="Plan your custom trip to Adi Kailash or Kumaon">Custom Trip <i
-                                class="fa-solid fa-compass"></i></button></li>
+                            aria-label="Plan your custom trip to Adi Kailash or Kumaon">Plan Your Trip</button></li>
                 </ul>
             </nav>
         </div>
@@ -1813,17 +1813,17 @@
                 <p class="hero-desc">Stand before Shiva's sacred Himalayan throne — where the OM appears in snow and the
                     air itself feels divine.<br><span
                         style="display:inline-flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:0.82rem;font-style:normal;font-family:var(--font-sans);"><span
-                            style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.22);border-radius:20px;padding:3px 12px;white-space:nowrap;">📍
+                            style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.22);border-radius:20px;padding:3px 12px;white-space:nowrap;">
                             Pithoragarh Native Operator</span><span
-                            style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.22);border-radius:20px;padding:3px 12px;white-space:nowrap;">🏔
+                            style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.22);border-radius:20px;padding:3px 12px;white-space:nowrap;">
                             4,570m &amp; 5,590m</span><span
-                            style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.22);border-radius:20px;padding:3px 12px;white-space:nowrap;">✅
+                            style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.22);border-radius:20px;padding:3px 12px;white-space:nowrap;">
                             ILP Fully Handled</span><span
-                            style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.22);border-radius:20px;padding:3px 12px;white-space:nowrap;">🚙
+                            style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.22);border-radius:20px;padding:3px 12px;white-space:nowrap;">
                             4×4 Bolero Transport</span><span
-                            style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.22);border-radius:20px;padding:3px 12px;white-space:nowrap;">💰
+                            style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.22);border-radius:20px;padding:3px 12px;white-space:nowrap;">
                             From ₹18,000/person</span><span
-                            style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.22);border-radius:20px;padding:3px 12px;white-space:nowrap;">📅
+                            style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.22);border-radius:20px;padding:3px 12px;white-space:nowrap;">
                             Since 2015</span></span></p>
                 <div class="btn-container">
                     <a href="#destinations" class="btn btn-primary">Explore Yatras <i
@@ -1870,7 +1870,7 @@
                                 homestay. Direct local operator in Pithoragarh.</p>
                             <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
                                 <a href="adi-kailash-from-pithoragarh"
-                                    style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;min-height:42px;border-radius:6px;border:1px solid rgba(10,25,47,.12);text-decoration:none;color:var(--color-primary);font-size:12.5px;font-weight:600;background:#f8f9fc;">
+                                    style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;min-height:42px;border-radius:6px;border:1px solid rgba(23, 35, 43,.12);text-decoration:none;color:var(--color-primary);font-size:12.5px;font-weight:600;background:#F6F3EC;">
                                     <span><i class="fa-solid fa-location-dot"
                                             style="color:var(--color-gold);margin-right:5px;"></i>From
                                         Pithoragarh</span>
@@ -1878,14 +1878,14 @@
                                         3D &rarr;</span>
                                 </a>
                                 <a href="adi-kailash-from-kathgodam"
-                                    style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;min-height:42px;border-radius:6px;border:1px solid rgba(10,25,47,.12);text-decoration:none;color:var(--color-primary);font-size:12.5px;font-weight:600;background:#f8f9fc;">
+                                    style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;min-height:42px;border-radius:6px;border:1px solid rgba(23, 35, 43,.12);text-decoration:none;color:var(--color-primary);font-size:12.5px;font-weight:600;background:#F6F3EC;">
                                     <span><i class="fa-solid fa-train"
                                             style="color:var(--color-gold);margin-right:5px;"></i>From Kathgodam</span>
                                     <span style="color:var(--color-gold-dark);font-weight:700;">&#8377;30,000 &middot;
                                         6D &rarr;</span>
                                 </a>
                                 <a href="adi-kailash-from-delhi"
-                                    style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;min-height:42px;border-radius:6px;border:1px solid rgba(10,25,47,.12);text-decoration:none;color:var(--color-primary);font-size:12.5px;font-weight:600;background:#f8f9fc;">
+                                    style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;min-height:42px;border-radius:6px;border:1px solid rgba(23, 35, 43,.12);text-decoration:none;color:var(--color-primary);font-size:12.5px;font-weight:600;background:#F6F3EC;">
                                     <span><i class="fa-solid fa-city"
                                             style="color:var(--color-gold);margin-right:5px;"></i>From Delhi NCR</span>
                                     <span style="color:var(--color-gold-dark);font-weight:700;">&#8377;35,000 &middot;
@@ -1940,7 +1940,7 @@
                                 limestone cave temple of Patal Bhuvaneshwar in Gangolihat. 4x4 Bolero, ILP handled.</p>
                             <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
                                 <a href="adi-kailash-patal-bhuvaneshwar"
-                                    style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;min-height:42px;border-radius:6px;border:1px solid rgba(10,25,47,.12);text-decoration:none;color:var(--color-primary);font-size:12.5px;font-weight:600;background:#f8f9fc;">
+                                    style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;min-height:42px;border-radius:6px;border:1px solid rgba(23, 35, 43,.12);text-decoration:none;color:var(--color-primary);font-size:12.5px;font-weight:600;background:#F6F3EC;">
                                     <span><i class="fa-solid fa-location-dot"
                                             style="color:var(--color-gold);margin-right:5px;"></i>From
                                         Pithoragarh</span>
@@ -1948,14 +1948,14 @@
                                         4D &rarr;</span>
                                 </a>
                                 <a href="adi-kailash-patal-bhuvaneshwar"
-                                    style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;min-height:42px;border-radius:6px;border:1px solid rgba(10,25,47,.12);text-decoration:none;color:var(--color-primary);font-size:12.5px;font-weight:600;background:#f8f9fc;">
+                                    style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;min-height:42px;border-radius:6px;border:1px solid rgba(23, 35, 43,.12);text-decoration:none;color:var(--color-primary);font-size:12.5px;font-weight:600;background:#F6F3EC;">
                                     <span><i class="fa-solid fa-train"
                                             style="color:var(--color-gold);margin-right:5px;"></i>From Kathgodam</span>
                                     <span style="color:var(--color-gold-dark);font-weight:700;">&#8377;34,000 &middot;
                                         7D &rarr;</span>
                                 </a>
                                 <a href="adi-kailash-patal-bhuvaneshwar"
-                                    style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;min-height:42px;border-radius:6px;border:1px solid rgba(10,25,47,.12);text-decoration:none;color:var(--color-primary);font-size:12.5px;font-weight:600;background:#f8f9fc;">
+                                    style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;min-height:42px;border-radius:6px;border:1px solid rgba(23, 35, 43,.12);text-decoration:none;color:var(--color-primary);font-size:12.5px;font-weight:600;background:#F6F3EC;">
                                     <span><i class="fa-solid fa-city"
                                             style="color:var(--color-gold);margin-right:5px;"></i>From Delhi NCR</span>
                                     <span style="color:var(--color-gold-dark);font-weight:700;">&#8377;39,000 &middot;
@@ -2009,7 +2009,7 @@
                                 alpine Bugyals of Munsiyari. Enjoy a 360-degree panorama of the Panchachuli peaks.</p>
                             <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
                                 <a href="khaliya-top"
-                                    style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;min-height:42px;border-radius:6px;border:1px solid rgba(10,25,47,.12);text-decoration:none;color:var(--color-primary);font-size:12.5px;font-weight:600;background:#f8f9fc;">
+                                    style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;min-height:42px;border-radius:6px;border:1px solid rgba(23, 35, 43,.12);text-decoration:none;color:var(--color-primary);font-size:12.5px;font-weight:600;background:#F6F3EC;">
                                     <span><i class="fa-solid fa-location-dot"
                                             style="color:var(--color-gold);margin-right:5px;"></i>From
                                         Pithoragarh</span>
@@ -2017,14 +2017,14 @@
                                         &rarr;</span>
                                 </a>
                                 <a href="khaliya-top"
-                                    style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;min-height:42px;border-radius:6px;border:1px solid rgba(10,25,47,.12);text-decoration:none;color:var(--color-primary);font-size:12.5px;font-weight:600;background:#f8f9fc;">
+                                    style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;min-height:42px;border-radius:6px;border:1px solid rgba(23, 35, 43,.12);text-decoration:none;color:var(--color-primary);font-size:12.5px;font-weight:600;background:#F6F3EC;">
                                     <span><i class="fa-solid fa-train"
                                             style="color:var(--color-gold);margin-right:5px;"></i>From Kathgodam</span>
                                     <span style="color:var(--color-gold-dark);font-weight:700;">&#8377;18,000 &middot;
                                         5D &rarr;</span>
                                 </a>
                                 <a href="khaliya-top"
-                                    style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;min-height:42px;border-radius:6px;border:1px solid rgba(10,25,47,.12);text-decoration:none;color:var(--color-primary);font-size:12.5px;font-weight:600;background:#f8f9fc;">
+                                    style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;min-height:42px;border-radius:6px;border:1px solid rgba(23, 35, 43,.12);text-decoration:none;color:var(--color-primary);font-size:12.5px;font-weight:600;background:#F6F3EC;">
                                     <span><i class="fa-solid fa-city"
                                             style="color:var(--color-gold);margin-right:5px;"></i>From Delhi NCR</span>
                                     <span style="color:var(--color-gold-dark);font-weight:700;">&#8377;22,000 &middot;
@@ -2571,7 +2571,7 @@
                                     <path d="M 37 43 L 43 43 L 40 49 Z" fill="#000000" />
                                     <text x="85" y="52"
                                         font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
-                                        font-weight="900" font-size="32" fill="#0f172a">Tripadvisor</text>
+                                        font-weight="900" font-size="32" fill="#17232B">Tripadvisor</text>
                                 </svg>
                             </div>
                             <h3 class="feature-title"
@@ -2583,7 +2583,7 @@
                                 from our past guests.</p>
                             <div style="display: inline-block; margin-bottom: 5px;">
                                 <span
-                                    style="background-color: #FAF6ED; color: var(--color-gold-dark); border: 1px solid rgba(212,175,55,0.3); border-radius: 20px; padding: 6px 16px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-serif);">
+                                    style="background-color: #FAF6ED; color: var(--color-gold-dark); border: 1px solid rgba(179, 75, 38,0.3); border-radius: 20px; padding: 6px 16px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-serif);">
                                     <i class="fa-solid fa-trophy" style="color: var(--color-gold);"></i> Traveller's
                                     Choice
                                 </span>
@@ -3247,7 +3247,7 @@
                             </div>
                         </div>
                         <p class="review-text">My experience was very great and have best safety especially fir girls
-                            overall best experience 👍 👌</p>
+                            overall best experience  </p>
                         <a href="https://search.google.com/local/reviews?placeid=ChIJUaOjOEsloTkRjOLS3RK_S_A"
                             class="read-more" target="_blank" rel="noopener noreferrer"
                             aria-label="Read on Google.. review by RaJni Mehta">Read on Google..</a>
@@ -3439,7 +3439,7 @@
                             </div>
                             <p class="review-text">${textSnippet}</p>
                             ${photosHtml}
-                            <a href="https://search.google.com/local/reviews?placeid=ChIJUaOjOEsloTkRjOLS3RK_S_A" class="read-more" target="_blank" rel="noopener noreferrer" aria-label="Read more.. review by ${safeAuthor}">Read more..</a>
+                            <a href="https://search.google.com/local/reviews?placeid=ChIJUaOjOEsloTkRjOLS3RK_S_A" class="read-more" target="_blank" rel="noopener noreferrer" aria-label="Read full review by ${safeAuthor}">Read full review</a>
                         </div>`;
                         });
 
@@ -3577,7 +3577,7 @@
                             target="_blank" rel="noopener noreferrer"
                             style="display: flex; gap: 12px; color: inherit; text-decoration: none;"
                             title="Open Rudraansh Yatra Office in Google Maps">
-                            <i class="fa-solid fa-location-dot" style="margin-top: 4px; color: var(--color-gold);"></i>
+                            <i class="fa-solid fa-location-dot" style="margin-top: 4px; color: #E89D72;"></i>
                             <span>1st Floor Above Maniram Punetha &amp; Sons,<br>Simalgair Bazaar,
                                 Pithoragarh,<br>Uttarakhand - 262501</span>
                         </a>
@@ -3598,9 +3598,9 @@
             <div class="container">
                 <p>&copy; 2026 Rudraansh Yatra. All Rights Reserved. Managed Directly by Local Ground Experts in
                     Pithoragarh. |
-                    <a href="/privacy-policy" style="text-decoration: underline; color: #F5D76E;">Privacy Policy</a> |
-                    <a href="/terms-and-conditions" style="text-decoration: underline; color: #F5D76E;">Terms</a> |
-                    <a href="/refund-policy" style="text-decoration: underline; color: #F5D76E;">Refund Policy</a>
+                    <a href="/privacy-policy" style="text-decoration: underline; color: #E89D72;">Privacy Policy</a> |
+                    <a href="/terms-and-conditions" style="text-decoration: underline; color: #E89D72;">Terms</a> |
+                    <a href="/refund-policy" style="text-decoration: underline; color: #E89D72;">Refund Policy</a>
                 </p>
             </div>
         </div>
@@ -3652,6 +3652,7 @@
             });
         })();
     </script>
+    <script src="/assets/js/theme-unslop.js?v=1.0" defer></script>
 </body>
 
 </html>

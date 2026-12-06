@@ -245,48 +245,48 @@
     <style>
         .tour-grid{display:grid;grid-template-columns:2.1fr 0.9fr;gap:40px}
         @media(max-width:992px){.tour-grid{grid-template-columns:1fr}}
-        .hero{background-image:linear-gradient(to bottom, rgba(10, 25, 47, 0.75),rgba(10,25,47,.88)),url('assets/images/adi-kailash-hero.webp');background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+        .hero{background-image:linear-gradient(to bottom, rgba(23, 35, 43, 0.75),rgba(23, 35, 43,.88)),url('assets/images/adi-kailash-hero.webp');background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
         .hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:100px;background:linear-gradient(to top,var(--color-bg-base),transparent);pointer-events:none}
         .hero-content{text-align:center;max-width:800px;padding:0 20px;z-index:2;animation:fadeInUp 1s cubic-bezier(.16,1,.3,1)}
         @keyframes fadeInUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
-        .hero-badge{background:rgba(212,175,55,.15);border:1px solid var(--color-gold);color:var(--color-gold);padding:8px 18px;border-radius:50px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px;margin-bottom:20px}
+        .hero-badge{background:rgba(179, 75, 38,.15);border:1px solid var(--color-gold);color:var(--color-gold);padding:8px 18px;border-radius:50px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px;margin-bottom:20px}
         .hero-badge span{width:8px;height:8px;background:var(--color-gold);border-radius:50%;box-shadow:0 0 10px var(--color-gold)}
-        .hero-title{font-family:var(--font-serif);font-size:clamp(30px,5vw,52px);color:#fff;margin-bottom:14px;text-shadow:0 4px 15px rgba(10,25,47,.4)}
+        .hero-title{font-family:var(--font-serif);font-size:clamp(30px,5vw,52px);color:#fff;margin-bottom:14px;text-shadow:0 4px 15px rgba(23, 35, 43,.4)}
         .hero-desc{color:rgba(255,255,255,.9);font-size:16px;max-width:600px;margin:0 auto;line-height:1.65}
-        .tab-navigation{display:flex;flex-wrap:wrap;gap:8px;background:rgba(10,25,47,.03);border:1px solid rgba(10,25,47,.05);padding:6px;border-radius:12px;margin-bottom:28px}
+        .tab-navigation{display:flex;flex-wrap:wrap;gap:8px;background:rgba(23, 35, 43,.03);border:1px solid rgba(23, 35, 43,.05);padding:6px;border-radius:12px;margin-bottom:28px}
         .tab-btn{background:transparent;border:none;color:var(--color-text-secondary);padding:11px 18px;font-family:var(--font-sans);font-weight:700;font-size:13.5px;cursor:pointer;border-radius:8px;transition:var(--transition-smooth);flex-grow:1;text-align:center}
         .tab-btn.active{background:var(--color-primary);color:#fff;box-shadow:var(--shadow-md)}
         .tab-content{background:var(--color-bg-card);border:1px solid var(--glass-border);border-radius:var(--border-radius-md);padding:32px;box-shadow:var(--shadow-subtle);animation:fadeIn .35s ease-out}
         @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
         .timeline{position:relative;padding-left:28px;margin-top:12px}
-        .timeline::before{content:'';position:absolute;left:9px;top:10px;bottom:10px;width:2px;background:rgba(212,175,55,.3)}
-        .timeline-item{position:relative;margin-bottom:18px;background:#fff;border:1px solid rgba(10,25,47,.06);border-radius:10px;overflow:hidden;transition:var(--transition-smooth)}
-        .timeline-item:hover{border-color:rgba(212,175,55,.4);box-shadow:var(--shadow-subtle)}
+        .timeline::before{content:'';position:absolute;left:9px;top:10px;bottom:10px;width:2px;background:rgba(179, 75, 38,.3)}
+        .timeline-item{position:relative;margin-bottom:18px;background:#fff;border:1px solid rgba(23, 35, 43,.06);border-radius:10px;overflow:hidden;transition:var(--transition-smooth)}
+        .timeline-item:hover{border-color:rgba(179, 75, 38,.4);box-shadow:var(--shadow-subtle)}
         .timeline-dot{position:absolute;left:-24px;top:21px;width:10px;height:10px;background:var(--color-gold);border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px var(--color-gold)}
         .timeline-header{display:flex;align-items:center;justify-content:space-between;padding:15px 20px;cursor:pointer;gap:10px}
         .timeline-header h4{font-size:14px;font-weight:700;color:var(--color-primary);flex-grow:1;margin:0}
-        .timeline-header span{font-size:11px;font-weight:700;color:var(--color-gold);background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.2);border-radius:20px;padding:3px 10px;flex-shrink:0}
+        .timeline-header span{font-size:11px;font-weight:700;color:var(--color-gold);background:rgba(179, 75, 38,.08);border:1px solid rgba(179, 75, 38,.2);border-radius:20px;padding:3px 10px;flex-shrink:0}
         .timeline-header i{color:var(--color-text-secondary);font-size:11px;flex-shrink:0;transition:transform .25s}
         .timeline-item.open .timeline-header i{transform:rotate(180deg)}
         .timeline-body{display:none}
         .timeline-item.open .timeline-body{display:block}
         .timeline-body-content{padding:0 20px 16px;color:var(--color-text-secondary);font-size:14.5px;line-height:1.75}
-        .trek-facts-table{border:1px solid rgba(10,25,47,.05);border-radius:8px;overflow:hidden;border-collapse:separate;border-spacing:0;margin-bottom:20px;width:100%}
-        .trek-facts-table th{background:rgba(10,25,47,.03);color:var(--color-primary);font-weight:700;padding:13px 18px;font-size:13px;text-transform:uppercase;letter-spacing:.5px}
-        .trek-facts-table td{padding:13px 18px;border-top:1px solid rgba(10,25,47,.05);font-size:14px}
+        .trek-facts-table{border:1px solid rgba(23, 35, 43,.05);border-radius:8px;overflow:hidden;border-collapse:separate;border-spacing:0;margin-bottom:20px;width:100%}
+        .trek-facts-table th{background:rgba(23, 35, 43,.03);color:var(--color-primary);font-weight:700;padding:13px 18px;font-size:13px;text-transform:uppercase;letter-spacing:.5px}
+        .trek-facts-table td{padding:13px 18px;border-top:1px solid rgba(23, 35, 43,.05);font-size:14px}
         .inc-exc-container{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:12px}
         @media(max-width:767px){.inc-exc-container{grid-template-columns:1fr}}
         .inc-card,.exc-card{padding:22px;border-radius:12px}
         .inc-card{background:rgba(22,163,74,.05);border:1px solid rgba(22,163,74,.15)}
         .exc-card{background:rgba(220,38,38,.05);border:1px solid rgba(220,38,38,.1)}
-        .inc-card h4{color:#15803d;font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+        .inc-card h4{color:#1E6B47;font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
         .exc-card h4{color:#dc2626;font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
         .custom-checklist{list-style:none;padding:0;margin:0}
-        .custom-checklist li{padding:6px 0;font-size:13.5px;color:var(--color-text-secondary);border-bottom:1px solid rgba(10,25,47,.04);display:flex;gap:8px;align-items:flex-start}
+        .custom-checklist li{padding:6px 0;font-size:13.5px;color:var(--color-text-secondary);border-bottom:1px solid rgba(23, 35, 43,.04);display:flex;gap:8px;align-items:flex-start}
         .custom-checklist li:last-child{border-bottom:none}
         .custom-checklist li::before{content:'✓';color:#16a34a;font-weight:700;flex-shrink:0}
         .exc-card .custom-checklist li::before{content:'✗';color:#dc2626}
-        .sidebar-widget{background:linear-gradient(145deg,var(--color-primary),#0d2244);border-radius:16px;padding:26px 22px;position:sticky;top:96px}
+        .sidebar-widget{background:linear-gradient(145deg,var(--color-primary),#20303B);border-radius:16px;padding:26px 22px;position:sticky;top:96px}
         .widget-title{font-family:var(--font-serif);font-size:19px;color:#fff;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.1)}
         .sidebar-widget label{color:rgba(255,255,255,.7);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;display:block}
         .sidebar-widget .form-control{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);color:#fff;border-radius:6px;padding:8px 12px;font-size:13px;width:100%}
@@ -305,35 +305,35 @@
         .meta-badge{background:var(--color-bg-card);border:1px solid var(--glass-border);color:var(--color-text-secondary);padding:9px 16px;font-weight:600;font-size:13px;border-radius:8px;display:inline-flex;align-items:center;gap:8px}
         .meta-badge i{color:var(--color-gold)}
         .tour-meta-badges{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
-        .pkg-switch-bar{background:rgba(212,175,55,.06);border:1px solid rgba(212,175,55,.2);border-radius:10px;padding:14px 18px;margin-bottom:24px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+        .pkg-switch-bar{background:rgba(179, 75, 38,.06);border:1px solid rgba(179, 75, 38,.2);border-radius:10px;padding:14px 18px;margin-bottom:24px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
         .pkg-switch-bar p{font-size:13px;color:var(--color-text-secondary);margin:0;flex-grow:1}
         .pkg-links{display:flex;flex-wrap:wrap;gap:8px}
         .pkg-link-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:700;text-decoration:none;border:1px solid var(--glass-border);color:var(--color-text-secondary);background:#fff;transition:var(--transition-smooth)}
         .pkg-link-btn:hover{border-color:var(--color-gold);color:var(--color-primary)}
         .pkg-link-btn.current{background:var(--color-primary);color:#fff;border-color:var(--color-primary)}
-        .pkg-price-tag{font-size:10px;background:rgba(212,175,55,.15);color:var(--color-gold-dark);border-radius:10px;padding:1px 6px}
+        .pkg-price-tag{font-size:10px;background:rgba(179, 75, 38,.15);color:var(--color-gold-dark);border-radius:10px;padding:1px 6px}
         .pkg-link-btn.current .pkg-price-tag{background:rgba(255,255,255,.15);color:rgba(255,255,255,.8)}
         /* Package Comparison Grid */
-        .pkg-compare-section{padding:50px 0;background:linear-gradient(180deg,rgba(10,25,47,.02) 0%,rgba(212,175,55,.05) 100%);border-top:1px solid var(--glass-border);border-bottom:1px solid var(--glass-border);margin-top:40px}
+        .pkg-compare-section{padding:50px 0;background:linear-gradient(180deg,rgba(23, 35, 43,.02) 0%,rgba(179, 75, 38,.05) 100%);border-top:1px solid var(--glass-border);border-bottom:1px solid var(--glass-border);margin-top:40px}
         .pkg-compare-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:28px}
         @media(max-width:992px){.pkg-compare-grid{grid-template-columns:1fr}}
         .pkg-compare-card{background:var(--color-bg-card);border:2px solid var(--glass-border);border-radius:14px;padding:24px 20px;display:flex;flex-direction:column;justify-content:space-between;transition:all .3s ease;position:relative;box-shadow:var(--shadow-subtle)}
-        .pkg-compare-card:hover{transform:translateY(-4px);border-color:var(--color-gold);box-shadow:0 10px 24px rgba(10,25,47,.08)}
-        .pkg-compare-card.current-pkg{border-color:var(--color-gold);background:linear-gradient(180deg,rgba(212,175,55,.06) 0%,#ffffff 100%);box-shadow:0 6px 20px rgba(212,175,55,.15)}
+        .pkg-compare-card:hover{transform:translateY(-4px);border-color:var(--color-gold);box-shadow:0 10px 24px rgba(23, 35, 43,.08)}
+        .pkg-compare-card.current-pkg{border-color:var(--color-gold);background:linear-gradient(180deg,rgba(179, 75, 38,.06) 0%,#ffffff 100%);box-shadow:0 6px 20px rgba(179, 75, 38,.15)}
         .pkg-compare-badge{position:absolute;top:-11px;right:18px;background:var(--color-primary);color:var(--color-gold);border:1px solid var(--color-gold);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;padding:3px 10px;border-radius:20px}
         .pkg-compare-card.current-pkg .pkg-compare-badge{background:var(--color-gold);color:var(--color-primary)}
-        .pkg-compare-header{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid rgba(10,25,47,.06)}
+        .pkg-compare-header{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid rgba(23, 35, 43,.06)}
         .pkg-compare-title{font-family:var(--font-serif);font-size:19px;color:var(--color-primary);margin:4px 0 2px}
         .pkg-compare-price{font-size:23px;font-weight:800;color:var(--color-gold-dark);font-family:var(--font-sans)}
         .pkg-compare-price span{font-size:11.5px;color:var(--color-text-secondary);font-weight:500}
         .pkg-compare-features{list-style:none;padding:0;margin:0 0 18px;flex-grow:1}
-        .pkg-compare-features li{font-size:13px;color:var(--color-text-secondary);padding:6px 0;display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(10,25,47,.04)}
+        .pkg-compare-features li{font-size:13px;color:var(--color-text-secondary);padding:6px 0;display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(23, 35, 43,.04)}
         .pkg-compare-features li i{color:var(--color-gold);font-size:12px;width:15px;text-align:center;flex-shrink:0}
         .pkg-compare-btn{display:block;text-align:center;padding:10px 14px;border-radius:8px;font-size:12.5px;font-weight:700;text-decoration:none;transition:all .25s ease}
         .pkg-compare-btn.btn-active{background:var(--color-primary);color:#fff;border:1px solid var(--color-primary);cursor:default}
         .pkg-compare-btn.btn-switch{background:#fff;color:var(--color-primary);border:1.5px solid var(--color-primary)}
         .pkg-compare-btn.btn-switch:hover{background:var(--color-primary);color:#fff}
-        .pkg-hub-banner{margin-top:24px;background:#fff;border:1px dashed rgba(212,175,55,.5);border-radius:12px;padding:16px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+        .pkg-hub-banner{margin-top:24px;background:#fff;border:1px dashed rgba(179, 75, 38,.5);border-radius:12px;padding:16px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
     </style>
     <script type="application/ld+json">
     {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the cost of Adi Kailash Yatra from Delhi in 2027?","acceptedAnswer":{"@type":"Answer","text":"The Adi Kailash & Om Parvat Yatra from Delhi costs Rs.35,000 per person for the complete door-to-door 6-day / 5-night package. This includes pick-up from Delhi NCR, AC Tempo Traveller for the Delhi-Pithoragarh overnight journey, 4x4 Bolero in Vyas Valley, 2 hotel nights in Pithoragarh, 2 nights tribal homestay in Nabi/Gunji, all meals during valley days, Inner Line Permit, guide, oxygen, and return via Jageshwar Dham and Kainchi Dham."}},{"@type":"Question","name":"How many days is the Adi Kailash Yatra from Delhi?","acceptedAnswer":{"@type":"Answer","text":"The Adi Kailash Yatra from Delhi takes 6 days and 5 nights. Day 1: Overnight drive from Delhi to Pithoragarh (520 km). Day 2: Pithoragarh to Nabi/Gunji (3,200m). Day 3: Adi Kailash darshan at Jyolingkong (4,570m). Day 4: Om Parvat darshan at Nabidhang (4,246m) + return to Pithoragarh. Day 5: Pithoragarh local exploration. Day 6: Drive back to Delhi via Jageshwar Dham, Chitai Golu Devta, and Kainchi Dham."}},{"@type":"Question","name":"Is Adi Kailash Yatra from Delhi suitable for senior citizens?","acceptedAnswer":{"@type":"Answer","text":"Yes. The Delhi Adi Kailash package is our most senior-friendly option. The long Delhi-Pithoragarh transit is done overnight in an AC Tempo Traveller with reclining seats. At the sacred sites (Adi Kailash at 4,570m and Om Parvat at 4,246m), travel is fully by 4x4 vehicle with only short walks of 100-300m. We carry portable oxygen cylinders and can arrange ponies for elderly pilgrims at viewpoints. A medical fitness certificate from an MBBS doctor is mandatory for all participants."}},{"@type":"Question","name":"From where in Delhi is the pick-up for Adi Kailash Yatra?","acceptedAnswer":{"@type":"Answer","text":"Our vehicle picks up from a centrally agreed location in Delhi — typically Anand Vihar ISBT, Kashmere Gate ISBT, or your home/hotel address within Delhi NCR (Noida, Gurugram, Faridabad, Ghaziabad included at no extra cost). Pick-up time is usually between 7-9 PM for the overnight drive to Pithoragarh."}},{"@type":"Question","name":"What is included in the Adi Kailash package from Delhi?","acceptedAnswer":{"@type":"Answer","text":"The Adi Kailash from Delhi package (Rs.35,000/person) includes: door-to-door Delhi pick-up and drop, AC Tempo Traveller for overnight Delhi-Pithoragarh drive, 4x4 Bolero for all Vyas Valley transport, 2 nights hotel in Pithoragarh, 2 nights tribal homestay in Nabi/Gunji, all meals during valley days, Inner Line Permit (ILP) processing, local guide, portable oxygen cylinder, first-aid kit, and visits to Jageshwar Dham, Chitai Golu Devta, and Kainchi Dham on the return."}}]}
@@ -434,7 +434,7 @@
             align-items: center;
             gap: 6px;
             background: rgba(255, 255, 255, 0.12);
-            border: 1px solid rgba(212, 175, 55, 0.4);
+            border: 1px solid rgba(179, 75, 38, 0.4);
             color: #ffffff;
             font-size: 12px;
             font-weight: 700;
@@ -448,9 +448,9 @@
         }
 
         .lang-selector-btn:hover {
-            background: rgba(212, 175, 55, 0.25);
-            border-color: #f5c842;
-            color: #f5c842;
+            background: rgba(179, 75, 38, 0.25);
+            border-color: #E89D72;
+            color: #E89D72;
         }
 
         .lang-selector-btn .lang-globe {
@@ -473,8 +473,8 @@
             position: absolute;
             top: calc(100% + 8px);
             right: 0;
-            background: #0f172a;
-            border: 1.5px solid rgba(212, 175, 55, 0.45);
+            background: #17232B;
+            border: 1.5px solid rgba(179, 75, 38, 0.45);
             border-radius: 12px;
             padding: 8px;
             min-width: 210px;
@@ -484,7 +484,7 @@
             max-height: 380px;
             overflow-y: auto;
             scrollbar-width: thin;
-            scrollbar-color: #d4af37 #0f172a;
+            scrollbar-color: #B34B26 #17232B;
         }
 
         .lang-selector-wrap.open .lang-dropdown {
@@ -499,7 +499,7 @@
         .lang-dropdown-title {
             font-size: 10.5px;
             font-weight: 800;
-            color: #d4af37;
+            color: #B34B26;
             letter-spacing: 1px;
             text-transform: uppercase;
             padding: 6px 10px 8px;
@@ -905,13 +905,13 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .lang-option:hover {
-            background: rgba(212, 175, 55, 0.18);
-            color: #f5c842;
+            background: rgba(179, 75, 38, 0.18);
+            color: #E89D72;
         }
 
         .lang-option.active {
-            background: rgba(212, 175, 55, 0.25);
-            color: #f5c842;
+            background: rgba(179, 75, 38, 0.25);
+            color: #E89D72;
             font-weight: 700;
         }
 
@@ -922,7 +922,7 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .lang-option.active .lang-native {
-            color: #d4af37;
+            color: #B34B26;
             font-weight: 700;
         }
 
@@ -944,16 +944,16 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
            ============================================================ */
         .dates-schedule-box {
             background: #FFFFFF;
-            border: 1.5px solid rgba(212, 175, 55, 0.35);
+            border: 1.5px solid rgba(179, 75, 38, 0.35);
             border-radius: 12px;
-            box-shadow: 0 4px 16px rgba(10, 25, 47, 0.05);
+            box-shadow: 0 4px 16px rgba(23, 35, 43, 0.05);
             overflow: hidden;
             margin-bottom: 24px;
             scroll-margin-top: 90px;
         }
 
         .dates-header-banner {
-            background: linear-gradient(135deg, #0A192F 0%, #152B4D 100%);
+            background: linear-gradient(135deg, #17232B 0%, #152B4D 100%);
             padding: 12px 18px;
             color: #FFFFFF;
             border-bottom: 2px solid var(--color-gold);
@@ -997,8 +997,8 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            background: rgba(212, 175, 55, 0.15);
-            border: 1px solid rgba(212, 175, 55, 0.45);
+            background: rgba(179, 75, 38, 0.15);
+            border: 1px solid rgba(179, 75, 38, 0.45);
             color: var(--color-gold);
             padding: 4px 10px;
             border-radius: 20px;
@@ -1030,7 +1030,7 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .dates-table thead th {
-            background: linear-gradient(135deg, #5E4306 0%, #78580A 100%);
+            background: linear-gradient(135deg, #5E4306 0%, #963B1B 100%);
             color: #FFFFFF;
             font-size: 11.5px;
             font-weight: 800;
@@ -1091,7 +1091,7 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .col-month-title.closing {
-            color: #15803D;
+            color: #1E6B47;
         }
 
         .col-hub-sub {
@@ -1122,7 +1122,7 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .dates-table tr.row-active:hover {
-            background: #F8FAFC;
+            background: #F6F3EC;
         }
 
         /* Status Badges */
@@ -1147,7 +1147,7 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .status-pill.limited {
-            background: #15803D;
+            background: #1E6B47;
             color: #FFFFFF;
         }
 
@@ -1162,7 +1162,7 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
         .date-chip {
             background: #F1F5F9;
             border: 1px solid #CBD5E1;
-            color: #0F172A;
+            color: #17232B;
             min-height: 30px; padding: 6px 10px;
             border-radius: 5px;
             font-size: 12px;
@@ -1181,15 +1181,15 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .date-chip:hover {
-            background: #FEF08A;
-            border-color: #CA8A04;
+            background: #F8ECE6;
+            border-color: #963B1B;
             color: #713F12;
             transform: translateY(-1px);
         }
 
         .closing-badge-tag {
             font-size: 11px;
-            color: #15803D;
+            color: #1E6B47;
             font-weight: 700;
             margin-left: 4px;
             display: inline-flex;
@@ -1202,7 +1202,7 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            background: #127035;
+            background: #1E3A34;
             color: #FFFFFF;
             min-height: 36px; padding: 8px 12px;
             border-radius: 5px;
@@ -1223,7 +1223,7 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
         .dates-soldout-strip {
             margin-top: 8px;
             padding: 7px 12px;
-            background: #F8FAFC;
+            background: #F6F3EC;
             border: 1px dashed #CBD5E1;
             border-radius: 6px;
             font-size: 12px;
@@ -1276,6 +1276,7 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
     <script type="application/ld+json">
     {"@context":"https://schema.org","@graph":[{"@type":"TouristTrip","@id":"https://rudraanshyatra.com/adi-kailash-from-delhi#tour","name":"Adi Kailash Yatra from Delhi — 6 Days / 5 Nights","description":"Complete Adi Kailash and Om Parvat Yatra from Delhi in 6 days and 5 nights. Starting from Rs.35,000 per person. Includes pickup from Delhi, ILP, 4x4 Bolero, Rung homestay, meals, Jageshwar Dham, Kainchi Dham on return. Direct local ground operator.","image":"https://rudraanshyatra.com/assets/images/adi-kailash-hero.webp","touristType":["Spiritual Pilgrims","Family Groups","Senior Citizens"],"offers":{"@type":"Offer","url":"https://rudraanshyatra.com/adi-kailash-from-delhi","price":"35000","priceCurrency":"INR","availability":"https://schema.org/InStock","validFrom":"2027-05-15","validThrough":"2027-11-15"},"provider":{"@id":"https://rudraanshyatra.com/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rudraanshyatra.com/"},{"@type":"ListItem","position":2,"name":"Adi Kailash Yatra","item":"https://rudraanshyatra.com/adi-kailash"},{"@type":"ListItem","position":3,"name":"From Delhi (6D)","item":"https://rudraanshyatra.com/adi-kailash-from-delhi"}]}]}
     </script>
+    <link rel="stylesheet" href="/assets/css/theme-unslop.css?v=1.0">
 </head>
 <body>
     <!-- SHARED:HEADER:START -->
@@ -1304,9 +1305,9 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
 
             <div class="lang-selector-wrap" id="langSelectorWrap">
                 <button type="button" class="lang-selector-btn" aria-label="Select Language" aria-expanded="false">
-                    <span class="lang-globe">🌐</span>
+                    <span class="lang-globe"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></span>
                     <span class="lang-label">Language</span>
-                    <span class="lang-arrow">▼</span>
+                    <span class="lang-arrow"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
                 </button>
                 <div class="lang-dropdown" role="listbox" aria-label="Available Languages">
                     <div class="lang-dropdown-title">Select Language</div>
@@ -1404,8 +1405,7 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
                     <li><a href="/gallery" class="nav-link">Gallery</a></li>
                     <li><a href="/blogs" class="nav-link">Blogs</a></li>
                     <li><button type="button" class="nav-btn" id="custom-trip-btn"
-                            aria-label="Plan your custom trip to Adi Kailash or Kumaon">Custom Trip <i
-                                class="fa-solid fa-compass"></i></button></li>
+                            aria-label="Plan your custom trip to Adi Kailash or Kumaon">Plan Your Trip</button></li>
                 </ul>
             </nav>
         </div>
@@ -1455,8 +1455,8 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
                 <p style="color:var(--color-text-secondary);margin-bottom:14px;font-size:15px;line-height:1.65;">
                     <em>Prefer taking a train or starting directly in Kumaon?</em> Check our train-connected <a href="adi-kailash-from-kathgodam" style="color:var(--color-gold-dark);font-weight:700;text-decoration:underline;">Kathgodam Package (6D · ₹30,000)</a> or our direct local <a href="adi-kailash-from-pithoragarh" style="color:var(--color-gold-dark);font-weight:700;text-decoration:underline;">Pithoragarh Package (3D · ₹18,000)</a>. For comprehensive mythology, route maps, and preparation guides, read our <a href="adi-kailash" style="color:var(--color-gold-dark);font-weight:700;text-decoration:underline;">Master Adi Kailash &amp; Om Parvat Guide</a>.
                 </p>
-                <p style="color:var(--color-text-secondary);font-size:14.5px;margin-bottom:28px;background:rgba(212,175,55,.06);border-left:3px solid var(--color-gold);padding:12px 16px;border-radius:0 6px 6px 0;">
-                    <strong style="color:var(--color-primary);">🚗 Pick-up Point:</strong> Your Delhi/NCR address or a designated pick-up point in Delhi. Evening departure (approx. 7–9 PM) to reach Pithoragarh the next morning. <strong>No train booking needed.</strong>
+                <p style="color:var(--color-text-secondary);font-size:14.5px;margin-bottom:28px;background:rgba(179, 75, 38,.06);border-left:3px solid var(--color-gold);padding:12px 16px;border-radius:0 6px 6px 0;">
+                    <strong style="color:var(--color-primary);"> Pick-up Point:</strong> Your Delhi/NCR address or a designated pick-up point in Delhi. Evening departure (approx. 7–9 PM) to reach Pithoragarh the next morning. <strong>No train booking needed.</strong>
                 </p>
 
                 
@@ -1534,7 +1534,7 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
                                         </td>
                                         <td class="col-dates">
                                             <div class="dates-chip-wrap">
-                                                <span class="date-chip" style="border-color:#86efac;background:#f0fdf4;"><i class="fa-solid fa-clock" style="color:#15803d;"></i> 2027 Dates Releasing Soon</span>
+                                                <span class="date-chip" style="border-color:#86efac;background:#f0fdf4;"><i class="fa-solid fa-clock" style="color:#1E6B47;"></i> 2027 Dates Releasing Soon</span>
                                                 <span class="closing-badge-tag"><i class="fa-solid fa-mountain-sun"></i> Post-Monsoon Clear Sky Season</span>
                                             </div>
                                         </td>
@@ -1720,7 +1720,7 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
                 <div id="tab-permits" class="tab-content">
                     <h3>Inner Line Permit — We Handle Everything</h3>
                     <p style="color:var(--color-text-secondary);margin-bottom:18px;font-size:15px;">An Inner Line Permit (ILP) is mandatory for all Indian nationals on the Adi Kailash route (restricted border zone). We manage the complete application through the Dharchula SDM office — you simply provide documents 15 days in advance.</p>
-                    <div style="background:rgba(212,175,55,.06);border-left:3px solid var(--color-gold);padding:16px 20px;border-radius:0 8px 8px 0;margin-bottom:18px;">
+                    <div style="background:rgba(179, 75, 38,.06);border-left:3px solid var(--color-gold);padding:16px 20px;border-radius:0 8px 8px 0;margin-bottom:18px;">
                         <p style="font-size:14px;color:var(--color-primary);font-weight:700;margin-bottom:8px;">Documents needed (submit 15 days in advance):</p>
                         <ul style="margin:0;padding-left:18px;font-size:14px;color:var(--color-text-secondary);">
                             <li>Aadhaar Card — colour copy (both sides)</li>
@@ -1792,7 +1792,7 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
                         </div>
                         <div class="form-group"><label for="booking-msg">Delhi Pick-up Area</label><input type="text" id="booking-msg" name="message" class="form-control" placeholder="E.g. Anand Vihar, Noida, Gurugram"></div>
                         <div style="display:grid;gap:10px;margin-top:14px;">
-                            <button type="submit" class="btn" style="background: #127035;border:1px solid #25d366;color:#fff;width:100%;border-radius:6px;padding:11px;font-weight:700;font-size:12px;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;"><i class="fa-brands fa-whatsapp"></i> WhatsApp Inquiry</button>
+                            <button type="submit" class="btn" style="background: #1E3A34;border:1px solid #1E3A34;color:#fff;width:100%;border-radius:6px;padding:11px;font-weight:700;font-size:12px;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;"><i class="fa-brands fa-whatsapp"></i> WhatsApp Inquiry</button>
                             <button type="button" id="btn-pay-now" style="width:100%;background:var(--color-gold);border:1px solid var(--color-gold);color:var(--color-primary);border-radius:6px;padding:11px;font-weight:700;font-size:12px;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;"><i class="fa-solid fa-credit-card"></i> Pay Now</button>
                         </div>
                     </form>
@@ -1921,10 +1921,10 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
         <div class="container" style="max-width:900px;">
 
             <div style="text-align:center;margin-bottom:40px;">
-                <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.35);color:#78580A;border-radius:50px;padding:6px 18px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:16px;">
+                <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(179, 75, 38,0.12);border:1px solid rgba(179, 75, 38,0.35);color:#963B1B;border-radius:50px;padding:6px 18px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:16px;">
                     <i class="fa-solid fa-rotate-left"></i> Cancellation &amp; Refund Policy
                 </div>
-                <h2 style="font-family:var(--font-serif,'Cormorant Garamond',serif);font-size:clamp(1.6rem,3vw,2.2rem);font-weight:600;color:var(--color-primary,#0a1628);margin-bottom:10px;">
+                <h2 style="font-family:var(--font-serif,'Cormorant Garamond',serif);font-size:clamp(1.6rem,3vw,2.2rem);font-weight:600;color:var(--color-primary,#17232B);margin-bottom:10px;">
                     Our Cancellation &amp; Refund Policy
                 </h2>
                 <p style="font-size:15px;color:var(--color-text-secondary,#4a5568);max-width:600px;margin:0 auto;line-height:1.7;">
@@ -1945,14 +1945,14 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
                     font-family: var(--font-serif,'Cormorant Garamond',serif);
                     font-size: 1.15rem;
                     font-weight: 600;
-                    color: var(--color-primary,#0a1628);
+                    color: var(--color-primary,#17232B);
                     margin: 0 0 18px 0;
                     display: flex;
                     align-items: center;
                     gap: 10px;
                 }
                 #cancellation-policy .crp-h3 i {
-                    color: #d4af37;
+                    color: #B34B26;
                     font-size: 1rem;
                 }
                 #cancellation-policy .crp-table {
@@ -1963,8 +1963,8 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
                     font-size: 14.5px;
                 }
                 #cancellation-policy .crp-table th {
-                    background: var(--color-primary,#0a1628);
-                    color: #d4af37;
+                    background: var(--color-primary,#17232B);
+                    color: #B34B26;
                     padding: 11px 16px;
                     text-align: left;
                     font-weight: 700;
@@ -1973,14 +1973,14 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
                 }
                 #cancellation-policy .crp-table td {
                     padding: 12px 16px;
-                    border-bottom: 1px solid #f0ede8;
+                    border-bottom: 1px solid #EDE8DD;
                     color: var(--color-text-secondary,#4a5568);
                     vertical-align: middle;
                 }
                 #cancellation-policy .crp-table tr:last-child td { border-bottom: none; }
                 #cancellation-policy .crp-table tr:nth-child(odd) td { background: #fafaf8; }
                 #cancellation-policy .crp-badge { display:inline-block;padding:3px 10px;border-radius:12px;font-size:12.5px;font-weight:700; }
-                #cancellation-policy .crp-badge.green { background:rgba(22,163,74,.12);color: #166534; }
+                #cancellation-policy .crp-badge.green { background:rgba(22,163,74,.12);color: #1E3A34; }
                 #cancellation-policy .crp-badge.amber { background:rgba(217,119,6,.1);color: #92400E; }
                 #cancellation-policy .crp-badge.red   { background:rgba(220,38,38,.1);color: #991B1B; }
                 #cancellation-policy .crp-list {
@@ -1995,14 +1995,14 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
                     font-size: 14.5px;
                     color: var(--color-text-secondary,#4a5568);
                     padding: 7px 0;
-                    border-bottom: 1px solid #f0ede8;
+                    border-bottom: 1px solid #EDE8DD;
                     line-height: 1.6;
                 }
                 #cancellation-policy .crp-list li:last-child { border-bottom: none; }
-                #cancellation-policy .crp-list li i { color: #d4af37; font-size: 13px; flex-shrink:0; margin-top:3px; }
+                #cancellation-policy .crp-list li i { color: #B34B26; font-size: 13px; flex-shrink:0; margin-top:3px; }
                 #cancellation-policy .crp-note {
-                    background: rgba(212,175,55,0.07);
-                    border-left: 3px solid #d4af37;
+                    background: rgba(179, 75, 38,0.07);
+                    border-left: 3px solid #B34B26;
                     border-radius: 0 8px 8px 0;
                     padding: 14px 18px;
                     font-size: 14px;
@@ -2011,7 +2011,7 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
                     line-height: 1.7;
                 }
                 #cancellation-policy .crp-cta {
-                    background: var(--color-primary,#0a1628);
+                    background: var(--color-primary,#17232B);
                     color: #fff;
                     border-radius: 14px;
                     padding: 28px 32px;
@@ -2026,7 +2026,7 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
                     font-family: var(--font-serif,'Cormorant Garamond',serif);
                     font-size: 1.15rem;
                     font-weight: 600;
-                    color: #fbbf24;
+                    color: #E89D72;
                     margin: 0 0 4px 0;
                 }
                 #cancellation-policy .crp-cta-text p {
@@ -2046,8 +2046,8 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
                     text-decoration: none;
                     white-space: nowrap;
                 }
-                #cancellation-policy .crp-btn.wa  { background:#127035;color:#fff; }
-                #cancellation-policy .crp-btn.pol { background:rgba(212,175,55,0.15);border:1px solid rgba(212,175,55,0.4);color:#d4af37; }
+                #cancellation-policy .crp-btn.wa  { background:#1E3A34;color:#fff; }
+                #cancellation-policy .crp-btn.pol { background:rgba(179, 75, 38,0.15);border:1px solid rgba(179, 75, 38,0.4);color:#B34B26; }
                 @media(max-width:680px){
                     #cancellation-policy .crp-card { padding:20px 16px; }
                     #cancellation-policy .crp-cta { padding:20px 16px; flex-direction:column; align-items:flex-start; }
@@ -2141,7 +2141,7 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
                     <h3 class="crp-h3"><i class="fa-solid fa-person-circle-question"></i> No-Show Policy</h3>
                     <ul class="crp-list">
                         <li><i class="fa-solid fa-circle-xmark" style="color:#dc2626"></i><span>Failure to arrive at the assembly point on departure day <em>without</em> written cancellation: treated as &lt;7 days cancellation — <strong>no refund</strong>.</span></li>
-                        <li><i class="fa-solid fa-phone"></i><span>Genuine emergency (medical, road blockage)? Call us immediately at <a href="tel:+917617617651" aria-label="Call +91 7617617651" style="color:#78580A;font-weight:700;">+91 7617617651</a> — we assess case-by-case.</span></li>
+                        <li><i class="fa-solid fa-phone"></i><span>Genuine emergency (medical, road blockage)? Call us immediately at <a href="tel:+917617617651" aria-label="Call +91 7617617651" style="color:#963B1B;font-weight:700;">+91 7617617651</a> — we assess case-by-case.</span></li>
                     </ul>
                 </div>
             </div>
@@ -2231,7 +2231,7 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
                             target="_blank" rel="noopener noreferrer"
                             style="display: flex; gap: 12px; color: inherit; text-decoration: none;"
                             title="Open Rudraansh Yatra Office in Google Maps">
-                            <i class="fa-solid fa-location-dot" style="margin-top: 4px; color: var(--color-gold);"></i>
+                            <i class="fa-solid fa-location-dot" style="margin-top: 4px; color: #E89D72;"></i>
                             <span>1st Floor Above Maniram Punetha &amp; Sons,<br>Simalgair Bazaar,
                                 Pithoragarh,<br>Uttarakhand - 262501</span>
                         </a>
@@ -2252,9 +2252,9 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
             <div class="container">
                 <p>&copy; 2026 Rudraansh Yatra. All Rights Reserved. Managed Directly by Local Ground Experts in
                     Pithoragarh. |
-                    <a href="/privacy-policy" style="text-decoration: underline; color: #F5D76E;">Privacy Policy</a> |
-                    <a href="/terms-and-conditions" style="text-decoration: underline; color: #F5D76E;">Terms</a> |
-                    <a href="/refund-policy" style="text-decoration: underline; color: #F5D76E;">Refund Policy</a>
+                    <a href="/privacy-policy" style="text-decoration: underline; color: #E89D72;">Privacy Policy</a> |
+                    <a href="/terms-and-conditions" style="text-decoration: underline; color: #E89D72;">Terms</a> |
+                    <a href="/refund-policy" style="text-decoration: underline; color: #E89D72;">Refund Policy</a>
                 </p>
             </div>
         </div>
@@ -2262,5 +2262,6 @@ ttom: 1px solid rgba(255, 255, 255, 0.1);
 <!-- SHARED:FOOTER:END -->
 
     <script src="/app.js?v=2.2" defer></script>
+    <script src="/assets/js/theme-unslop.js?v=1.0" defer></script>
 </body>
 </html>
