@@ -6,6 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "test": "node scripts/verify-assets.js",
+    "verify-treks": "node scripts/verify-treks-sync.js",
+    "sync-treks": "node scripts/sync-treks.js",
     "sync-layout": "node scripts/sync-components.js"
   },
   "dependencies": {

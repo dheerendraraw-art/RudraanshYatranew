@@ -1,0 +1,397 @@
+{
+  "schemaVersion": "1.0.0",
+  "lastAudited": "2026-12-06",
+  "refundPolicies": {
+    "standard-kumaon-yatra": {
+      "id": "standard-kumaon-yatra",
+      "policyUrl": "/refund-policy",
+      "termsUrl": "/terms-and-conditions",
+      "advanceDepositPercent": "30-50%",
+      "advanceRefundable": false,
+      "minBookingLeadDays": 15,
+      "balanceDueDaysBeforeDeparture": 7,
+      "cancellationTiers": [
+        { "daysBeforeDeparture": "30+", "refundPercent": 75, "retainedPercent": 25 },
+        { "daysBeforeDeparture": "15-29", "refundPercent": 50, "retainedPercent": 50 },
+        { "daysBeforeDeparture": "7-14", "refundPercent": 25, "retainedPercent": 75 },
+        { "daysBeforeDeparture": "<7", "refundPercent": 0, "retainedPercent": 100 }
+      ],
+      "forceMajeure": "Free reschedule or refund of recoverable costs only; no guaranteed full refund."
+    }
+  },
+  "packages": {
+    "khaliya-top": {
+      "id": "khaliya-top",
+      "slug": "/khaliya-top",
+      "name": "Khaliya Top Meadow Trek",
+      "status": "verified",
+      "pricesByStartPoint": {
+        "pithoragarh": { "priceInr": 9500, "durationDays": 4, "durationNights": 3, "label": "4 Days / 3 Nights" },
+        "kathgodam": { "priceInr": 18000, "durationDays": 5, "durationNights": 4, "label": "5 Days / 4 Nights" },
+        "delhi_ncr": { "priceInr": 22000, "durationDays": 5, "durationNights": 4, "label": "5 Days / 4 Nights" }
+      },
+      "duration": {
+        "baseDays": 4,
+        "baseNights": 3,
+        "startPoint": "Pithoragarh Base (trailhead Balati Bend)"
+      },
+      "altitudes": {
+        "munsiyariTownMeters": 2200,
+        "munsiyariTownFeet": 7218,
+        "balatiBendMeters": 2250,
+        "balatiBendFeet": 7382,
+        "forestClearingMeters": 2650,
+        "kmvnCampsiteMeters": 3250,
+        "kmvnCampsiteFeet": 10663,
+        "khaliyaTopRidgeMeters": 3500,
+        "khaliyaTopRidgeFeet": 11483,
+        "zeroPointSummitMeters": 3700,
+        "zeroPointSummitFeet": 12140,
+        "peaksVisible": {
+          "Panchachuli II": 6904,
+          "Rajrambha": 6537,
+          "Hardeol": 7151,
+          "Trishuli": 7074,
+          "Nanda Kot": 6861,
+          "Nanda Devi West (Main)": 7816,
+          "Nanda Devi East": 7434
+        }
+      },
+      "distances": {
+        "pithoragarhToMunsiyariDriveKm": 130,
+        "kathgodamToMunsiyariDriveKm": 275,
+        "munsiyariToBalatiDriveKm": 8.0,
+        "balatiToKmvnCampsiteKm": 4.5,
+        "kmvnCampsiteToKhaliyaRidgeKm": 1.5,
+        "ridgeToZeroPointKm": 0.8,
+        "campsiteToZeroPointKm": 2.3,
+        "oneWayRidgeTrekKm": 6.0,
+        "oneWayTrekTotalKm": 6.8,
+        "roundTripRidgeTrekKm": 12.0,
+        "roundTripTrekKm": 13.6,
+        "totalMunsiyariToZeroPointKm": 14.8,
+        "trekTimes": {
+          "munsiyariToBalatiDrive": "20-25 mins",
+          "balatiToOakStopKm": 2.0,
+          "balatiToOakStopDuration": "1 hr 15 mins",
+          "oakStopToKmvnCampsiteKm": 2.5,
+          "oakStopToKmvnCampsiteDuration": "1 hr 45 mins - 2 hrs",
+          "balatiToKmvnCampsiteDuration": "3-3.5 hrs",
+          "kmvnCampsiteToKhaliyaRidgeDuration": "50-60 mins",
+          "ridgeToZeroPointDuration": "35-45 mins",
+          "campsiteToZeroPointDuration": "1.5-2 hrs",
+          "balatiToZeroPointDuration": "4.5-5.5 hrs"
+        }
+      },
+      "elevationGain": {
+        "balatiToKhaliyaRidgeMeters": 1250,
+        "balatiToZeroPointMeters": 1450,
+        "campsiteToZeroPointMeters": 450
+      },
+      "season": {
+        "windows": ["March-April (Spring)", "May-June (Summer)", "September-November (Autumn)", "December-February (Winter Snow)"],
+        "closed": "July-August (Monsoon)"
+      },
+      "permitRequired": "None (Balati Forest Eco-Entry Ticket only; no ILP)",
+      "refundPolicyId": "standard-kumaon-yatra"
+    },
+    "panchachuli-base-camp": {
+      "id": "panchachuli-base-camp",
+      "slug": "/panchachuli",
+      "name": "Panchachuli Base Camp Trek",
+      "status": "verified",
+      "pricesByStartPoint": {
+        "pithoragarh": {
+          "priceInr": 18500,
+          "durationDays": 6,
+          "durationNights": 5,
+          "label": "6 Days / 5 Nights"
+        }
+      },
+      "duration": {
+        "baseDays": 6,
+        "baseNights": 5,
+        "startPoint": "Pithoragarh"
+      },
+      "altitudes": {
+        "pithoragarhMeters": 1814,
+        "dharVillageMeters": 2100,
+        "urthingMeters": 2438,
+        "naalingMeters": 2900,
+        "baseCampMeters": 3475,
+        "baseCampFeet": 11400,
+        "panchachuliMassifMeters": "6334-6904"
+      },
+      "distances": {
+        "roadDriveOneWayKm": 120,
+        "roadDriveRoundTripKm": 240,
+        "roadRoute": "Pithoragarh -> Dharchula (95 km) -> Dhar village (~25 km) = ~120 km one way (~240 km round trip)",
+        "trekOneWayKm": 32,
+        "trekRoundTripKm": 64,
+        "segmentsKm": {
+          "dharToUrthing": 10,
+          "urthingToNaaling": 12,
+          "naalingToBaseCamp": 10,
+          "baseCampToNaaling": 10,
+          "naalingToDhar": 22
+        }
+      },
+      "elevationGain": {
+        "trailheadToBaseCampMeters": 1375
+      },
+      "season": {
+        "windows": ["April-June", "September-November"],
+        "closed": "December-March & Peak Monsoon"
+      },
+      "permitRequired": "Inner Line Permit (ILP) + Forest Permit",
+      "refundPolicyId": "standard-kumaon-yatra"
+    },
+    "darma-valley": {
+      "id": "darma-valley",
+      "slug": "/darma-valley",
+      "name": "Darma Valley Exploration",
+      "status": "verified",
+      "pricesByStartPoint": {
+        "pithoragarh": { "priceInr": 15000, "durationDays": 5, "durationNights": 4, "label": "5 Days / 4 Nights" },
+        "delhi_dehradun": { "priceInr": 24999, "durationDays": 5, "durationNights": 4, "label": "5 Days / 4 Nights" }
+      },
+      "duration": {
+        "baseDays": 5,
+        "baseNights": 4,
+        "startPoint": "Delhi / Dehradun (or Pithoragarh base)"
+      },
+      "altitudes": {
+        "dharchulaMeters": 915,
+        "pithoragarhMeters": 1814,
+        "baunMeters": 2400,
+        "sipuMeters": 2800,
+        "daktuVillageMeters": 3100,
+        "tidangVillageMeters": 3200,
+        "panchachuliBaseCampHikeMeters": "3800-4000",
+        "panchachuliIISummitMeters": 6904
+      },
+      "distances": {
+        "dehradunToDarmaRoadKm": 475,
+        "delhiToDarmaRoadKm": 550,
+        "kathgodamToDarmaRoadKm": 320,
+        "pithoragarhToDharchulaRoadKm": 95,
+        "dharchulaToDaktuRoadKm": 65,
+        "pithoragarhToDarmaTotalKm": 160,
+        "villageDayWalksKm": "2-6",
+        "optionalPanchachuliHikeOneWayKm": 4
+      },
+      "elevationGain": {
+        "dharchulaToTidangRoadMeters": 2285,
+        "daktuToBaseCampHikeMeters": 600
+      },
+      "season": {
+        "windows": ["May-June", "September-November"],
+        "closed": "December-April (snowfall)"
+      },
+      "permitRequired": "Inner Line Permit (ILP) mandatory (SDM Dharchula / DM Pithoragarh)",
+      "refundPolicyId": "standard-kumaon-yatra"
+    },
+    "adi-kailash-pithoragarh": {
+      "id": "adi-kailash-pithoragarh",
+      "slug": "/adi-kailash-from-pithoragarh",
+      "name": "Adi Kailash & Om Parvat Yatra (From Pithoragarh)",
+      "status": "verified",
+      "pricesByStartPoint": {
+        "pithoragarh": { "priceInr": 18000, "durationDays": 3, "durationNights": 2, "label": "3 Days / 2 Nights" }
+      },
+      "duration": {
+        "baseDays": 3,
+        "baseNights": 2,
+        "startPoint": "Pithoragarh"
+      },
+      "altitudes": {
+        "dharchulaMeters": 915,
+        "pithoragarhMeters": 1814,
+        "narayanAshramMeters": 2734,
+        "gunjiNabiMeters": 3200,
+        "kalapaniMeters": 3600,
+        "nabidhangOmParvatViewpointMeters": 4246,
+        "jyolingkongAdiKailashBaseMeters": 4570,
+        "omParvatSummitMeters": 5590,
+        "adiKailashSummitMeters": 5945
+      },
+      "distances": {
+        "pithoragarhToDharchulaKm": 95,
+        "dharchulaToGunjiKm": 75,
+        "gunjiToNabidhangKm": 22,
+        "gunjiToJyolingkongKm": 32,
+        "totalRoundTripCircuitKm": 395
+      },
+      "elevationGain": {
+        "dharchulaToJyolingkongMeters": 3655,
+        "pithoragarhToJyolingkongNetMeters": 2756
+      },
+      "season": {
+        "windows": ["May 15 - June 20", "September 10 - November 15"],
+        "closed": "July-August (Monsoon) & mid-November-April (Winter)"
+      },
+      "permitRequired": "Inner Line Permit (ILP) mandatory (SDM Dharchula)",
+      "refundPolicyId": "standard-kumaon-yatra"
+    },
+    "adi-kailash-kathgodam": {
+      "id": "adi-kailash-kathgodam",
+      "slug": "/adi-kailash-from-kathgodam",
+      "name": "Adi Kailash & Om Parvat Yatra (From Kathgodam)",
+      "status": "verified",
+      "pricesByStartPoint": {
+        "kathgodam": { "priceInr": 30000, "durationDays": 6, "durationNights": 5, "label": "6 Days / 5 Nights" }
+      },
+      "duration": {
+        "baseDays": 6,
+        "baseNights": 5,
+        "stayBreakdown": "3N Pithoragarh hotel (D1, D4 & D5) + 2N Vyas Valley tribal homestay (D2–D3)",
+        "startPoint": "Kathgodam Railway Station (KGM)"
+      },
+      "altitudes": {
+        "kathgodamMeters": 554,
+        "dharchulaMeters": 915,
+        "pithoragarhMeters": 1814,
+        "gunjiNabiMeters": 3200,
+        "nabidhangOmParvatViewpointMeters": 4246,
+        "jyolingkongAdiKailashBaseMeters": 4570
+      },
+      "distances": {
+        "kathgodamToPithoragarhDriveKm": 260,
+        "pithoragarhToDharchulaKm": 95,
+        "dharchulaToGunjiKm": 75,
+        "gunjiToJyolingkongKm": 32,
+        "gunjiToNabidhangKm": 22
+      },
+      "elevationGain": {
+        "kathgodamToJyolingkongNetMeters": 4016
+      },
+      "season": {
+        "windows": ["May-June", "September-November"],
+        "closed": "July-August & mid-November-April"
+      },
+      "permitRequired": "Inner Line Permit (ILP) mandatory (SDM Dharchula)",
+      "refundPolicyId": "standard-kumaon-yatra"
+    },
+    "adi-kailash-delhi": {
+      "id": "adi-kailash-delhi",
+      "slug": "/adi-kailash-from-delhi",
+      "name": "Adi Kailash & Om Parvat Yatra (From Delhi NCR)",
+      "status": "verified",
+      "pricesByStartPoint": {
+        "delhi_ncr": { "priceInr": 35000, "durationDays": 6, "durationNights": 5, "label": "6 Days / 5 Nights" }
+      },
+      "duration": {
+        "baseDays": 6,
+        "baseNights": 5,
+        "stayBreakdown": "3N Pithoragarh hotel + 2N Vyas Valley tribal homestay",
+        "startPoint": "Delhi NCR (door-to-door AC vehicle)"
+      },
+      "altitudes": {
+        "dharchulaMeters": 915,
+        "pithoragarhMeters": 1814,
+        "gunjiNabiMeters": 3200,
+        "nabidhangOmParvatViewpointMeters": 4246,
+        "jyolingkongAdiKailashBaseMeters": 4570
+      },
+      "distances": {
+        "delhiToPithoragarhRoadKm": 520,
+        "pithoragarhToDharchulaKm": 95,
+        "dharchulaToGunjiKm": 75,
+        "gunjiToJyolingkongKm": 32,
+        "gunjiToNabidhangKm": 22
+      },
+      "elevationGain": {
+        "plainsToJyolingkongMeters": 4350
+      },
+      "season": {
+        "windows": ["May-June", "September-November"],
+        "closed": "July-August & mid-November-April"
+      },
+      "permitRequired": "Inner Line Permit (ILP) mandatory (SDM Dharchula)",
+      "refundPolicyId": "standard-kumaon-yatra"
+    },
+    "adi-kailash-patal-bhuvaneshwar": {
+      "id": "adi-kailash-patal-bhuvaneshwar",
+      "slug": "/adi-kailash-patal-bhuvaneshwar",
+      "name": "Adi Kailash, Om Parvat & Patal Bhuvaneshwar Circuit",
+      "status": "verified",
+      "pricesByStartPoint": {
+        "pithoragarh": { "priceInr": 22000, "durationDays": 4, "durationNights": 3, "label": "4 Days / 3 Nights" },
+        "kathgodam": { "priceInr": 34000, "durationDays": 7, "durationNights": 6, "label": "7 Days / 6 Nights" },
+        "delhi_ncr": { "priceInr": 39000, "durationDays": 7, "durationNights": 6, "label": "7 Days / 6 Nights" }
+      },
+      "duration": {
+        "baseDays": 4,
+        "baseNights": 3,
+        "startPoint": "Pithoragarh / Kathgodam / Delhi NCR"
+      },
+      "altitudes": {
+        "patalBhuvaneshwarMeters": 1350,
+        "dharchulaMeters": 915,
+        "gunjiNabiMeters": 3200,
+        "nabidhangOmParvatViewpointMeters": 4246,
+        "jyolingkongAdiKailashBaseMeters": 4570
+      },
+      "distances": {
+        "pithoragarhToPatalBhuvaneshwarKm": 75,
+        "patalBhuvaneshwarCaveDescentFeet": 90,
+        "patalBhuvaneshwarCaveLengthMeters": 160,
+        "pithoragarhToDharchulaKm": 95,
+        "dharchulaToGunjiKm": 75
+      },
+      "elevationGain": {
+        "patalBhuvaneshwarDescentMeters": -27,
+        "jyolingkongSummitMaxMeters": 4570
+      },
+      "season": {
+        "windows": ["May-June", "September-October"],
+        "closed": "July-August & mid-November-April"
+      },
+      "permitRequired": "Inner Line Permit (ILP) required for Vyas Valley leg; none for Gangolihat cave leg",
+      "refundPolicyId": "standard-kumaon-yatra"
+    },
+    "patal-bhuvaneshwar": {
+      "id": "patal-bhuvaneshwar",
+      "slug": "/patal-bhuvaneshwar",
+      "name": "Patal Bhuvaneshwar Cave Temple Excursion",
+      "status": "verified",
+      "pricesByStartPoint": {
+        "pithoragarh": {
+          "priceInr": 7500,
+          "durationDays": 2,
+          "durationNights": 1,
+          "label": "2 Days / 1 Night",
+          "note": "Standalone cavern excursion from Pithoragarh; combined 4D-7D Adi Kailash & Patal Bhuvaneshwar circuits start from ₹22,000 (ASI entry ticket ₹50 extra)"
+        }
+      },
+      "duration": {
+        "baseDays": 2,
+        "baseNights": 1,
+        "startPoint": "Pithoragarh / Gangolihat"
+      },
+      "altitudes": {
+        "surfaceElevationMeters": 1350,
+        "surfaceElevationFeet": 4429,
+        "caveVerticalDescentFeet": 90,
+        "caveVerticalDescentMeters": 27
+      },
+      "distances": {
+        "fromGangolihatKm": 14,
+        "fromPithoragarhKm": 75,
+        "fromKathgodamKm": 195,
+        "fromDelhiKm": 470,
+        "caveInteriorTunnelLengthMeters": 160
+      },
+      "elevationGain": {
+        "subterraneanDescentMeters": 27,
+        "subterraneanDescentFeet": 90
+      },
+      "season": {
+        "windows": ["Year-round (optimal September-June)"],
+        "closed": "Open all year (caution on monsoon approach roads July-August)"
+      },
+      "permitRequired": "None (No ILP required; ASI entry fee ₹50/person for Indian nationals)",
+      "refundPolicyId": "standard-kumaon-yatra"
+    }
+  }
+}

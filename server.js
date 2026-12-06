@@ -289,19 +289,47 @@ function getStaffOwnBookingsFilter(user) {
     return uid;
 }
 
+const TREKS_DATA_PATH = path.join(__dirname, 'data', 'treks.json');
+function getTreksCatalog() {
+    try {
+        return JSON.parse(fs.readFileSync(TREKS_DATA_PATH, 'utf8'));
+    } catch (err) {
+        console.error('[TREKS] Failed to load data/treks.json:', err.message);
+        return { packages: {}, refundPolicies: {} };
+    }
+}
+const TREKS_CATALOG = getTreksCatalog();
+
 function resolveCatalogPackageUnitPrice(packageName) {
     const p = String(packageName || '').toLowerCase().trim();
     if (!p) return null;
     if (p.includes('mt. kailash') || p.includes('mount kailash')) return null; // Price on request
-    if (p.includes('adi kailash')) {
-        if (p.includes('pithoragarh')) return 18000;
-        if (p.includes('kathgodam')) return 30000;
-        if (p.includes('delhi')) return 35000;
-        return 35000;
+    const pkgs = (TREKS_CATALOG && TREKS_CATALOG.packages) || {};
+    const priceOf = (id, variant, fallback) =>
+        (pkgs[id] && pkgs[id].pricesByStartPoint && pkgs[id].pricesByStartPoint[variant] && Number(pkgs[id].pricesByStartPoint[variant].priceInr)) || fallback;
+
+    if (p.includes('adi kailash') && (p.includes('patal') || p.includes('bhuvaneshwar'))) {
+        if (p.includes('kathgodam')) return priceOf('adi-kailash-patal-bhuvaneshwar', 'kathgodam', 34000);
+        if (p.includes('delhi')) return priceOf('adi-kailash-patal-bhuvaneshwar', 'delhi_ncr', 39000);
+        return priceOf('adi-kailash-patal-bhuvaneshwar', 'pithoragarh', 22000);
     }
-    if (p.includes('darma valley')) return 24999;
-    if (p.includes('khaliya top')) return 9500;
-    if (p.includes('panchachuli')) return 18500;
+    if (p.includes('adi kailash')) {
+        if (p.includes('pithoragarh')) return priceOf('adi-kailash-pithoragarh', 'pithoragarh', 18000);
+        if (p.includes('kathgodam')) return priceOf('adi-kailash-kathgodam', 'kathgodam', 30000);
+        if (p.includes('delhi')) return priceOf('adi-kailash-delhi', 'delhi_ncr', 35000);
+        return priceOf('adi-kailash-delhi', 'delhi_ncr', 35000);
+    }
+    if (p.includes('darma valley')) {
+        if (p.includes('pithoragarh')) return priceOf('darma-valley', 'pithoragarh', 15000);
+        return priceOf('darma-valley', 'delhi_dehradun', 24999);
+    }
+    if (p.includes('khaliya top')) {
+        if (p.includes('kathgodam')) return priceOf('khaliya-top', 'kathgodam', 18000);
+        if (p.includes('delhi')) return priceOf('khaliya-top', 'delhi_ncr', 22000);
+        return priceOf('khaliya-top', 'pithoragarh', 9500);
+    }
+    if (p.includes('panchachuli')) return priceOf('panchachuli-base-camp', 'pithoragarh', 18500);
+    if (p.includes('patal bhuvaneshwar')) return priceOf('patal-bhuvaneshwar', 'pithoragarh', 7500);
     return null;
 }
 
@@ -1815,6 +1843,11 @@ app.get('/api/health', (req, res) => {
 
 app.get('/api/status', (req, res) => {
     res.status(200).json({ status: 'ok', uptime: process.uptime(), timestamp: new Date().toISOString() });
+});
+
+app.get('/api/treks', (req, res) => {
+    res.set('Cache-Control', 'public, max-age=300');
+    res.status(200).json(getTreksCatalog());
 });
 
 // GET application version — admin-only diagnostic endpoint
@@ -5876,7 +5909,7 @@ app.use((req, res, next) => {
         lower === '/package-lock.json' ||
         lower === '/vercel.json' ||
         lower === '/reminders.json' ||
-        (lower.endsWith('.json') && lower !== '/manifest.json') ||
+        (lower.endsWith('.json') && lower !== '/manifest.json' && lower !== '/data/treks.json') ||
         /\.(ps1|md|sh|log|env|bak|sql)$/i.test(lower)
     ) {
         return res.status(404).send('Not Found');
@@ -6007,6 +6040,21 @@ function syncStaticFiles() {
         syncDirRecursive(path.join(__dirname, 'assets'), path.join(publicHtmlDir, 'assets'));
     } catch (err) {
         console.error('[Static Sync] Error syncing assets directory:', err);
+    }
+
+    // 4. Sync public data/treks.json catalog
+    try {
+        const dataSrc = path.join(__dirname, 'data', 'treks.json');
+        if (fs.existsSync(dataSrc)) {
+            const dataDestDir = path.join(publicHtmlDir, 'data');
+            if (!fs.existsSync(dataDestDir)) fs.mkdirSync(dataDestDir, { recursive: true });
+            const dataDest = path.join(dataDestDir, 'treks.json');
+            if (copyIfChanged(dataSrc, dataDest)) {
+                syncedFiles.push('data/treks.json');
+            }
+        }
+    } catch (err) {
+        console.error('[Static Sync] Error syncing data/treks.json:', err);
     }
 
     console.log(`[Static Sync] Successfully synced ${syncedFiles.length} updated files to ${publicHtmlDir}`);

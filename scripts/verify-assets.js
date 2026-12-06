@@ -6,6 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { verifyTreksSync } = require('./verify-treks-sync');
 
 let errors = 0;
 
@@ -165,6 +166,9 @@ if (!fs.existsSync(canonicalHeaderPath) || !fs.existsSync(canonicalFooterPath)) 
         pass(`All ${layoutTargets.length} public HTML pages share exact canonical Header & Footer components`);
     }
 }
+
+console.log('\n--- 5. Verifying Canonical data/treks.json & Zero Drift ---');
+errors += verifyTreksSync({ pass, fail });
 
 console.log('\n----------------------------------------');
 if (errors === 0) {
