@@ -847,7 +847,35 @@ app.get('/blog/:slug', async (req, res) => {
         // Render Paragraphs (sanitize stored HTML to strip unsafe executable tags/handlers)
         // Task 1.2: Detect FAQ JSON blocks & wrap as valid <script> JSON-LD (fixes broken schema)
         const paragraphsHtml = (function renderContent(rawContent) {
-            const safeRawContent = sanitizeBlogHtml(rawContent || '');
+            let safeRawContent = sanitizeBlogHtml(rawContent || '');
+
+            // If full article/page markup was pasted into DB content, unwrap cleanly to the inner article body
+            const bodyMarkerMatch = safeRawContent.match(/<div\b[^>]*class=["'][^"']*\bblog-detail-body\b[^"']*["'][^>]*>/i);
+            if (bodyMarkerMatch) {
+                safeRawContent = safeRawContent.slice(bodyMarkerMatch.index + bodyMarkerMatch[0].length);
+                const endCutIdx = safeRawContent.search(/(?:<!--\s*\/blog-detail-body\s*-->|<\/article>|<aside\b|<!--\s*SHARED:FOOTER:START\s*-->|<footer\b)/i);
+                if (endCutIdx !== -1) {
+                    safeRawContent = safeRawContent.slice(0, endCutIdx).replace(/\s*<\/div>\s*$/i, '');
+                }
+            }
+
+            // Strip any stray outer layout chrome or duplicate headers/breadcrumbs/meta/hero wrappers
+            safeRawContent = safeRawContent
+                .replace(/<!--[\s\S]*?-->/g, '')
+                .replace(/<header\b[^>]*>[\s\S]*?<\/header>/gi, '')
+                .replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/gi, '')
+                .replace(/<aside\b[^>]*>[\s\S]*?<\/aside>/gi, '')
+                .replace(/<nav\b[^>]*class=["'][^"']*breadcrumbs-nav[^"']*["'][^>]*>[\s\S]*?<\/nav>/gi, '')
+                .replace(/<div\b[^>]*class=["'][^"']*blog-detail-meta[^"']*["'][^>]*>[\s\S]*?<\/div>/gi, '')
+                .replace(/<h1\b[^>]*class=["'][^"']*blog-detail-title[^"']*["'][^>]*>[\s\S]*?<\/h1>/gi, '')
+                .replace(/<div\b[^>]*class=["'][^"']*blog-detail-img-wrap[^"']*["'][^>]*>[\s\S]*?<\/div>/gi, '');
+
+            // Collapse multi-line HTML tags so attributes on subsequent lines are never wrapped in <p class="blog-text">
+            safeRawContent = safeRawContent.replace(
+                /<((?:img|a|source|picture|div|span|p|h[1-6]|figure|figcaption|section|table|thead|tbody|tr|th|td|ul|ol|li|button|blockquote)\b[^>]*[\r\n][^>]*)>/gi,
+                (_, inner) => `<${inner.replace(/\s+/g, ' ').trim()}>`
+            );
+
             const lines = safeRawContent.split('\n');
             const output = [];
             let inScriptBlock = false;
@@ -976,6 +1004,11 @@ app.get('/blog/:slug', async (req, res) => {
         // Safeguard: Deduplicate author-bio-box so master blog.html template never renders duplicate cards
         contentHtml = contentHtml.replace(/<!--[\s\S]*?Author Bio Box[\s\S]*?-->\s*<div class="author-bio-box"[\s\S]*?<\/div>\s*<\/div>/gi, '');
         contentHtml = contentHtml.replace(/<div class="author-bio-box"[\s\S]*?<\/div>\s*<\/div>/gi, '');
+        contentHtml = contentHtml.replace(/<\/div>\s*$/i, (m) => {
+            const opens = (contentHtml.match(/<div\b/gi) || []).length;
+            const closes = (contentHtml.match(/<\/div>/gi) || []).length;
+            return closes > opens ? '' : m;
+        });
 
         // ── SEO for Kailash Mansarovar final batch blog (handled by blog-enhancers.js) ──
         if (false && slug === 'kailash-mansarovar-yatra-2026-tilak-mala-welcome-44-yatris-tanakpur') {

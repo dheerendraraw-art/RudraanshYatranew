@@ -2163,3 +2163,13 @@ footer .footer-bottom p a,
 .ry-faq-q i {
   color: var(--brand-accent) !important;
 }
+
+/* ── Lightbox Safety Rule (hidden until user opens an image) ─────────── */
+.lightbox-modal {
+  display: none;
+}
+.lightbox-modal.active {
+  display: flex !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}

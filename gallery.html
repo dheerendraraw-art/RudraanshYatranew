@@ -516,19 +516,20 @@
         </div>
     </section>
 
-    <!-- Lightbox Modal -->
-    <div class="lightbox-modal" id="gallery-lightbox">
-        <button class="lightbox-close-btn" id="lightbox-close" aria-label="Close Lightbox">&times;</button>
-        <button class="lightbox-nav-btn prev" id="lightbox-prev" aria-label="Previous image"><i class="fa-solid fa-chevron-left"></i></button>
-        <button class="lightbox-nav-btn next" id="lightbox-next" aria-label="Next image"><i class="fa-solid fa-chevron-right"></i></button>
+    <!-- Lightbox Modal (hidden cleanly until user opens an image) -->
+    <div class="lightbox-modal" id="gallery-lightbox" style="display: none;" hidden aria-hidden="true">
+        <button type="button" class="lightbox-close-btn" id="lightbox-close" aria-label="Close Lightbox">&times;</button>
+        <button type="button" class="lightbox-nav-btn prev" id="lightbox-prev" aria-label="Previous image"><i class="fa-solid fa-chevron-left"></i></button>
+        <button type="button" class="lightbox-nav-btn next" id="lightbox-next" aria-label="Next image"><i class="fa-solid fa-chevron-right"></i></button>
         <div class="lightbox-content">
             <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" id="lightbox-img" alt="Rudraansh Yatra photo gallery - Adi Kailash Om Parvat Darma Valley Himalayan expedition images">
             <div class="lightbox-caption-box">
-                <div class="lightbox-title" id="lightbox-caption" style="font-size: 20px; font-weight: 600; font-family: var(--font-serif); color: var(--color-primary); margin-bottom: 5px;">Caption</div>
-                <span class="lightbox-category" id="lightbox-cat">Category</span>
+                <div class="lightbox-title" id="lightbox-caption" style="font-size: 20px; font-weight: 600; font-family: var(--font-serif); color: #FAF8F3; margin-bottom: 5px;"></div>
+                <span class="lightbox-category" id="lightbox-cat"></span>
             </div>
         </div>
     </div>
+
 
         <!-- Payment Methods Section (Above Footer) -->
     <section class="payment-methods-section">
@@ -676,61 +677,77 @@
             const lightboxPrev = document.getElementById('lightbox-prev');
             const lightboxNext = document.getElementById('lightbox-next');
 
-            // Fetch Gallery Data from secure backend API
+            // Curated fallback gallery so every category renders real photos even when DB is empty or offline
+            const defaultGallery = [
+                { image_url: '/assets/images/adi-kailash-parvat.webp', category: 'Adi Kailash', caption: 'Adi Kailash (Chhota Kailash) Sacred Peak at Jyolingkong (4,570m)' },
+                { image_url: '/assets/images/adi-kailash-group.webp', category: 'Adi Kailash', caption: 'Pilgrim Group on the Vyas Valley Expedition with Rudraansh Yatra' },
+                { image_url: '/assets/images/adi-kailash-senior-citizens.webp', category: 'Adi Kailash', caption: 'Senior Citizens Completing Adi Kailash Darshan by 4x4' },
+                { image_url: '/assets/images/adi-kailash-panchachuli.webp', category: 'Adi Kailash', caption: 'High-Altitude Horizon Across the Kumaon Borderlands' },
+                { image_url: '/assets/images/om-parvat.webp', category: 'Om Parvat', caption: 'Natural Snow "ॐ" Formation on Om Parvat from Nabidhang (4,246m)' },
+                { image_url: '/assets/images/om-parvat-group.webp', category: 'Om Parvat', caption: 'Morning Darshan Batch at Nabidhang Viewpoint' },
+                { image_url: '/assets/images/Panchacholi.webp', category: 'Darma Valley', caption: 'Panchachuli Peaks Rising Above Daktu Village, Darma Valley' },
+                { image_url: '/assets/images/panchachuli-trek.webp', category: 'Darma Valley', caption: 'Alpine Trail Towards Meola Glacier & Panchachuli Base Camp' },
+                { image_url: '/assets/images/khaliya-top.webp', category: 'Khaliya Top', caption: 'Khaliya Top Meadows Overlooking Munsiyari & Panchachuli' },
+                { image_url: '/assets/images/mountain-badri.webp', category: 'Khaliya Top', caption: 'Panoramic Kumaon Ridge Trails on Khaliya Top Trek' },
+                { image_url: '/assets/images/patal-bhuvaneshwar-new.webp', category: 'General', caption: 'Patal Bhuvaneshwar Sacred Underground Limestone Cave Temple' },
+                { image_url: '/assets/images/jageshwar-dham.webp', category: 'General', caption: 'Ancient Cluster of 124 Stone Shiva Temples at Jageshwar Dham' },
+                { image_url: '/assets/images/kainchi-dham.webp', category: 'General', caption: 'Kainchi Dham Ashram on the Kumaon Pilgrimage Circuit' },
+                { image_url: '/assets/images/chitai-golu-devta.webp', category: 'General', caption: 'Sacred Brass Bells of Chitai Golu Devta Temple, Almora' },
+                { image_url: '/assets/images/haat-kalika-temple-new.webp', category: 'General', caption: 'Haat Kalika Mata Mandir in Gangolihat' },
+                { image_url: '/assets/images/mostamanu-temple.webp', category: 'General', caption: 'Mostamanu Temple Ridge Overlooking Pithoragarh Valley' },
+                { image_url: '/assets/images/how-to-reach-adi-kailash-route-4x4.webp', category: 'General', caption: '4x4 Mahindra Bolero Fleet Along the Kali River Gorge' }
+            ];
+
             fetchGalleryData();
 
             async function fetchGalleryData() {
+                let dbItems = [];
                 try {
-                    let dbItems = [];
                     const response = await fetch('/api/gallery');
                     if (response.ok) {
-                        dbItems = await response.json();
+                        const json = await response.json();
+                        if (Array.isArray(json)) dbItems = json;
                     }
-
-                    // Predefined beautiful fallback pictures if DB has no images
-                    const defaultGallery = [];
-
-                    // Merge DB items first, then default items
-                    galleryItems = [...dbItems, ...defaultGallery];
-                    
-                    renderGalleryGrid();
-                    loader.style.display = 'none';
-                    grid.style.display = 'grid';
                 } catch (e) {
-                    console.error('Failed to load gallery items:', e);
+                    console.warn('Gallery API unavailable; showing curated photo archive:', e);
+                } finally {
+                    const seenUrls = new Set(dbItems.map((it) => String(it.image_url || '').trim()));
+                    const mergedDefaults = defaultGallery.filter((it) => !seenUrls.has(it.image_url));
+                    galleryItems = [...dbItems, ...mergedDefaults];
+                    renderGalleryGrid();
+                    if (loader) loader.style.display = 'none';
+                    if (grid) grid.style.display = 'grid';
                 }
             }
 
             function renderGalleryGrid() {
                 let html = '';
-                
-                // Filter items
-                const filtered = activeFilter === 'all' 
-                    ? galleryItems 
-                    : galleryItems.filter(item => item.category.toLowerCase() === activeFilter.toLowerCase());
+                const filtered = activeFilter === 'all'
+                    ? galleryItems
+                    : galleryItems.filter(item => String(item.category || 'General').trim().toLowerCase() === activeFilter.toLowerCase());
 
                 if (filtered.length === 0) {
                     grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--color-text-secondary);">
                         <i class="fa-solid fa-image-portrait" style="font-size: 40px; color: var(--color-slate); margin-bottom: 12px;"></i>
-                        <p>No photos uploaded yet under this category.</p>
+                        <p>No photos found under this category.</p>
                     </div>`;
                     return;
                 }
 
                 const escGal = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
                 const safeGalImg = (u) => {
-                    const s = String(u || '').trim();
-                    if (/^(https?:\/\/|\/|assets\/)/i.test(s) && !/^(javascript|data|vbscript):/i.test(s)) return escGal(s);
-                    return 'assets/images/adi-kailash-hero.webp';
+                    const st = String(u || '').trim();
+                    if (/^(https?:\/\/|\/|assets\/)/i.test(st) && !/^(javascript|data|vbscript):/i.test(st)) return escGal(st);
+                    return '/assets/images/adi-kailash-hero.webp';
                 };
 
                 filtered.forEach((item, index) => {
                     const safeCaption = escGal(item.caption || 'Kumaon Landscapes');
-                    const safeCat = escGal(item.category || '');
+                    const safeCat = escGal(item.category || 'General');
                     const safeImg = safeGalImg(item.image_url);
                     html += `
                         <div class="gallery-item" data-index="${index}" onclick="openLightbox(${index})">
-                            <img src="${safeImg}" alt="${escGal(item.caption || 'Himalayan View')}" loading="lazy" decoding="async" onerror="this.src='assets/images/adi-kailash-hero.webp'">
+                            <img src="${safeImg}" alt="${escGal(item.caption || 'Himalayan View')}" loading="${index < 6 ? 'eager' : 'lazy'}" decoding="async" onerror="this.src='/assets/images/adi-kailash-hero.webp'">
                             <div class="gallery-overlay">
                                 <span class="gallery-cat">${safeCat}</span>
                                 <h3 class="gallery-caption">${safeCaption}</h3>
@@ -754,32 +771,38 @@
 
             // Lightbox Actions
             window.openLightbox = function(index) {
-                const filtered = activeFilter === 'all' 
-                    ? galleryItems 
-                    : galleryItems.filter(item => item.category.toLowerCase() === activeFilter.toLowerCase());
+                const filtered = activeFilter === 'all'
+                    ? galleryItems
+                    : galleryItems.filter(item => String(item.category || 'General').trim().toLowerCase() === activeFilter.toLowerCase());
 
                 if (index < 0 || index >= filtered.length) return;
-                
+
                 currentLightboxIndex = index;
                 const item = filtered[index];
 
-                lightboxImg.src = item.image_url;
+                lightboxImg.src = item.image_url || '/assets/images/adi-kailash-hero.webp';
                 lightboxCaption.innerText = item.caption || 'Beautiful Himalayan Landscape';
-                lightboxCat.innerText = item.category;
-                
+                lightboxCat.innerText = item.category || 'General';
+
+                lightbox.hidden = false;
+                lightbox.style.display = 'flex';
+                lightbox.setAttribute('aria-hidden', 'false');
                 lightbox.classList.add('active');
-                document.body.style.overflow = 'hidden'; // Stop page scrolling
+                document.body.style.overflow = 'hidden';
             };
 
             function closeLightbox() {
                 lightbox.classList.remove('active');
-                document.body.style.overflow = 'auto';
+                lightbox.style.display = 'none';
+                lightbox.hidden = true;
+                lightbox.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
             }
 
             function navigateLightbox(dir) {
-                const filtered = activeFilter === 'all' 
-                    ? galleryItems 
-                    : galleryItems.filter(item => item.category.toLowerCase() === activeFilter.toLowerCase());
+                const filtered = activeFilter === 'all'
+                    ? galleryItems
+                    : galleryItems.filter(item => String(item.category || 'General').trim().toLowerCase() === activeFilter.toLowerCase());
 
                 let newIndex = currentLightboxIndex + dir;
                 if (newIndex < 0) newIndex = filtered.length - 1;

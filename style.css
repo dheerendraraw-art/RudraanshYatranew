@@ -3084,7 +3084,7 @@ footer h3::after, footer h4::after {
     inset: 0;
     background-color: rgba(10, 25, 47, 0.95);
     z-index: 100000;
-    display: flex;
+    display: none;
     justify-content: center;
     align-items: center;
     opacity: 0;
@@ -3093,6 +3093,7 @@ footer h3::after, footer h4::after {
 }
 
 .lightbox-modal.active {
+    display: flex;
     opacity: 1;
     pointer-events: auto;
 }
