@@ -11,6 +11,8 @@
           "*.js",
           "*.xml",
           "*.txt",
+          "favicon.ico",
+          "data/**",
           "assets/**",
           "blog/**",
           "blog-enhancers.js"

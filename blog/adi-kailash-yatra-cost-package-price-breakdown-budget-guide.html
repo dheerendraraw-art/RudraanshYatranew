@@ -188,7 +188,7 @@
     
     <!-- Preload LCP Hero Banner with high fetch priority -->
     <link rel="preload" as="image" href="/assets/images/adi-kailash-yatra-cost-budget-group.webp?v=3" fetchpriority="high">
-    <link rel="stylesheet" href="/style.css?v=8.15">
+    <link rel="stylesheet" href="/style.css?v=8.16">
     <style>
         .blog-detail-container {
             display: grid;
@@ -809,10 +809,7 @@
             font-weight: 700 !important;
         }
 
-        .ry-route-summary a, .ry-cost-box a, .ry-vs-card a, .ry-season-banner a, .ry-flight-summary a {
-            color: #93c5fd !important;
-            text-decoration: underline;
-        }
+        .ry-route-summary a:not([class*="btn"]), .ry-cost-box a:not([class*="btn"]), .ry-vs-card a:not([class*="btn"]), .ry-season-banner a:not([class*="btn"]), .ry-flight-summary a:not([class*="btn"]) { color: #E89D72 !important; text-decoration: underline; }
 
         html, body {
             overflow-x: hidden !important;
@@ -1127,10 +1124,7 @@
             font-weight: 700 !important;
         }
 
-        .ry-route-summary a, .ry-cost-box a, .ry-vs-card a, .ry-season-banner a, .ry-flight-summary a {
-            color: #93c5fd !important;
-            text-decoration: underline;
-        }
+        .ry-route-summary a:not([class*="btn"]), .ry-cost-box a:not([class*="btn"]), .ry-vs-card a:not([class*="btn"]), .ry-season-banner a:not([class*="btn"]), .ry-flight-summary a:not([class*="btn"]) { color: #E89D72 !important; text-decoration: underline; }
 
         html, body {
             overflow-x: hidden !important;
@@ -1170,7 +1164,7 @@
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
 
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"https://rudraanshyatra.com/blog/adi-kailash-yatra-cost-package-price-breakdown-budget-guide","speakable":{"@type":"SpeakableSpecification","cssSelector":[".blog-hero h1",".blog-hero .hero-desc",".blog-body h2",".faq-answer",".blog-body p:first-of-type"]}}</script>
-    <link rel="stylesheet" href="/assets/css/theme-unslop.css?v=1.0">
+    <link rel="stylesheet" href="/assets/css/theme-unslop.css?v=1.4">
 </head>
 
 <body>
@@ -1360,12 +1354,12 @@
 .ry-cost-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 18px; }
 .ry-cost-card { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 14px; text-align: center; }
 .ry-cost-card .label { font-size: 12.5px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
-.ry-cost-card .price { font-size: 22px; font-weight: 800; color: #38bdf8; margin-bottom: 4px; }
+.ry-cost-card .price { font-size: 22px; font-weight: 800; color: #E89D72; margin-bottom: 4px; }
 .ry-cost-card .sub { font-size: 12px; color: #cbd5e1; }
 .ry-cost-actions { display: flex; gap: 12px; flex-wrap: wrap; }
 .ry-cost-btn { flex: 1; min-width: 200px; padding: 12px 18px; border-radius: 8px; font-weight: 700; font-size: 14px; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .ry-cost-btn.wa { background: #1E3A34 !important; color: #ffffff !important; }
-.ry-cost-btn.call { background: #B34B26 !important; color: #17232B !important; }
+.ry-cost-btn.call { background: #B34B26 !important; color: #FFFFFF !important; }
 .ry-table-wrap { overflow-x: auto; margin: 24px 0; border-radius: 10px; border: 1px solid #e2e8f0; background: #fff; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
 .ry-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14.5px; }
 .ry-table th { background: #17232B; color: #E89D72; padding: 14px 16px; font-weight: 700; border-bottom: 2px solid #B34B26; }
@@ -1453,10 +1447,7 @@
             font-weight: 700 !important;
         }
 
-        .ry-route-summary a, .ry-cost-box a, .ry-vs-card a, .ry-season-banner a, .ry-flight-summary a {
-            color: #93c5fd !important;
-            text-decoration: underline;
-        }
+        .ry-route-summary a:not([class*="btn"]), .ry-cost-box a:not([class*="btn"]), .ry-vs-card a:not([class*="btn"]), .ry-season-banner a:not([class*="btn"]), .ry-flight-summary a:not([class*="btn"]) { color: #E89D72 !important; text-decoration: underline; }
 
         html, body {
             overflow-x: hidden !important;
@@ -1573,46 +1564,53 @@
         Online aggregators and metro travel agencies in Delhi/Noida do not own 4x4 vehicles in Dharchula. They sell packages at ₹45,000–₹60,000 and subcontract the execution to local drivers. <strong>Rudraansh Yatra is headquartered in Pithoragarh</strong> — booking directly ensures you get authentic local rates, verified homestays, and round-the-clock ground backup.
     </p>
 </div>
-<p class="blog-text">When planning the sacred Adi Kailash & Om Parvat Yatra in Uttarakhand, one of the most critical questions travelers ask is: *'How much does the Adi Kailash Yatra actually cost in 2027?'*</p>
+<p class="blog-text">When planning the sacred Adi Kailash & Om Parvat Yatra in Uttarakhand, one of the most critical questions travelers ask is: <em>'How much does the Adi Kailash Yatra actually cost in 2027?'</em></p>
 <p class="blog-text">Because this pilgrimage involves border security clearance, specialized 4x4 transport across rugged mountain tracks, high-altitude native homestays in Gunji/Nabi, and medical safety protocols, prices vary based on your starting hub and level of inclusion.</p>
-<p class="blog-text">As transparent local ground operators based directly in Pithoragarh, here is our full breakdown of all package costs, vehicle expenses, permits, accommodation, and food with **zero hidden agent markups**.</p>
-<p class="blog-text">---</p>
-<p class="blog-text">### Standard Package Pricing for 2027 Season</p>
+<p class="blog-text">As transparent local ground operators based directly in Pithoragarh, here is our full breakdown of all package costs, vehicle expenses, permits, accommodation, and food with <strong>zero hidden agent markups</strong>.</p>
+<hr class="ry-section-divider" style="border:0;border-top:1px solid rgba(23,35,43,0.12);margin:28px 0;">
+<h2 class="blog-heading">Standard Package Pricing for 2027 Season</h2>
 <p class="blog-text">Rudraansh Yatra offers 3 standard all-inclusive routes with fixed transparent pricing:</p>
-<p class="blog-text">| Package Route | Duration | Price Per Person (Standard) | Inclusions |</p>
-<p class="blog-text">|---|---|---|---|</p>
-<p class="blog-text">| **From Pithoragarh** | 3 Days / 2 Nights | **₹18,000 – ₹20,000** | Dedicated 4x4 Bolero, Gunji Homestay, Meals, ILP, Guide, Medical Kit |</p>
-<p class="blog-text">| **From Kathgodam / Haldwani** | 6 Days / 5 Nights | **₹30,000 – ₹32,000** | Kathgodam Pick & Drop, 4x4 Transport, All Homestays, Meals, Temple Stops |</p>
-<p class="blog-text">| **From New Delhi (NCR)** | 6 Days / 5 Nights | **₹35,000 – ₹38,000** | Delhi Pick & Drop, AC Transport to Hills + 4x4 Bolero in Hills, All Meals & Permits |</p>
-<p class="blog-text">---</p>
-<p class="blog-text">### Item-by-Item Expense Breakdown (If Planning Independently)</p>
+<div class="ry-table-responsive-wrap">
+<table class="ry-table">
+<thead>
+<tr><th>Package Route</th><th>Duration</th><th>Price Per Person (Standard)</th><th>Inclusions</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>From Pithoragarh</strong></td><td>3 Days / 2 Nights</td><td><strong>₹18,000 – ₹20,000</strong></td><td>Dedicated 4x4 Bolero, Gunji Homestay, Meals, ILP, Guide, Medical Kit</td></tr>
+<tr><td><strong>From Kathgodam / Haldwani</strong></td><td>6 Days / 5 Nights</td><td><strong>₹30,000 – ₹32,000</strong></td><td>Kathgodam Pick & Drop, 4x4 Transport, All Homestays, Meals, Temple Stops</td></tr>
+<tr><td><strong>From New Delhi (NCR)</strong></td><td>6 Days / 5 Nights</td><td><strong>₹35,000 – ₹38,000</strong></td><td>Delhi Pick & Drop, AC Transport to Hills + 4x4 Bolero in Hills, All Meals & Permits</td></tr>
+</tbody>
+</table>
+</div>
+<hr class="ry-section-divider" style="border:0;border-top:1px solid rgba(23,35,43,0.12);margin:28px 0;">
+<h2 class="blog-heading">Item-by-Item Expense Breakdown (If Planning Independently)</h2>
 <p class="blog-text">If you are curious about where the money goes, here is the realistic cost of each component:</p>
-<p class="blog-text">#### 1. 4x4 Mahindra Bolero Transport (The Major Cost)</p>
-<p class="blog-bullet">**Cost:** ₹6,500 – ₹8,500 per day for vehicle hire beyond Dharchula.</p>
-<p class="blog-bullet">**Why it matters:** The route from Dharchula to Gunji, Jyolingkong, and Nabidhang has river crossings and unpaved mountain climbs. Only commercial 4x4 Boleros driven by native Pithoragarh mountain drivers are permitted by district transport authorities.</p>
-<p class="blog-text">#### 2. High-Altitude Homestays in Gunji / Nabi</p>
-<p class="blog-bullet">**Cost:** ₹1,500 – ₹2,500 per person per night (including heavy warm bedding, solar power, and home-cooked vegetarian meals).</p>
-<p class="blog-bullet">**Experience:** Traditional wooden Rung Bhotiya homestays provide warm hospitality, local herbal teas (Mandua, Jambu soup), and insulated sleeping areas vital for surviving near-freezing night temperatures.</p>
-<p class="blog-text">#### 3. Inner Line Permit (ILP) & Processing Fees</p>
-<p class="blog-bullet">**Cost:** Approx. ₹500 – ₹1,200 (including administrative fee, notary, police verification stamp, and SDM documentation charges).</p>
-<p class="blog-bullet">*Note: When booking with Rudraansh Yatra, all permit fees and direct processing with the Dharchula SDM office are 100% included in the package price.*</p>
-<p class="blog-text">#### 4. Medical Fitness & Emergency Oxygen Setup</p>
-<p class="blog-bullet">**Cost:** ₹300 – ₹500 for registered doctor's fitness certificate; ₹1,500 – ₹2,500 for portable emergency oxygen canister rentals.</p>
-<p class="blog-text">---</p>
-<p class="blog-text">### What Makes Rudraansh Yatra Significantly More Cost-Effective?</p>
-<p class="blog-text">National online travel agencies in Delhi, Mumbai, or Bangalore resell Adi Kailash packages for **₹45,000 to ₹65,000 per person** because they subcontract the ground operations to local agents and add heavy 30–40% commissions.</p>
-<p class="blog-text">Because **Rudraansh Yatra is headquartered at 1st Floor Above Maniram Punetha &amp; Sons, Simalgair Bazaar, Pithoragarh, Uttarakhand - 262501**, you book **directly with the ground operator**:</p>
-<p class="blog-bullet"> Own fleet of maintained 4x4 Mahindra Bolero vehicles</p>
-<p class="blog-bullet"> Direct long-standing partnerships with native homestay families in Gunji, Nabi, and Dharchula</p>
-<p class="blog-bullet"> On-the-spot administrative permit handling in Pithoragarh & Dharchula</p>
-<p class="blog-bullet"> 24/7 direct on-ground support with no call-center middlemen</p>
-<p class="blog-text">---</p>
-<p class="blog-text">### Tips to Save on Your 2027 Yatra</p>
-<h2 class="blog-heading">1. **Travel in a Group of 4 to 6:** 4x4 Bolero costs are optimized when 4 to 6 people share the vehicle, bringing down per-person costs significantly.</h2>
-<h2 class="blog-heading">2. **Book 30–60 Days Early:** Homestays in Gunji and Nabi have limited capacity (only ~200 beds per day across the valley). Early booking locks in standard rates without peak-season surge pricing.</h2>
-<h2 class="blog-heading">3. **Start from Pithoragarh or Kathgodam:** If you can take an overnight train from Delhi to Kathgodam yourself, you save ₹5,000+ per person compared to booking an expensive private taxi from Delhi.</h2>
-<p class="blog-text">---</p>
-<p class="blog-text">*Get an instant customized quote for your family or group by calling Rudraansh Yatra at +91 7617617651 or clicking Custom Trip in our navigation bar.*</p>
+<h3 style="font-family:var(--font-serif);font-size:20px;font-weight:700;color:var(--color-primary);margin:22px 0 10px;line-height:1.35;">1. 4x4 Mahindra Bolero Transport (The Major Cost)</h3>
+<p class="blog-bullet"><strong>Cost:</strong> ₹6,500 – ₹8,500 per day for vehicle hire beyond Dharchula.</p>
+<p class="blog-bullet"><strong>Why it matters:</strong> The route from Dharchula to Gunji, Jyolingkong, and Nabidhang has river crossings and unpaved mountain climbs. Only commercial 4x4 Boleros driven by native Pithoragarh mountain drivers are permitted by district transport authorities.</p>
+<h3 style="font-family:var(--font-serif);font-size:20px;font-weight:700;color:var(--color-primary);margin:22px 0 10px;line-height:1.35;">2. High-Altitude Homestays in Gunji / Nabi</h3>
+<p class="blog-bullet"><strong>Cost:</strong> ₹1,500 – ₹2,500 per person per night (including heavy warm bedding, solar power, and home-cooked vegetarian meals).</p>
+<p class="blog-bullet"><strong>Experience:</strong> Traditional wooden Rung Bhotiya homestays provide warm hospitality, local herbal teas (Mandua, Jambu soup), and insulated sleeping areas vital for surviving near-freezing night temperatures.</p>
+<h3 style="font-family:var(--font-serif);font-size:20px;font-weight:700;color:var(--color-primary);margin:22px 0 10px;line-height:1.35;">3. Inner Line Permit (ILP) & Processing Fees</h3>
+<p class="blog-bullet"><strong>Cost:</strong> Approx. ₹500 – ₹1,200 (including administrative fee, notary, police verification stamp, and SDM documentation charges).</p>
+<p class="blog-bullet"><em>Note: When booking with Rudraansh Yatra, all permit fees and direct processing with the Dharchula SDM office are 100% included in the package price.</em></p>
+<h3 style="font-family:var(--font-serif);font-size:20px;font-weight:700;color:var(--color-primary);margin:22px 0 10px;line-height:1.35;">4. Medical Fitness & Emergency Oxygen Setup</h3>
+<p class="blog-bullet"><strong>Cost:</strong> ₹300 – ₹500 for registered doctor's fitness certificate; ₹1,500 – ₹2,500 for portable emergency oxygen canister rentals.</p>
+<hr class="ry-section-divider" style="border:0;border-top:1px solid rgba(23,35,43,0.12);margin:28px 0;">
+<h2 class="blog-heading">What Makes Rudraansh Yatra Significantly More Cost-Effective?</h2>
+<p class="blog-text">National online travel agencies in Delhi, Mumbai, or Bangalore resell Adi Kailash packages for <strong>₹45,000 to ₹65,000 per person</strong> because they subcontract the ground operations to local agents and add heavy 30–40% commissions.</p>
+<p class="blog-text">Because <strong>Rudraansh Yatra is headquartered at 1st Floor Above Maniram Punetha &amp; Sons, Simalgair Bazaar, Pithoragarh, Uttarakhand - 262501</strong>, you book <strong>directly with the ground operator</strong>:</p>
+<p class="blog-bullet">Own fleet of maintained 4x4 Mahindra Bolero vehicles</p>
+<p class="blog-bullet">Direct long-standing partnerships with native homestay families in Gunji, Nabi, and Dharchula</p>
+<p class="blog-bullet">On-the-spot administrative permit handling in Pithoragarh & Dharchula</p>
+<p class="blog-bullet">24/7 direct on-ground support with no call-center middlemen</p>
+<hr class="ry-section-divider" style="border:0;border-top:1px solid rgba(23,35,43,0.12);margin:28px 0;">
+<h2 class="blog-heading">Tips to Save on Your 2027 Yatra</h2>
+<p class="blog-bullet">1. <strong>Travel in a Group of 4 to 6:</strong> 4x4 Bolero costs are optimized when 4 to 6 people share the vehicle, bringing down per-person costs significantly.</p>
+<p class="blog-bullet">2. <strong>Book 30–60 Days Early:</strong> Homestays in Gunji and Nabi have limited capacity (only ~200 beds per day across the valley). Early booking locks in standard rates without peak-season surge pricing.</p>
+<p class="blog-bullet">3. <strong>Start from Pithoragarh or Kathgodam:</strong> If you can take an overnight train from Delhi to Kathgodam yourself, you save ₹5,000+ per person compared to booking an expensive private taxi from Delhi.</p>
+<hr class="ry-section-divider" style="border:0;border-top:1px solid rgba(23,35,43,0.12);margin:28px 0;">
+<p class="blog-text"><em>Get an instant customized quote for your family or group by calling Rudraansh Yatra at +91 7617617651 or clicking Custom Trip in our navigation bar.</em></p>
 <div class="ry-cost-box" style="margin-top:35px;border-style:dashed;">
     <div class="ry-cost-head">
         <h4 class="ry-cost-title"> Customize Your 2027 Adi Kailash Budget</h4>
@@ -2053,7 +2051,7 @@
 
 
     <!-- Scripts -->
-    <script src="/app.js?v=2.2" defer></script>
+    <script src="/app.js?v=2.3" defer></script>
     <script src="/assets/js/theme-unslop.js?v=1.0" defer></script>
 </body>
 

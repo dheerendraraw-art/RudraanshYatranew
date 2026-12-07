@@ -114,7 +114,7 @@
     
     <!-- Preload LCP Hero Banner -->
     <link rel='preload' as='image' href='assets/images/gallery-hero.webp' type='image/webp'>
-    <link rel="stylesheet" href="/style.css?v=8.15">
+    <link rel="stylesheet" href="/style.css?v=8.16">
 
     <!-- ===== Meta Pixel ===== -->
     <script>
@@ -328,7 +328,7 @@
         }
     </style>
     <!-- ===== End Language Selector CSS ===== -->
-    <link rel="stylesheet" href="/assets/css/theme-unslop.css?v=1.0">
+    <link rel="stylesheet" href="/assets/css/theme-unslop.css?v=1.4">
 </head>
 
 <body>
@@ -655,7 +655,7 @@
 
 
     <!-- Scripts -->
-    <script src="/app.js?v=2.2" defer></script>
+    <script src="/app.js?v=2.3" defer></script>
     
     <!-- Gallery Dynamic Script -->
     <script>
@@ -746,17 +746,26 @@
                     const safeCat = escGal(item.category || 'General');
                     const safeImg = safeGalImg(item.image_url);
                     html += `
-                        <div class="gallery-item" data-index="${index}" onclick="openLightbox(${index})">
+                        <button type="button" class="gallery-item" data-index="${index}" aria-label="View photo: ${safeCaption}">
                             <img src="${safeImg}" alt="${escGal(item.caption || 'Himalayan View')}" loading="${index < 6 ? 'eager' : 'lazy'}" decoding="async" onerror="this.src='/assets/images/adi-kailash-hero.webp'">
                             <div class="gallery-overlay">
                                 <span class="gallery-cat">${safeCat}</span>
-                                <h3 class="gallery-caption">${safeCaption}</h3>
+                                <span class="gallery-caption">${safeCaption}</span>
                             </div>
-                        </div>
+                        </button>
                     `;
                 });
 
                 grid.innerHTML = html;
+            }
+
+            if (grid) {
+                grid.addEventListener('click', (e) => {
+                    const card = e.target.closest('.gallery-item');
+                    if (!card || !grid.contains(card)) return;
+                    const idx = Number(card.getAttribute('data-index'));
+                    if (!Number.isNaN(idx)) openLightbox(idx);
+                });
             }
 
             // Filtering Tab listener

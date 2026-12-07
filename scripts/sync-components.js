@@ -222,11 +222,12 @@ function normalizeAssets(html, relPath) {
         }`
     );
 
-    // Ensure root-relative style.css cache-buster v=8.15 for all style.css consumers
-    out = out.replace(/href=["'](?:\.\.\/|\/)?style\.css(?:\?v=[^"']*)?["']/gi, 'href="/style.css?v=8.15"');
+    // Ensure root-relative style.css cache-buster v=8.16 for all style.css consumers
+    out = out.replace(/href=["'](?:\.\.\/|\/)?style\.css(?:\?v=[^"']*)?["']/gi, 'href="/style.css?v=8.16"');
+    out = out.replace(/href=["']\/assets\/css\/theme-unslop\.css(?:\?v=[^"']*)?["']/gi, 'href="/assets/css/theme-unslop.css?v=1.4"');
 
-    // Ensure single app.min.js?v=2.2 on index.html and single app.js?v=2.2 on other public pages
-    const targetAppScript = normalized === 'index.html' ? '/app.min.js?v=2.2' : '/app.js?v=2.2';
+    // Ensure single app.min.js?v=2.3 on index.html and single app.js?v=2.3 on other public pages
+    const targetAppScript = normalized === 'index.html' ? '/app.min.js?v=2.3' : '/app.js?v=2.3';
     let appSeen = false;
     out = out.replace(
         /(?:\r?\n)?[ \t]*<script\b[^>]*src=["'](?:\.\.\/|\/)?app(?:\.min)?\.js(?:\?v=[^"']*)?["'][^>]*><\/script>/gi,

@@ -629,6 +629,10 @@
       "organizer": {
         "@id": "https://rudraanshyatra.com/#organization"
       },
+      "performer": {
+        "@type": "PerformingGroup",
+        "name": "Rudraansh Yatra Ground Expedition Team"
+      },
       "offers": {
         "@type": "Offer",
         "url": "https://rudraanshyatra.com/adi-kailash",
@@ -869,7 +873,9 @@
         }
 
         .dropdown-menu {
-            display: none;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
             position: absolute;
             top: 100%;
             left: 0;
@@ -882,9 +888,28 @@
             z-index: 1200
         }
 
+        .dropdown:hover > .dropdown-menu,
+        .dropdown:focus-within > .dropdown-menu,
+        .dropdown.open > .dropdown-menu {
+            display: block;
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto
+        }
+
         .submenu {
-            display: none;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
             list-style: none
+        }
+
+        .has-submenu:hover > .submenu,
+        .has-submenu:focus-within > .submenu {
+            display: block;
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto
         }
 
         .nav-btn {
@@ -1280,10 +1305,10 @@
     </style>
 
     <!-- Full Homepage Stylesheet: non-blocking async load (tree-shaken & minified) -->
-    <link rel="preload" href="/assets/css/home.min.css?v=8.8" as="style"
+    <link rel="preload" href="/assets/css/home.min.css?v=8.9" as="style"
         onload="this.onload=null;this.rel='stylesheet'">
     <noscript>
-        <link rel="stylesheet" href="/assets/css/home.min.css?v=8.8">
+        <link rel="stylesheet" href="/assets/css/home.min.css?v=8.9">
     </noscript>
 
     <!-- ===== Meta Pixel Queue Stub (network script deferred below for fast LCP/TBT) ===== -->
@@ -1621,7 +1646,7 @@
             padding-bottom: 48px !important;
         }
     </style>
-    <link rel="stylesheet" href="/assets/css/theme-unslop.css?v=1.0">
+    <link rel="stylesheet" href="/assets/css/theme-unslop.css?v=1.4">
 </head>
 
 <body>
@@ -3605,7 +3630,7 @@
 <!-- SHARED:FOOTER:END -->
 
 
-    <script src="/app.min.js?v=2.2" defer></script>
+    <script src="/app.min.js?v=2.3" defer></script>
     <script>
         // Show summary bar when user starts interacting
         function showSummaryBar() {

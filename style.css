@@ -3054,6 +3054,7 @@ footer h3::after, footer h4::after {
     justify-content: flex-end;
     padding: 20px;
     opacity: 0;
+    pointer-events: none;
     transition: opacity 0.4s ease;
 }
 
@@ -5606,8 +5607,12 @@ body.menu-open {
     padding: 0 20px;
 }
 .faq-item.active .faq-answer,
-.faq-accordion[open] .faq-answer {
-    max-height: 1000px;
+.faq-accordion[open] .faq-answer,
+.faq-item[open] .faq-answer,
+details[open] > .faq-answer {
+    display: block;
+    max-height: none;
+    overflow: visible;
     padding-bottom: 20px;
 }
 .faq-answer p {
@@ -10188,8 +10193,12 @@ input[type="date"].form-control::-webkit-calendar-picker-indicator {
     line-height: 1.7;
 }
 
-.faq-item.open .faq-answer {
+.faq-item.open .faq-answer,
+.faq-item[open] .faq-answer,
+details[open] > .faq-answer {
     display: block;
+    max-height: none;
+    overflow: visible;
 }
 
 .sidebar-place-widget {
@@ -16430,7 +16439,7 @@ footer .logo-text span {
 }
 footer a[style*="color"],
 .footer-bottom a[style*="color"] {
-    color: #FDE047 !important;
+    color: #E89D72 !important;
 }
 .blog-detail-body table[style*="#0f172a"],
 .blog-detail-body table[style*="15, 23, 42"] {

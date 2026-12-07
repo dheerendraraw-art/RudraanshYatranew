@@ -554,6 +554,18 @@ function renderBlogsHtml(blogs) {
             .replace(/<section[^>]*class="[^"]*aeo[^"]*"[^>]*>[\s\S]*?<\/section>/gi, ' ')
             .replace(/<div[^>]*class="[^"]*cta[^"]*"[^>]*>[\s\S]*?<\/div>/gi, ' ')
             .replace(/<[^>]*>/g, ' ')
+            .replace(/&(nbsp|amp|bull|mdash|ndash|rsquo|lsquo|ldquo|rdquo|quot|lt|gt);/gi, (m, ent) => {
+                const map = { nbsp: ' ', amp: '&', bull: '·', mdash: '—', ndash: '–', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', quot: '"', lt: '<', gt: '>' };
+                return map[ent.toLowerCase()] || ' ';
+            })
+            .replace(/&#(\d+);/g, (_, d) => String.fromCharCode(Number(d)))
+            .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCharCode(parseInt(h, 16)))
+            .replace(/\|?[-:\s|]{3,}\|?/g, ' ')
+            .replace(/\|/g, ' ')
+            .replace(/\*\*([^*]+)\*\*/g, '$1')
+            .replace(/\*([^*]+)\*/g, '$1')
+            .replace(/(^|\s)#{1,6}\s+/g, ' ')
+            .replace(/\s+---\s+/g, ' ')
             .replace(/\s+/g, ' ')
             .trim();
 
@@ -583,19 +595,23 @@ function renderBlogsHtml(blogs) {
         const wordCount = rawContent.split(/\s+/).length;
         const readTime = Math.max(1, Math.ceil(wordCount / 200)) + ' min read';
 
-        // Auto-assign category badge
-        let category = 'Expedition Guide';
+        // Assign category accurately (title/slug specificity before general keywords so updates aren't swallowed)
+        const VALID_CATEGORIES = new Set(['Expedition Guide', 'Yatra Updates', 'Permits & Guidelines', 'Senior Safety & Tips', 'Border News']);
+        let category = VALID_CATEGORIES.has(blog.category) ? blog.category : 'Expedition Guide';
         const titleLower = (blog.title || '').toLowerCase();
-        const contentLower = rawContent.toLowerCase();
+        const slugLower = (blog.slug || '').toLowerCase();
+        const topicText = `${titleLower} ${slugLower}`;
 
-        if (titleLower.includes('permit') || titleLower.includes('ilp') || contentLower.includes('inner line permit')) {
-            category = 'Permits & Guidelines';
-        } else if (titleLower.includes('status') || titleLower.includes('suspended') || titleLower.includes('reopening') || titleLower.includes('closure')) {
-            category = 'Yatra Updates';
-        } else if (titleLower.includes('senior') || titleLower.includes('safe') || titleLower.includes('checklist') || titleLower.includes('5 things')) {
-            category = 'Senior Safety & Tips';
-        } else if (titleLower.includes('china') || titleLower.includes('lipulekh') || titleLower.includes('traders')) {
-            category = 'Border News';
+        if (!VALID_CATEGORIES.has(blog.category)) {
+            if (topicText.includes('china') || topicText.includes('lipulekh') || topicText.includes('traders') || (topicText.includes('mansarovar') && !topicText.includes('vs'))) {
+                category = 'Border News';
+            } else if (topicText.includes('status') || topicText.includes('suspended') || topicText.includes('suspension') || topicText.includes('reopening') || topicText.includes('closure') || topicText.includes('close-for-winter') || topicText.includes('closed') || topicText.includes('kapat') || topicText.includes('postponed') || topicText.includes('revised') || topicText.includes('first-batch') || topicText.includes('first batch') || topicText.includes('permits start') || topicText.includes('permits-open') || topicText.includes('parikrama-run') || topicText.includes('parikrama run')) {
+                category = 'Yatra Updates';
+            } else if (topicText.includes('senior') || topicText.includes('safe') || topicText.includes('safety') || topicText.includes('solo female') || topicText.includes('packing') || topicText.includes('5 things') || topicText.includes('5-things') || topicText.includes('checklist') || topicText.includes('difficulty') || topicText.includes('beginners')) {
+                category = 'Senior Safety & Tips';
+            } else if (topicText.includes('permit') || topicText.includes('ilp') || topicText.includes('guideline')) {
+                category = 'Permits & Guidelines';
+            }
         }
 
         const slug = sanitizeSlugStrict(blog.slug || slugify(blog.title)) || 'article';
@@ -925,6 +941,13 @@ app.get('/blog/:slug', async (req, res) => {
                 (_, inner) => `<${inner.replace(/\s+/g, ' ').trim()}>`
             );
 
+            const formatInlineMd = (text) => String(text || '')
+                .replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>')
+                .replace(/(^|[\s(>:"'])\*([^\s*][^*]*?[^\s*]|[^\s*])\*(?=[\s.,;:!?<)'"]|$)/g, '$1<em>$2</em>');
+
+            const isPipeRow = (s) => /^\|.*\|$/.test(s);
+            const isPipeSep = (s) => /^\|(?:\s*:?---+:?\s*\|)+$/.test(s);
+
             const lines = safeRawContent.split('\n');
             const output = [];
             let inScriptBlock = false;
@@ -980,25 +1003,74 @@ app.get('/blog/:slug', async (req, res) => {
                     continue;
                 }
 
+                // Markdown pipe tables -> responsive .ry-table
+                if (isPipeRow(trimmed) && i + 1 < lines.length && isPipeSep(lines[i + 1].trim())) {
+                    const parseCells = (row) => row.replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => formatInlineMd(c.trim()));
+                    const headers = parseCells(trimmed);
+                    let j = i + 2;
+                    const bodyRows = [];
+                    while (j < lines.length && isPipeRow(lines[j].trim())) {
+                        bodyRows.push(parseCells(lines[j].trim()));
+                        j++;
+                    }
+                    let tbl = '<div class="ry-table-responsive-wrap"><table class="ry-table"><thead><tr>';
+                    headers.forEach(h => { tbl += `<th>${h}</th>`; });
+                    tbl += '</tr></thead><tbody>';
+                    bodyRows.forEach(cols => {
+                        tbl += '<tr>' + cols.map(c => `<td>${c}</td>`).join('') + '</tr>';
+                    });
+                    tbl += '</tbody></table></div>';
+                    output.push(tbl);
+                    i = j - 1;
+                    continue;
+                }
+
+                // Markdown horizontal rules (--- / ***)
+                if (/^(?:---|\*\*\*)$/.test(trimmed)) {
+                    output.push('<hr class="ry-section-divider" style="border:0;border-top:1px solid rgba(23,35,43,0.12);margin:28px 0;">');
+                    continue;
+                }
+
+                // Markdown headings (## / ### -> h2, ####+ -> h3)
+                const mdH = trimmed.match(/^(#{2,6})\s+(.+)$/);
+                if (mdH) {
+                    const inner = formatInlineMd(mdH[2].trim());
+                    if (mdH[1].length <= 3) {
+                        output.push(`<h2 class="blog-heading">${inner}</h2>`);
+                    } else {
+                        output.push(`<h3 style="font-family:var(--font-serif);font-size:20px;font-weight:700;color:var(--color-primary);margin:22px 0 10px;line-height:1.35;">${inner}</h3>`);
+                    }
+                    continue;
+                }
+
                 // --- Numbered headings → <h2> ---
                 if (/^\d+\.\s/.test(trimmed)) {
-                    output.push(`<h2 class="blog-heading">${trimmed}</h2>`);
+                    if (/^\d+\.\s+\*\*/.test(trimmed)) {
+                        output.push(`<p class="blog-bullet">${formatInlineMd(trimmed)}</p>`);
+                    } else {
+                        output.push(`<h2 class="blog-heading">${formatInlineMd(trimmed)}</h2>`);
+                    }
                     continue;
                 }
 
                 // Bullet points
                 if (/^[*+\-]\s/.test(trimmed)) {
-                    output.push(`<p class="blog-bullet">${trimmed.substring(2)}</p>`);
+                    const bulletBody = trimmed.substring(2).replace(/^\*\s+/, '');
+                    output.push(`<p class="blog-bullet">${formatInlineMd(bulletBody)}</p>`);
                     continue;
                 }
 
-                // Pass-through raw HTML tags
+                // Pass-through raw HTML tags (with Markdown inline cleanup on text tags)
                 if (/^<[a-zA-Z0-9/]+/.test(trimmed) || trimmed.endsWith('/>')) {
-                    output.push(trimmed);
+                    if (/^<(?:p\b|h[1-6]\b|li\b|td\b|th\b)/i.test(trimmed) && (trimmed.includes('**') || /\*[A-Za-z0-9'\u2018\u2019]/.test(trimmed))) {
+                        output.push(formatInlineMd(trimmed.replace(/(<p class="blog-bullet">)\s*\*\s+/, '$1')));
+                    } else {
+                        output.push(trimmed.replace(/(<p class="blog-bullet">)\s*\*\s+/, '$1'));
+                    }
                     continue;
                 }
 
-                output.push(`<p class="blog-text">${trimmed}</p>`);
+                output.push(`<p class="blog-text">${formatInlineMd(trimmed)}</p>`);
             }
             return output.join('\n');
         })(blog.content);

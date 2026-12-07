@@ -168,28 +168,64 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'Escape') closeMobileMenu();
     });
 
-    // Mobile: all top-level dropdowns toggle (supports both <a> and <button> triggers)
+    // Mobile & Desktop Dropdowns + Mobile Drawer Submenus
     document.querySelectorAll('.nav-menu .dropdown > a, .nav-menu .dropdown > button').forEach(trigger => {
         trigger.addEventListener('click', (e) => {
+            const parent = trigger.closest('.dropdown');
+            if (!parent) return;
             if (window.innerWidth <= 992) {
                 e.preventDefault();
-                const parent = trigger.closest('.dropdown');
+                e.stopPropagation();
                 const isActive = parent.classList.contains('active');
-                document.querySelectorAll('.nav-menu .dropdown').forEach(d => d.classList.remove('active'));
-                if (!isActive) parent.classList.add('active');
+                document.querySelectorAll('.nav-menu .dropdown').forEach(d => {
+                    d.classList.remove('active');
+                    const t = d.querySelector(':scope > a, :scope > button');
+                    if (t) t.setAttribute('aria-expanded', 'false');
+                });
+                if (!isActive) {
+                    parent.classList.add('active');
+                    trigger.setAttribute('aria-expanded', 'true');
+                }
+                return;
             }
-            const expanded = trigger.getAttribute('aria-expanded') === 'true';
-            trigger.setAttribute('aria-expanded', String(!expanded));
+            if (trigger.tagName.toLowerCase() === 'button') {
+                e.preventDefault();
+                e.stopPropagation();
+                const isOpen = parent.classList.toggle('open');
+                document.querySelectorAll('.nav-menu .dropdown').forEach(d => {
+                    if (d !== parent) {
+                        d.classList.remove('open');
+                        const t = d.querySelector(':scope > button');
+                        if (t) t.setAttribute('aria-expanded', 'false');
+                    }
+                });
+                trigger.setAttribute('aria-expanded', String(isOpen));
+            }
         });
     });
 
-    // Mobile: has-submenu accordion toggle
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.nav-menu .dropdown')) {
+            document.querySelectorAll('.nav-menu .dropdown.open').forEach(d => {
+                d.classList.remove('open');
+                const t = d.querySelector(':scope > button');
+                if (t) t.setAttribute('aria-expanded', 'false');
+            });
+        }
+    });
+
+    // Mobile: has-submenu accordion toggle (supports tapping parent category without accidental navigation)
     document.querySelectorAll('.nav-menu .has-submenu > a').forEach(trigger => {
+        trigger.setAttribute('aria-expanded', 'false');
         trigger.addEventListener('click', (e) => {
             if (window.innerWidth <= 992) {
                 e.preventDefault();
+                e.stopPropagation();
                 const parent = trigger.closest('.has-submenu');
-                parent.classList.toggle('active');
+                if (parent) {
+                    const isOpen = parent.classList.toggle('active');
+                    trigger.setAttribute('aria-expanded', String(isOpen));
+                }
             }
         });
     });
@@ -814,21 +850,21 @@ function injectDialogs() {
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.19h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.79a16 16 0 0 0 6.29 6.29l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
                                 WhatsApp / Phone <span class="dmo-bonus-tag">+5% Off</span>
                             </label>
-                            <input type="tel" id="discount-phone" class="dmo-input" placeholder="e.g. +91 9876543210" autocomplete="off">
+                            <input type="tel" id="discount-phone" class="dmo-input" placeholder="e.g. +91 9876543210" aria-describedby="discount-split-status" autocomplete="off">
                         </div>
                         <div class="dmo-field dmo-field--full">
                             <label class="dmo-label" for="discount-email">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
                                 Email Address <span class="dmo-bonus-tag">+5% Off</span>
                             </label>
-                            <input type="email" id="discount-email" class="dmo-input" placeholder="e.g. ramesh@example.com" autocomplete="off">
+                            <input type="email" id="discount-email" class="dmo-input" placeholder="e.g. ramesh@example.com" aria-describedby="discount-split-status" autocomplete="off">
                         </div>
                         <div class="dmo-field">
                             <label class="dmo-label" for="discount-travelers">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                                 No. of Travellers
                             </label>
-                            <input type="number" id="discount-travelers" class="dmo-input" min="1" placeholder="e.g. 4" required autocomplete="off">
+                            <input type="number" id="discount-travelers" class="dmo-input" min="1" max="100" value="1" placeholder="e.g. 4" required autocomplete="off">
                         </div>
                         <div class="dmo-field">
                             <label class="dmo-label" for="discount-destination">
@@ -846,6 +882,7 @@ function injectDialogs() {
                             </select>
                         </div>
                     </div>
+                    <p id="discount-form-error" role="alert" style="display: none; margin: 0 0 12px; padding: 9px 12px; border-radius: 6px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13px; font-weight: 500; text-align: left;"></p>
                     <button type="submit" id="discount-submit-btn" class="dmo-submit-btn">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2L15 22 11 13 2 9l20-7z"/></svg>
                         <span id="discount-submit-label">Claim Direct Discount</span>
@@ -1013,11 +1050,19 @@ function initializeDiscountPopup() {
 
     const bannerBtn = document.getElementById('banner-custom-trip-btn');
     if (bannerBtn) {
-        bannerBtn.textContent = 'Plan Your Trip';
-        bannerBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            openDiscountModal();
-        });
+        const plannerSection = document.getElementById('hero-planner-wizard');
+        if (plannerSection) {
+            bannerBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                plannerSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        } else {
+            bannerBtn.textContent = 'Plan Your Trip';
+            bannerBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                openDiscountModal();
+            });
+        }
     }
 
     const bulletinOfferBtn = document.getElementById('ry-bulletin-offer-btn');
@@ -1074,6 +1119,18 @@ function initializeDiscountPopup() {
             const nameEl = document.getElementById('discount-name');
             const travelersEl = document.getElementById('discount-travelers');
             const destEl = document.getElementById('discount-destination');
+            const errorEl = document.getElementById('discount-form-error');
+            const showFormError = (msg) => {
+                if (errorEl) {
+                    errorEl.textContent = msg;
+                    errorEl.style.display = 'block';
+                }
+                showToast(msg, 'error');
+            };
+            if (errorEl) {
+                errorEl.style.display = 'none';
+                errorEl.textContent = '';
+            }
 
             const name = (nameEl?.value || '').trim();
             const phone = (phoneInput?.value || '').trim();
@@ -1082,26 +1139,26 @@ function initializeDiscountPopup() {
             const destination = (destEl?.value || '').trim();
 
             if (!name) {
-                showToast('Please enter your full name.', 'error');
+                showFormError('Please enter your full name.');
                 nameEl?.focus();
                 return;
             }
 
             const split = computeEmailWhatsAppDiscount(email, phone);
             if (split.total === 0) {
-                showToast('Enter a valid Email (+5% Off) or 10-digit WhatsApp number (+5% Off).', 'error');
+                showFormError('Enter a valid Email (+5% Off) or 10-digit WhatsApp number (+5% Off).');
                 (phoneInput || emailInput)?.focus();
                 return;
             }
 
             if (isNaN(travelers) || travelers < 1) {
-                showToast('Please enter the number of travellers.', 'error');
+                showFormError('Please enter the number of travellers.');
                 travelersEl?.focus();
                 return;
             }
 
             if (!destination) {
-                showToast('Please select a destination.', 'error');
+                showFormError('Please select a destination.');
                 destEl?.focus();
                 return;
             }
@@ -1365,7 +1422,31 @@ function initializeDiscountPopup() {
         });
     }
 
-    // FAQ Accordion Toggle (supports both .faq-item and <details class="faq-accordion">)
+    // FAQ Accordion Toggle (supports .faq-item divs, <details class="faq-item">, and blog .faq-accordion-item)
+    document.querySelectorAll('details.faq-item').forEach(detailsEl => {
+        detailsEl.addEventListener('toggle', () => {
+            const isOpen = detailsEl.hasAttribute('open');
+            detailsEl.classList.toggle('open', isOpen);
+            detailsEl.classList.toggle('active', isOpen);
+            const icon = detailsEl.querySelector('summary i, summary .faq-icon');
+            if (icon) icon.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+        });
+    });
+
+    document.querySelectorAll('.faq-accordion-item > .faq-accordion-question').forEach(btn => {
+        const item = btn.parentElement;
+        const ans = item ? item.querySelector('.faq-accordion-answer') : null;
+        if (!ans) return;
+        btn.setAttribute('aria-expanded', 'true');
+        btn.addEventListener('click', () => {
+            const isCollapsed = item.classList.toggle('collapsed');
+            ans.style.display = isCollapsed ? 'none' : 'block';
+            btn.setAttribute('aria-expanded', String(!isCollapsed));
+            const icon = btn.querySelector('i');
+            if (icon) icon.style.transform = isCollapsed ? 'rotate(0deg)' : 'rotate(180deg)';
+        });
+    });
+
     document.querySelectorAll('.faq-question').forEach(button => {
         button.addEventListener('click', () => {
             const faqItem = button.parentElement;
@@ -1375,8 +1456,11 @@ function initializeDiscountPopup() {
             if (faqItem.tagName.toLowerCase() === 'details') {
                 const icon = button.querySelector('i, .faq-icon');
                 setTimeout(() => {
+                    const isOpen = faqItem.hasAttribute('open');
+                    faqItem.classList.toggle('open', isOpen);
+                    faqItem.classList.toggle('active', isOpen);
                     if (icon) {
-                        icon.style.transform = faqItem.hasAttribute('open') ? 'rotate(180deg)' : 'rotate(0deg)';
+                        icon.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
                     }
                 }, 50);
                 return;
@@ -1525,10 +1609,15 @@ function initializeDiscountPopup() {
 
         let pageContext = 'Adi Kailash & Om Parvat Yatra';
         const h1 = document.querySelector('h1');
-        if (h1 && h1.textContent.trim()) {
-            pageContext = h1.textContent.trim().replace(/\s+/g, ' ').slice(0, 60);
-        } else if (document.title) {
-            pageContext = document.title.split('|')[0].trim().slice(0, 60);
+        const rawLabel = (h1 && h1.textContent.trim())
+            ? h1.textContent.trim().replace(/\s+/g, ' ')
+            : (document.title ? document.title.split('|')[0].trim() : '');
+        if (rawLabel) {
+            let trimmed = rawLabel;
+            if (trimmed.length > 56) {
+                trimmed = trimmed.slice(0, 56).replace(/\s+\S*$/, '');
+            }
+            pageContext = trimmed.replace(/[\s,;:\-—|]+$/, '') || pageContext;
         }
 
         const waText = encodeURIComponent(`Namaste! I am visiting your website and inquiring about: ${pageContext}. Please share complete details.`);
@@ -1572,6 +1661,42 @@ function initializeDiscountPopup() {
                 }
             });
             const dd = wrap.querySelector('.lang-dropdown');
+            const options = dd ? Array.from(dd.querySelectorAll('.lang-option')) : [];
+            options.forEach(opt => {
+                if (!opt.hasAttribute('tabindex')) opt.setAttribute('tabindex', '0');
+                opt.addEventListener('keydown', function (e) {
+                    const idx = options.indexOf(opt);
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        opt.click();
+                    } else if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        options[(idx + 1) % options.length]?.focus();
+                    } else if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        options[(idx - 1 + options.length) % options.length]?.focus();
+                    } else if (e.key === 'Escape') {
+                        e.preventDefault();
+                        wrap.classList.remove('open');
+                        btn.setAttribute('aria-expanded', 'false');
+                        btn.focus();
+                    }
+                });
+            });
+            btn.addEventListener('keydown', function (e) {
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    if (!wrap.classList.contains('open')) {
+                        wrap.classList.add('open');
+                        btn.setAttribute('aria-expanded', 'true');
+                        window.loadGoogleTranslateOnce();
+                    }
+                    options[0]?.focus();
+                } else if (e.key === 'Escape') {
+                    wrap.classList.remove('open');
+                    btn.setAttribute('aria-expanded', 'false');
+                }
+            });
             if (dd) {
                 dd.addEventListener('click', function (e) {
                     e.stopPropagation();

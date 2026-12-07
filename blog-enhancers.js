@@ -261,7 +261,7 @@ const BLOG_ENHANCERS = {
 .ry-cost-actions { display: flex; gap: 12px; flex-wrap: wrap; }
 .ry-cost-btn { flex: 1; min-width: 200px; padding: 12px 18px; border-radius: 8px; font-weight: 700; font-size: 14px; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .ry-cost-btn.wa { background: #127035 !important; color: #ffffff !important; }
-.ry-cost-btn.call { background: #d4af37 !important; color: #0f172a !important; }
+.ry-cost-btn.call { background: #B34B26 !important; color: #FFFFFF !important; }
 .ry-table-wrap { overflow-x: auto; margin: 24px 0; border-radius: 10px; border: 1px solid #e2e8f0; background: #fff; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
 .ry-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14.5px; }
 .ry-table th { background: #0f172a; color: #fde047; padding: 14px 16px; font-weight: 700; border-bottom: 2px solid #d4af37; }
@@ -1293,11 +1293,11 @@ const BLOG_ENHANCERS = {
     transform: translateY(-1px);
 }
 .ry-cost-btn.call {
-    background: #f59e0b;
-    color: #0f172a !important;
+    background: #B34B26;
+    color: #FFFFFF !important;
 }
 .ry-cost-btn.call:hover {
-    background: #d97706;
+    background: #963B1B;
     color: #fff !important;
     transform: translateY(-1px);
 }
@@ -2646,7 +2646,7 @@ BLOG_ENHANCERS['adi-kailash-yatra-2026-latest-status-monsoon-suspensions-reopeni
           "headline": "Adi Kailash Yatra 2026 Latest Status: ILP Reopening Revised to Sept 20, Road Updates & Permits",
           "description": "Live 2026 Adi Kailash & Om Parvat Yatra status: ILP reopening revised to September 20 by SDM Dharchula, BRO road clearance updates & autumn booking guide.",
           "image": [
-            "https://ysnzxvvsegmkmkepclti.supabase.co/storage/v1/object/public/blog-images/cover_1784028589317.webp"
+            "https://rudraanshyatra.com/assets/images/adi-kailash-road-closed.webp"
           ],
           "datePublished": "2026-07-15T08:00:00+05:30",
           "dateModified": "2026-09-19T11:00:00+05:30",

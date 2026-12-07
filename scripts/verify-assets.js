@@ -156,9 +156,9 @@ if (!fs.existsSync(canonicalHeaderPath) || !fs.existsSync(canonicalFooterPath)) 
             fail(`${displayName} has forbidden .active class on <li> dropdown/submenu element`);
             layoutMismatches++;
         }
-        const appScriptCount = (html.match(/<script\b[^>]*src="\/app(?:\.min)?\.js\?v=2\.2"[^>]*>/g) || []).length;
+        const appScriptCount = (html.match(/<script\b[^>]*src="\/app(?:\.min)?\.js\?v=2\.3"[^>]*>/g) || []).length;
         if (appScriptCount !== 1) {
-            fail(`${displayName} has ${appScriptCount} /app(.min).js?v=2.2 script tags (expected 1)`);
+            fail(`${displayName} has ${appScriptCount} /app(.min).js?v=2.3 script tags (expected 1)`);
             layoutMismatches++;
         }
     });
