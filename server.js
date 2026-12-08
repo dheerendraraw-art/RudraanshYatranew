@@ -143,12 +143,30 @@ app.use(express.json({
 }));
 app.use(express.urlencoded({ limit: '2mb', extended: true }));
 
-// Canonical Domain Enforcement: 301 Redirect www.rudraanshyatra.com to apex domain (prevents open redirect via forged Host)
+// Canonical Domain & Clean URL Enforcement (prevents duplicate host / .html variants)
 app.use((req, res, next) => {
     const rawHost = (req.headers.host || '').toLowerCase().split(':')[0];
+    const queryIdx = (req.originalUrl || '').indexOf('?');
+    const querySuffix = queryIdx !== -1 ? req.originalUrl.slice(queryIdx) : '';
+    const safePath = (req.path || '/').replace(/^\/+/, '/');
+
     if (rawHost === 'www.rudraanshyatra.com') {
-        const safePath = (req.originalUrl || req.url || '/').replace(/^\/+/, '/');
-        return res.redirect(301, `https://rudraanshyatra.com${safePath}`);
+        return res.redirect(301, `https://rudraanshyatra.com${safePath}${querySuffix}`);
+    }
+
+    if ((req.method === 'GET' || req.method === 'HEAD') && /^\/index(?:\.html)?$/i.test(safePath)) {
+        return res.redirect(301, `/${querySuffix}`);
+    }
+
+    const excludedHtml = new Set(['/admin.html', '/lead-details.html', '/payment.html']);
+    if ((req.method === 'GET' || req.method === 'HEAD') && safePath.toLowerCase().endsWith('.html') && !excludedHtml.has(safePath.toLowerCase())) {
+        const cleanPath = safePath.replace(/\.html$/i, '') || '/';
+        if (!cleanPath.startsWith('/blog')) {
+            const targetHtmlFile = path.join(__dirname, `${cleanPath.replace(/^\/+/, '')}.html`);
+            if (fs.existsSync(targetHtmlFile)) {
+                return res.redirect(301, `${cleanPath}${querySuffix}`);
+            }
+        }
     }
     next();
 });
@@ -627,7 +645,7 @@ function renderBlogsHtml(blogs) {
         html += `
             <article class="blog-card" id="blog-post-${safeId}" data-category="${safeCategory}" data-title="${safeTitleLc}" data-excerpt="${safeExcerptLc}">
                 <div class="blog-card-img-wrap">
-                    <img src="${imageUrl}" alt="${safeTitle} - Sacred Himalayan Travel Diary & Expedition in Kumaon Uttarakhand" class="blog-card-img" loading="lazy" onerror="this.src='assets/images/adi-kailash-hero.webp'">
+                    <img src="${imageUrl}" alt="${safeTitle} - Sacred Himalayan Travel Diary & Expedition in Kumaon Uttarakhand" class="blog-card-img" width="380" height="210" loading="lazy" decoding="async" onerror="this.src='assets/images/adi-kailash-hero.webp'">
                     <span class="blog-card-badge">${safeCategory}</span>
                 </div>
                 <div class="blog-card-content">
@@ -823,8 +841,8 @@ app.get('/blog/:slug', async (req, res) => {
 
     const targetSlug = legacySlugs[cleanSlug] || cleanSlug;
     const slug = targetSlug;
-    if (legacySlugs[cleanSlug]) {
-        return res.redirect(301, `/blog/${legacySlugs[cleanSlug]}`);
+    if (legacySlugs[cleanSlug] || rawSlug.toLowerCase().endsWith('.html')) {
+        return res.redirect(301, `/blog/${targetSlug}`);
     }
 
     try {

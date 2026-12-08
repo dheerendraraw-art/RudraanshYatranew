@@ -1,4 +1,6 @@
 # Hostinger Node.js / LiteSpeed Passenger Application Configuration
+AddDefaultCharset UTF-8
+
 <IfModule mod_passenger.c>
     PassengerEnabled on
     PassengerAppType node
