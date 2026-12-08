@@ -1256,6 +1256,36 @@ body:is(.user-role-admin, .user-role-staff) #dashboard-container .admin-table tb
   font-size: 12px !important;
   min-width: 80px;
 }
+@media (max-width: 768px) {
+  #dashboard-container #pane-passwords .admin-table {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  #dashboard-container #pane-passwords .admin-table tbody tr {
+    padding: 12px !important;
+  }
+  #dashboard-container #pane-passwords .admin-table tbody tr td {
+    gap: 8px !important;
+  }
+  #dashboard-container #pane-passwords #passwords-table-body input,
+  #dashboard-container #pane-passwords #passwords-table-body select {
+    max-width: 58% !important;
+    min-width: 0 !important;
+  }
+  #dashboard-container #pane-passwords .admin-table tbody tr td[data-label="Password"] > div {
+    max-width: 62% !important;
+    width: 62% !important;
+  }
+  #dashboard-container #pane-passwords .admin-table tbody tr td[data-label="Password"] input {
+    max-width: none !important;
+    flex: 1 1 auto !important;
+  }
+  #dashboard-container #pane-passwords .admin-table tbody tr td[data-label="Photo"] > div,
+  #dashboard-container #pane-passwords .admin-table tbody tr td[data-label="Actions"] > div {
+    max-width: none !important;
+    justify-content: flex-end !important;
+  }
+}
 /* Leads table select controls harmonization */
 #dashboard-container #pane-leads .admin-table tr.lead-table-row td select,
 #dashboard-container .lead-status-dropdown,
@@ -3055,7 +3085,7 @@ body.user-role-staff .admin-only-action {
                                 </thead>
                                 <tbody id="passwords-table-body">
                                     <tr>
-                                        <td colspan="10" style="text-align: center; color: var(--color-slate);">Loading credentials...</td>
+                                        <td colspan="7" style="text-align: center; color: var(--color-slate);">Loading credentials...</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -5110,11 +5140,25 @@ body.user-role-staff .admin-only-action {
                     requestBody = this.body;
                 } else if (this.operation === 'update') {
                     method = 'PUT';
-                    url = idVal ? `${base}/${idVal}` : base;
+                    if (idVal) {
+                        url = `${base}/${idVal}`;
+                    } else {
+                        const bkFilter = this.filters.find(f => f.field === 'booking_id' && f.type === 'eq');
+                        url = ((this.table === 'booking_bills' || this.table === 'bookings') && bkFilter && bkFilter.value)
+                            ? `${base}?booking_id=${encodeURIComponent(bkFilter.value)}`
+                            : base;
+                    }
                     requestBody = this.body;
                 } else if (this.operation === 'delete') {
                     method = 'DELETE';
-                    url = idVal ? `${base}/${idVal}` : base;
+                    if (idVal) {
+                        url = `${base}/${idVal}`;
+                    } else {
+                        const leadFilter = this.filters.find(f => f.field === 'lead_id' && f.type === 'eq');
+                        url = (this.table === 'bookings' && leadFilter && leadFilter.value)
+                            ? `${base}?lead_id=${encodeURIComponent(leadFilter.value)}`
+                            : base;
+                    }
                 }
                 
                 // Call backend API strictly (no insecure direct Supabase REST anon fallback)
@@ -10088,71 +10132,77 @@ body.user-role-staff .admin-only-action {
         let globalLeadHistoryList = [];
         let filteredLeads = [];
 
-        window.fetchUsers = async function() {
-            try {
-                let staffData = null;
+        window.fetchUsers = function() {
+            const run = (async () => {
                 try {
-                    const response = await fetchWithAuth('/api/admin/staff-mapping');
-                    if (response.ok) {
-                        staffData = await response.json();
-                    }
-                } catch (e) {
-                    console.warn('Staff mapping API unreachable, using static fallback map:', e);
-                }
-
-                if (!staffData || !Array.isArray(staffData) || staffData.length === 0) {
-                    staffData = [
-                        { username: 'admin', role: 'admin', uuid_mapping: 'c380f706-58c2-4f0d-a74e-cd3691b62dd5' },
-                        { username: 'seema', role: 'staff', uuid_mapping: '00000000-0000-0000-0000-000000000001' },
-                        { username: 'geetika', role: 'staff', uuid_mapping: '00000000-0000-0000-0000-000000000002' },
-                        { username: 'sneha', role: 'staff', uuid_mapping: '00000000-0000-0000-0000-000000000003' },
-                        { username: 'simran', role: 'staff', uuid_mapping: '00000000-0000-0000-0000-000000000004' },
-                        { username: 'mansi', role: 'staff', uuid_mapping: '00000000-0000-0000-0000-000000000005' }
-                    ];
-                }
-                
-                const uuidToUsername = {};
-                mappedUserIds.clear();
-                staffData.forEach(s => {
-                    if (s.uuid_mapping) {
-                        uuidToUsername[s.uuid_mapping.toLowerCase()] = s.username.charAt(0).toUpperCase() + s.username.slice(1);
-                        mappedUserIds.add(s.uuid_mapping.toLowerCase());
-                    }
-                });
-
-                let usersRes = null;
-                if (currentUserRole === 'admin') {
+                    let staffData = null;
                     try {
-                        usersRes = await supabaseAdmin.from('users_view').select('*');
-                    } catch(e) {}
-                }
-
-                usersList = (usersRes && usersRes.data && usersRes.data.length > 0) ? usersRes.data : staffData.map(s => ({
-                    id: s.uuid_mapping,
-                    email: s.username + '@rudraanshyatra.com'
-                }));
-                
-                let assigneeSelect = document.getElementById('lead-assignee');
-                let bookingAssigneeSelect = document.getElementById('new-booking-assignee');
-                let optionsHtml = '<option value="" style="background:#111827; color: white;">Unassigned</option>';
-                
-                staffData.forEach(s => {
-                    if (s.uuid_mapping) {
-                        const rawName = String(s.username || '');
-                        const uname = escapeHtml(rawName.charAt(0).toUpperCase() + rawName.slice(1));
-                        const safeUuid = escapeHtml(s.uuid_mapping);
-                        usersMap[s.uuid_mapping] = rawName.charAt(0).toUpperCase() + rawName.slice(1);
-                        optionsHtml += `<option value="${safeUuid}" style="background:#111827; color: white;">👤 ${uname}</option>`;
+                        const response = await fetchWithAuth('/api/admin/staff-mapping');
+                        if (response.ok) {
+                            staffData = await response.json();
+                        }
+                    } catch (e) {
+                        console.warn('Staff mapping API unreachable, using static fallback map:', e);
                     }
-                });
-                
-                if (assigneeSelect) assigneeSelect.innerHTML = optionsHtml;
-                if (bookingAssigneeSelect) bookingAssigneeSelect.innerHTML = optionsHtml;
-                
-                if (window.populateAssigneeFilter) window.populateAssigneeFilter();
-            } catch (err) {
-                console.error('Failed to load assignment users:', err);
-            }
+
+                    if (!staffData || !Array.isArray(staffData) || staffData.length === 0) {
+                        staffData = [
+                            { username: 'admin', role: 'admin', uuid_mapping: 'c380f706-58c2-4f0d-a74e-cd3691b62dd5' },
+                            { username: 'seema', role: 'staff', uuid_mapping: '00000000-0000-0000-0000-000000000001' },
+                            { username: 'geetika', role: 'staff', uuid_mapping: '00000000-0000-0000-0000-000000000002' },
+                            { username: 'sneha', role: 'staff', uuid_mapping: '00000000-0000-0000-0000-000000000003' },
+                            { username: 'simran', role: 'staff', uuid_mapping: '00000000-0000-0000-0000-000000000004' },
+                            { username: 'mansi', role: 'staff', uuid_mapping: '00000000-0000-0000-0000-000000000005' }
+                        ];
+                    }
+                    
+                    const uuidToUsername = {};
+                    mappedUserIds.clear();
+                    staffData.forEach(s => {
+                        if (s.uuid_mapping) {
+                            uuidToUsername[s.uuid_mapping.toLowerCase()] = s.username.charAt(0).toUpperCase() + s.username.slice(1);
+                            mappedUserIds.add(s.uuid_mapping.toLowerCase());
+                        }
+                    });
+
+                    let usersRes = null;
+                    if (currentUserRole === 'admin') {
+                        try {
+                            usersRes = await supabaseAdmin.from('users_view').select('*');
+                        } catch(e) {}
+                    }
+
+                    usersList = (usersRes && usersRes.data && usersRes.data.length > 0) ? usersRes.data : staffData.map(s => ({
+                        id: s.uuid_mapping,
+                        email: s.username + '@rudraanshyatra.com'
+                    }));
+                    
+                    let assigneeSelect = document.getElementById('lead-assignee');
+                    let bookingAssigneeSelect = document.getElementById('new-booking-assignee');
+                    let optionsHtml = '<option value="" style="background:#111827; color: white;">Unassigned</option>';
+                    
+                    staffData.forEach(s => {
+                        if (s.uuid_mapping) {
+                            const rawName = String(s.username || '');
+                            const uname = escapeHtml(rawName.charAt(0).toUpperCase() + rawName.slice(1));
+                            const safeUuid = escapeHtml(s.uuid_mapping);
+                            usersMap[s.uuid_mapping] = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+                            optionsHtml += `<option value="${safeUuid}" style="background:#111827; color: white;">👤 ${uname}</option>`;
+                        }
+                    });
+                    
+                    if (assigneeSelect) assigneeSelect.innerHTML = optionsHtml;
+                    if (bookingAssigneeSelect) bookingAssigneeSelect.innerHTML = optionsHtml;
+                    
+                    if (window.populateAssigneeFilter) window.populateAssigneeFilter();
+                } catch (err) {
+                    console.error('Failed to load assignment users:', err);
+                } finally {
+                    window._fetchUsersPromise = null;
+                }
+            })();
+            window._fetchUsersPromise = run;
+            return run;
         };
 
         // Dynamic select badges visual updates
@@ -13351,6 +13401,12 @@ body.user-role-staff .admin-only-action {
         window.fetchCredentials = async function() {
             if (!supabaseAdmin) return;
             try {
+                if ((!usersList || usersList.length === 0) && typeof window.fetchUsers === 'function') {
+                    try {
+                        await (window._fetchUsersPromise || window.fetchUsers());
+                    } catch (e) {}
+                }
+
                 const { data, error } = await supabaseAdmin
                     .from('staff_credentials')
                     .select('*')
@@ -13358,6 +13414,7 @@ body.user-role-staff .admin-only-action {
 
                 if (error) throw error;
                 staffCredentialsList = data || [];
+                window.currentStaffCredentials = staffCredentialsList;
 
                 // Populate staff dropdown for calculator
                 populateStaffSelect();
@@ -13404,7 +13461,8 @@ body.user-role-staff .admin-only-action {
                         mappingOptions += `<option value="${escapeHtml(u.id)}" ${selected} style="background: #ffffff; color: #1e293b;">${escapeHtml(u.email)}</option>`;
                     });
 
-                    const isHashed = (item.passcode || '').startsWith('$2a$') || (item.passcode || '').startsWith('$2b$');
+                    const isHashed = item.is_hashed === true || (item.passcode || '').startsWith('$2a$') || (item.passcode || '').startsWith('$2b$');
+                    const itemRole = String(item.role || 'staff').toLowerCase().trim() === 'admin' ? 'admin' : 'staff';
                     const inputTitle = isHashed ? 'Password is securely hashed (encrypted) for safety. Type a new password here to reset/change it.' : 'Plain text password.';
                     const btnTitle = isHashed ? 'This password is securely hashed and cannot be decrypted. Type a new password here to reset it.' : 'Show/Hide Password';
                     const safeStaffId = escapeHtml(item.id);
@@ -13427,8 +13485,8 @@ body.user-role-staff .admin-only-action {
                             </td>
                             <td data-label="Role" style="padding: 6px 4px;">
                                 <select id="role-select-${safeStaffId}" style="background: #ffffff; border: 1.5px solid var(--color-gold); border-radius: 4px; padding: 5px 4px; color: #1e293b; font-family: var(--font-sans); font-size: 12px; font-weight: 600; width: 100%; min-width: 75px; box-sizing: border-box;">
-                                    <option value="staff" ${item.role === 'staff' ? 'selected' : ''}>STAFF</option>
-                                    <option value="admin" ${item.role === 'admin' ? 'selected' : ''}>ADMIN</option>
+                                    <option value="staff" ${itemRole === 'staff' ? 'selected' : ''}>STAFF</option>
+                                    <option value="admin" ${itemRole === 'admin' ? 'selected' : ''}>ADMIN</option>
                                 </select>
                             </td>
                             <td data-label="UUID Mapping" style="padding: 6px 4px;">
@@ -13458,11 +13516,14 @@ body.user-role-staff .admin-only-action {
                     `;
                 });
                 tbody.innerHTML = html;
+                if (typeof refreshActiveTabStats === 'function') {
+                    refreshActiveTabStats();
+                }
             } catch (err) {
                 console.error(err);
                 const tbody = document.getElementById('passwords-table-body');
                 if (tbody) {
-                    tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; color: red;">Failed to load credentials: ${escapeHtml(err.message)}</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: red;">Failed to load credentials: ${escapeHtml(err.message)}</td></tr>`;
                 }
             }
         };
@@ -13508,6 +13569,10 @@ body.user-role-staff .admin-only-action {
                 showAdminToast('Please fill in all fields.', 'error');
                 return;
             }
+            if (passcode.length < 6) {
+                showAdminToast('Passcode must be at least 6 characters.', 'error');
+                return;
+            }
             
             try {
                 const existing = staffCredentialsList.find(s => s.username === username);
@@ -13518,7 +13583,7 @@ body.user-role-staff .admin-only-action {
                 
                 const { error } = await supabaseAdmin
                     .from('staff_credentials')
-                    .insert([{ username, passcode, role, uuid_mapping, name, phone, email, designation, photo: null }]);
+                    .insert([{ username, passcode, role, uuid_mapping, name: name || null, phone: phone || null, email: email || null, designation: designation || null, photo: null }]);
                     
                 if (error) throw error;
                 

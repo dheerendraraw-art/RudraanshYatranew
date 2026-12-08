@@ -2544,6 +2544,47 @@ const ALLOWED_BOOKING_STAFF_FIELDS = [
     'name', 'package_name', 'destination', 'travel_date', 'travelers', 'message'
 ];
 
+const OPTIONAL_BOOKING_SCHEMA_COLS = ['pickup_point', 'destination', 'yatra_status', 'completed_at'];
+
+function hasMissingBookingSchemaColumn(error) {
+    const msg = String((error && error.message) || '');
+    return OPTIONAL_BOOKING_SCHEMA_COLS.some(col => msg.includes(col));
+}
+
+function buildSchemaSafeBookingRecord(record, existingMessage, error) {
+    const msg = String((error && error.message) || '');
+    const copy = { ...record };
+    let messageText = copy.message !== undefined ? String(copy.message || '') : String(existingMessage || '');
+
+    const pickup = copy.pickup_point;
+    const yatraStatus = copy.yatra_status;
+    const completedAt = copy.completed_at;
+
+    // Strip non-standard optional columns so retry doesn't cascade-fail on the next missing column
+    delete copy.pickup_point;
+    delete copy.yatra_status;
+    delete copy.completed_at;
+    if (msg.includes('destination')) {
+        delete copy.destination;
+    }
+
+    if (pickup) {
+        messageText = messageText.replace(/\[Pickup:\s*[^\]]+\]\n?/gi, '').trim();
+        messageText = messageText ? `[Pickup: ${pickup}]\n${messageText}` : `[Pickup: ${pickup}]`;
+    }
+    if (yatraStatus) {
+        const compPart = completedAt ? ` | CompletedAt: ${completedAt}` : '';
+        const statusTag = `[YatraStatus: ${yatraStatus}${compPart}]`;
+        messageText = messageText.replace(/\[YatraStatus:\s*[^\]]+\]\n?/gi, '').trim();
+        messageText = messageText ? `${statusTag}\n${messageText}` : statusTag;
+    }
+
+    if (pickup || yatraStatus || copy.message !== undefined) {
+        copy.message = messageText.trim();
+    }
+    return copy;
+}
+
 app.post('/api/admin/bookings', authenticateToken, requireAdmin, async (req, res) => {
     try {
         const rawItems = Array.isArray(req.body) ? req.body : [req.body];
@@ -2553,23 +2594,9 @@ app.post('/api/admin/bookings', authenticateToken, requireAdmin, async (req, res
         }
         const { error } = await supabase.from('bookings').insert(items);
 
-        if (error && error.message && (error.message.includes('pickup_point') || error.message.includes('destination'))) {
+        if (error && hasMissingBookingSchemaColumn(error)) {
             console.warn('[Bookings POST] Schema cache error detected, applying fallback:', error.message);
-            const safeItems = items.map(item => {
-                const copy = { ...item };
-                const pickup = copy.pickup_point;
-                if (error.message.includes('pickup_point')) {
-                    delete copy.pickup_point;
-                    if (pickup) {
-                        const cleanMsg = (copy.message || '').replace(/\[Pickup:\s*[^\]]+\]\n?/gi, '').trim();
-                        copy.message = `[Pickup: ${pickup}]\n${cleanMsg}`.trim();
-                    }
-                }
-                if (error.message.includes('destination')) {
-                    delete copy.destination;
-                }
-                return copy;
-            });
+            const safeItems = items.map(item => buildSchemaSafeBookingRecord(item, '', error));
             const { error: retryErr } = await supabase.from('bookings').insert(safeItems);
             if (retryErr) throw retryErr;
             return res.status(201).json({ success: true, fallback: true });
@@ -2583,16 +2610,22 @@ app.post('/api/admin/bookings', authenticateToken, requireAdmin, async (req, res
     }
 });
 
-app.put('/api/admin/bookings/:id', authenticateToken, async (req, res) => {
+async function handleBookingUpdate(req, res, targetFilter) {
     try {
-        const { data: existingBooking, error: fetchErr } = await supabase
-            .from('bookings')
-            .select('id, booking_id, assigned_to, user_id')
-            .eq('id', req.params.id)
-            .maybeSingle();
+        let lookupQuery = supabase.from('bookings').select('id, booking_id, assigned_to, user_id, message');
+        if (targetFilter.id) {
+            lookupQuery = lookupQuery.eq('id', targetFilter.id);
+        } else if (targetFilter.booking_id) {
+            lookupQuery = lookupQuery.eq('booking_id', targetFilter.booking_id);
+        } else {
+            return res.status(400).json({ error: 'Booking identifier required' });
+        }
+        const { data: existingBooking, error: fetchErr } = await lookupQuery.maybeSingle();
         if (fetchErr) throw fetchErr;
         if (!existingBooking) {
-            return res.status(404).json({ error: 'Booking not found' });
+            return targetFilter.id
+                ? res.status(404).json({ error: 'Booking not found' })
+                : res.json({ success: true, updated: 0 });
         }
 
         const isAdmin = req.user.role === 'admin';
@@ -2611,54 +2644,18 @@ app.put('/api/admin/bookings/:id', authenticateToken, async (req, res) => {
             return res.status(400).json({ error: 'No updatable fields provided.' });
         }
 
-        const { error } = await supabase.from('bookings').update(payload).eq('id', req.params.id);
+        let usedFallback = false;
+        const { error } = await supabase.from('bookings').update(payload).eq('id', existingBooking.id);
 
-        // If pickup_point or destination column does not exist in Supabase bookings table
-        if (error && error.message && (error.message.includes('pickup_point') || error.message.includes('destination'))) {
+        if (error && hasMissingBookingSchemaColumn(error)) {
             console.warn('[Bookings PUT] Schema cache error detected, applying fallback:', error.message);
-            const safePayload = { ...payload };
-            const pickup = safePayload.pickup_point;
-
-            if (error.message.includes('pickup_point')) {
-                delete safePayload.pickup_point;
-                if (pickup) {
-                    const cleanMsg = (safePayload.message || '').replace(/\[Pickup:\s*[^\]]+\]\n?/gi, '').trim();
-                    safePayload.message = `[Pickup: ${pickup}]\n${cleanMsg}`.trim();
-                }
-            }
-            if (error.message.includes('destination')) {
-                delete safePayload.destination;
-            }
-
-            const { error: retryErr } = await supabase.from('bookings').update(safePayload).eq('id', req.params.id);
+            const safePayload = buildSchemaSafeBookingRecord(payload, existingBooking.message, error);
+            const { error: retryErr } = await supabase.from('bookings').update(safePayload).eq('id', existingBooking.id);
             if (retryErr) throw retryErr;
-
-            if (isAdmin && payload.yatra_status === 'Yatra Completed' && existingBooking.booking_id) {
-                await syncBillToFullyPaid(existingBooking.booking_id);
-            } else if (isAdmin && payload.yatra_status === 'Cancelled' && existingBooking.booking_id) {
-                await syncBillToCancelled(existingBooking.booking_id);
-            }
-
-            // Sync date, travelers, pickup point to linked invoice in booking_bills
-            try {
-                const bId = existingBooking.booking_id;
-                if (bId) {
-                    const billSync = {};
-                    if (payload.travel_date) billSync.tour_start_date = payload.travel_date;
-                    if (payload.travelers) billSync.group_size = parseInt(payload.travelers, 10) || 1;
-                    if (isAdmin && payload.pickup_point) billSync.pickup_point = payload.pickup_point;
-                    if (Object.keys(billSync).length > 0) {
-                        await supabase.from('booking_bills').update(billSync).eq('booking_id', bId);
-                    }
-                }
-            } catch (syncErr) {
-                console.warn('[Sync Booking -> Bill Warning]:', syncErr.message);
-            }
-
-            return res.json({ success: true, fallback: true });
+            usedFallback = true;
+        } else if (error) {
+            throw error;
         }
-
-        if (error) throw error;
 
         if (isAdmin && payload.yatra_status === 'Yatra Completed' && existingBooking.booking_id) {
             await syncBillToFullyPaid(existingBooking.booking_id);
@@ -2682,10 +2679,47 @@ app.put('/api/admin/bookings/:id', authenticateToken, async (req, res) => {
             console.warn('[Sync Booking -> Bill Warning]:', syncErr.message);
         }
 
-        res.json({ success: true });
+        res.json({ success: true, ...(usedFallback ? { fallback: true } : {}) });
     } catch (err) {
         console.error('[Bookings PUT Error]:', err);
         res.status(500).json({ error: 'Failed to update booking.' });
+    }
+}
+
+app.put('/api/admin/bookings', authenticateToken, async (req, res) => {
+    const bookingId = req.query.booking_id || (req.body && req.body.booking_id);
+    if (!bookingId) {
+        return res.status(400).json({ error: 'booking_id query parameter is required.' });
+    }
+    return handleBookingUpdate(req, res, { booking_id: String(bookingId).trim() });
+});
+
+app.put('/api/admin/bookings/:id', authenticateToken, async (req, res) => {
+    return handleBookingUpdate(req, res, { id: req.params.id });
+});
+
+app.delete('/api/admin/bookings', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+        const leadId = req.query.lead_id ? String(req.query.lead_id).trim() : '';
+        if (!leadId) {
+            return res.status(400).json({ error: 'lead_id query parameter is required.' });
+        }
+        const { data: matchingRows, error: findErr } = await supabase
+            .from('bookings')
+            .select('id, booking_id')
+            .eq('lead_id', leadId);
+        if (findErr) throw findErr;
+        for (const row of (matchingRows || [])) {
+            if (row.booking_id) {
+                await syncBillToCancelled(row.booking_id);
+            }
+        }
+        const { error } = await supabase.from('bookings').delete().eq('lead_id', leadId);
+        if (error) throw error;
+        res.json({ success: true, deleted: (matchingRows || []).length });
+    } catch (err) {
+        console.error('[Bookings DELETE by lead_id Error]:', err);
+        res.status(500).json({ error: 'Failed to delete bookings for lead.' });
     }
 });
 
@@ -3020,7 +3054,7 @@ app.get('/api/analytics/monthly-incentives', authenticateToken, async (req, res)
 // ───────────────────────────────────────────────────────────────────────────
 
 // Lead History Log Endpoints
-const ALLOWED_LEAD_HISTORY_FIELDS = ['lead_id', 'action', 'activity_type', 'description', 'notes', 'created_by'];
+const ALLOWED_LEAD_HISTORY_FIELDS = ['lead_id', 'action'];
 const ALLOWED_LEAD_ADMIN_FIELDS = [
     'name', 'phone', 'email', 'destination', 'source', 'status', 'final_status',
     'assigned_to', 'remarks', 'notes', 'follow_up_1', 'follow_up_2', 'travel_date',
@@ -3094,15 +3128,24 @@ app.get('/api/admin/leads-history', authenticateToken, async (req, res) => {
 app.post('/api/admin/leads-history', authenticateToken, async (req, res) => {
     try {
         const rawEntries = Array.isArray(req.body) ? req.body : [req.body];
+        const actor = req.user.username || 'staff';
         const entries = rawEntries
             .map(entry => {
+                if (!entry || typeof entry !== 'object') return null;
                 const clean = pickFields(entry, ALLOWED_LEAD_HISTORY_FIELDS);
-                clean.created_by = req.user.username || 'staff';
+                const rawAction = String(clean.action || '').trim();
+                const actType = String(entry.activity_type || '').trim();
+                const descText = String(entry.description || entry.notes || '').trim();
+                let actionText = rawAction || (actType && descText ? `${actType}: ${descText}` : (descText || actType));
+                if (actionText && !/\bby\s+\S+/i.test(actionText)) {
+                    actionText = `${actionText} by ${actor}`;
+                }
+                clean.action = actionText;
                 return clean;
             })
-            .filter(e => e.lead_id);
+            .filter(e => e && e.lead_id && e.action);
         if (entries.length === 0) {
-            return res.status(400).json({ error: 'lead_id is required.' });
+            return res.status(400).json({ error: 'lead_id and action are required.' });
         }
 
         if (req.user.role !== 'admin') {
@@ -3817,13 +3860,17 @@ const ALLOWED_CREDENTIAL_SELF_FIELDS = ['passcode', 'name', 'phone', 'email', 'p
 
 app.get('/api/admin/credentials', authenticateToken, requireAdmin, async (req, res) => {
     try {
+        if (!supabase) {
+            return res.status(500).json({ error: 'Database service unavailable' });
+        }
         const { data, error } = await supabase
             .from('staff_credentials')
-            .select('id, username, role, uuid_mapping, name, phone, email, designation, photo, created_at')
+            .select('id, username, role, uuid_mapping, name, phone, email, designation, photo')
             .order('username', { ascending: true });
         if (error) throw error;
         const safeRows = (data || []).map(row => ({
             ...row,
+            role: String(row.role || 'staff').toLowerCase().trim() === 'admin' ? 'admin' : 'staff',
             passcode: '********',
             is_hashed: true
         }));
@@ -3836,7 +3883,11 @@ app.get('/api/admin/credentials', authenticateToken, requireAdmin, async (req, r
 
 app.post('/api/admin/credentials', authenticateToken, requireAdmin, async (req, res) => {
     try {
-        const credentialData = pickFields(req.body, ALLOWED_CREDENTIAL_ADMIN_FIELDS);
+        if (!supabase) {
+            return res.status(500).json({ error: 'Database service unavailable' });
+        }
+        const rawPayload = Array.isArray(req.body) ? req.body[0] : req.body;
+        const credentialData = pickFields(rawPayload, ALLOWED_CREDENTIAL_ADMIN_FIELDS);
         if (!credentialData.username || !credentialData.passcode) {
             return res.status(400).json({ error: 'Username and passcode are required.' });
         }
@@ -3845,7 +3896,10 @@ app.post('/api/admin/credentials', authenticateToken, requireAdmin, async (req, 
             return res.status(400).json({ error: 'Passcode must be at least 6 characters.' });
         }
         credentialData.username = String(credentialData.username).trim().toLowerCase().slice(0, 64);
-        credentialData.role = credentialData.role === 'admin' ? 'admin' : 'staff';
+        credentialData.role = String(credentialData.role || 'staff').toLowerCase().trim() === 'admin' ? 'admin' : 'staff';
+        if (credentialData.uuid_mapping === '') {
+            credentialData.uuid_mapping = null;
+        }
         credentialData.passcode = await bcrypt.hash(cleanPass, 12);
 
         const { error } = await supabase.from('staff_credentials').insert([credentialData]);
@@ -3853,12 +3907,18 @@ app.post('/api/admin/credentials', authenticateToken, requireAdmin, async (req, 
         res.status(201).json({ success: true });
     } catch (err) {
         console.error('[POST /api/admin/credentials Error]:', err);
+        if (err && (err.code === '23505' || String(err.message || '').toLowerCase().includes('duplicate'))) {
+            return res.status(409).json({ error: 'Username already exists.' });
+        }
         res.status(500).json({ error: 'Failed to create credential.' });
     }
 });
 
 app.put('/api/admin/credentials/:id', authenticateToken, async (req, res) => {
     try {
+        if (!supabase) {
+            return res.status(500).json({ error: 'Database service unavailable' });
+        }
         const isSelf = String(req.user.id) === String(req.params.id);
         const isAdmin = req.user.role === 'admin';
         if (!isSelf && !isAdmin) {
@@ -3871,10 +3931,13 @@ app.put('/api/admin/credentials/:id', authenticateToken, async (req, res) => {
         );
 
         if (isAdmin && updates.role !== undefined) {
-            updates.role = updates.role === 'admin' ? 'admin' : 'staff';
+            updates.role = String(updates.role || 'staff').toLowerCase().trim() === 'admin' ? 'admin' : 'staff';
         }
         if (isAdmin && updates.username !== undefined) {
             updates.username = String(updates.username).trim().toLowerCase().slice(0, 64);
+        }
+        if (updates.uuid_mapping === '') {
+            updates.uuid_mapping = null;
         }
 
         if (updates.passcode === '********' || !updates.passcode) {
@@ -3897,12 +3960,18 @@ app.put('/api/admin/credentials/:id', authenticateToken, async (req, res) => {
         res.json({ success: true });
     } catch (err) {
         console.error('[PUT /api/admin/credentials Error]:', err);
+        if (err && (err.code === '23505' || String(err.message || '').toLowerCase().includes('duplicate'))) {
+            return res.status(409).json({ error: 'Username already exists.' });
+        }
         res.status(500).json({ error: 'Failed to update credential.' });
     }
 });
 
 app.delete('/api/admin/credentials/:id', authenticateToken, requireAdmin, async (req, res) => {
     try {
+        if (!supabase) {
+            return res.status(500).json({ error: 'Database service unavailable' });
+        }
         if (String(req.user.id) === String(req.params.id)) {
             return res.status(400).json({ error: 'You cannot delete your own active administrator account.' });
         }
@@ -4006,6 +4075,24 @@ app.get('/api/billing', authenticateToken, requireAdmin, async (req, res) => {
     }
 });
 
+async function syncBookingFieldsFromBill(bookingId, bkSync) {
+    if (!supabase || !bookingId || !bkSync || Object.keys(bkSync).length === 0) return;
+    try {
+        const { error } = await supabase.from('bookings').update(bkSync).eq('booking_id', bookingId);
+        if (error && hasMissingBookingSchemaColumn(error)) {
+            const { data: curRow } = await supabase.from('bookings').select('id, message').eq('booking_id', bookingId).maybeSingle();
+            if (curRow) {
+                const safeSync = buildSchemaSafeBookingRecord(bkSync, curRow.message, error);
+                if (Object.keys(safeSync).length > 0) {
+                    await supabase.from('bookings').update(safeSync).eq('id', curRow.id);
+                }
+            }
+        }
+    } catch (e) {
+        console.warn('[Sync Bill -> Booking Warning]:', e.message);
+    }
+}
+
 // 2. Create a new billing record (Admin Only)
 app.post('/api/billing', authenticateToken, requireAdmin, async (req, res) => {
     try {
@@ -4051,17 +4138,11 @@ app.post('/api/billing', authenticateToken, requireAdmin, async (req, res) => {
             // Sync date, travelers, pickup point to bookings table
             for (const b of sanitizedBills) {
                 if (b.booking_id) {
-                    try {
-                        const bkSync = {};
-                        if (b.tour_start_date) bkSync.travel_date = b.tour_start_date;
-                        if (b.group_size) bkSync.travelers = String(b.group_size);
-                        if (b.pickup_point) bkSync.pickup_point = b.pickup_point;
-                        if (Object.keys(bkSync).length > 0) {
-                            await supabase.from('bookings').update(bkSync).eq('booking_id', b.booking_id);
-                        }
-                    } catch (e) {
-                        console.warn('[Sync Bill -> Booking Warning]:', e.message);
-                    }
+                    const bkSync = {};
+                    if (b.tour_start_date) bkSync.travel_date = b.tour_start_date;
+                    if (b.group_size) bkSync.travelers = String(b.group_size);
+                    if (b.pickup_point) bkSync.pickup_point = b.pickup_point;
+                    await syncBookingFieldsFromBill(b.booking_id, bkSync);
                 }
             }
 
@@ -4130,17 +4211,11 @@ app.post('/api/billing', authenticateToken, requireAdmin, async (req, res) => {
 
         // Sync tour date, group size, pickup to bookings table
         if (bookingId) {
-            try {
-                const bkSync = {};
-                if (customerDetails.tourStartDate) bkSync.travel_date = customerDetails.tourStartDate;
-                if (customerDetails.groupSize) bkSync.travelers = String(customerDetails.groupSize);
-                if (customerDetails.pickupPoint) bkSync.pickup_point = customerDetails.pickupPoint;
-                if (Object.keys(bkSync).length > 0) {
-                    await supabase.from('bookings').update(bkSync).eq('booking_id', bookingId);
-                }
-            } catch (bkSyncErr) {
-                console.warn('[Sync Bill -> Booking Error]:', bkSyncErr.message);
-            }
+            const bkSync = {};
+            if (customerDetails.tourStartDate) bkSync.travel_date = customerDetails.tourStartDate;
+            if (customerDetails.groupSize) bkSync.travelers = String(customerDetails.groupSize);
+            if (customerDetails.pickupPoint) bkSync.pickup_point = customerDetails.pickupPoint;
+            await syncBookingFieldsFromBill(bookingId, bkSync);
         }
 
         res.status(201).json(data);
@@ -4148,6 +4223,90 @@ app.post('/api/billing', authenticateToken, requireAdmin, async (req, res) => {
         console.error('API POST Billing Error:', err);
         res.status(500).json({ error: 'Failed to create billing record.' });
     }
+});
+
+// 2b. Update an existing billing record by id or booking_id (Admin Only)
+async function handleBillingUpdate(req, res, targetFilter) {
+    try {
+        if (!supabase) {
+            return res.status(500).json({ error: 'Database service unavailable' });
+        }
+        const rawBody = Array.isArray(req.body) ? req.body[0] : req.body;
+        const updates = pickFields(rawBody, ALLOWED_BILL_FIELDS);
+        if (Object.keys(updates).length === 0) {
+            return res.status(400).json({ error: 'No valid billing fields provided.' });
+        }
+
+        if (updates.total_package_amount !== undefined) {
+            const gross = parseFloat(updates.total_package_amount);
+            if (isNaN(gross) || gross <= 0) {
+                return res.status(400).json({ error: 'Invalid total_package_amount value.' });
+            }
+            updates.total_package_amount = gross;
+        }
+        if (updates.discount !== undefined) {
+            const disc = parseFloat(updates.discount || 0);
+            if (isNaN(disc) || disc < 0) {
+                return res.status(400).json({ error: 'Invalid discount value.' });
+            }
+            updates.discount = disc;
+        }
+        if (updates.group_size !== undefined) {
+            const gs = parseInt(updates.group_size, 10);
+            if (!isNaN(gs) && gs > 0) updates.group_size = gs;
+        }
+        if (updates.balance_remaining !== undefined) {
+            const bal = parseFloat(updates.balance_remaining);
+            if (isNaN(bal) || bal < 0) {
+                return res.status(400).json({ error: 'Invalid balance_remaining value.' });
+            }
+            updates.balance_remaining = bal;
+        }
+
+        let lookup = supabase.from('booking_bills').select('*');
+        if (targetFilter.id) {
+            lookup = lookup.eq('id', targetFilter.id);
+        } else if (targetFilter.booking_id) {
+            lookup = lookup.eq('booking_id', targetFilter.booking_id);
+        } else {
+            return res.status(400).json({ error: 'Billing identifier required.' });
+        }
+
+        const { data: existingRows, error: fetchErr } = await lookup;
+        if (fetchErr) throw fetchErr;
+        if (!existingRows || existingRows.length === 0) {
+            return targetFilter.id
+                ? res.status(404).json({ error: 'Billing record not found' })
+                : res.json([]);
+        }
+
+        let updateQuery = supabase.from('booking_bills').update(updates);
+        if (targetFilter.id) {
+            updateQuery = updateQuery.eq('id', targetFilter.id);
+        } else {
+            updateQuery = updateQuery.eq('booking_id', targetFilter.booking_id);
+        }
+
+        const { data: updatedRows, error: updErr } = await updateQuery.select();
+        if (updErr) throw updErr;
+
+        res.json(targetFilter.id ? (updatedRows && updatedRows[0]) || null : (updatedRows || []));
+    } catch (err) {
+        console.error('API PUT Billing Error:', err);
+        res.status(500).json({ error: 'Failed to update billing record.' });
+    }
+}
+
+app.put('/api/billing', authenticateToken, requireAdmin, async (req, res) => {
+    const bookingId = req.query.booking_id || (req.body && req.body.booking_id);
+    if (!bookingId) {
+        return res.status(400).json({ error: 'booking_id query parameter is required.' });
+    }
+    return handleBillingUpdate(req, res, { booking_id: String(bookingId).trim() });
+});
+
+app.put('/api/billing/:id', authenticateToken, requireAdmin, async (req, res) => {
+    return handleBillingUpdate(req, res, { id: req.params.id });
 });
 
 // 3. Log a new payment transaction on an existing bill (Admin Only)
