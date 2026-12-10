@@ -1,0 +1,45 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "version": "1.0.0",
+  "protocolVersion": "2025-06-18",
+  "name": "com.rudraanshyatra/yatra-mcp",
+  "title": "Rudraansh Yatra Himalayan Expedition & Pilgrimage MCP Server",
+  "description": "Read-only Model Context Protocol server for Rudraansh Yatra providing verified package pricing, altitudes, distances, group discounts, Inner Line Permit (ILP) rules, and refund policies across the Kumaon Himalayas.",
+  "websiteUrl": "https://rudraanshyatra.com",
+  "documentationUrl": "https://rudraanshyatra.com/llms.txt",
+  "serverInfo": {
+    "name": "rudraanshyatra-yatra-mcp",
+    "title": "Rudraansh Yatra MCP Server",
+    "version": "1.0.0"
+  },
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://rudraanshyatra.com/mcp"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://rudraanshyatra.com/mcp",
+      "supportedProtocolVersions": [
+        "2025-06-18",
+        "2025-03-26",
+        "2024-11-05"
+      ]
+    }
+  ],
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "resources": {
+      "subscribe": false,
+      "listChanged": false
+    },
+    "prompts": {
+      "listChanged": false
+    }
+  },
+  "authentication": {
+    "required": false
+  }
+}

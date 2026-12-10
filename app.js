@@ -1818,4 +1818,214 @@ function initializeDiscountPopup() {
             });
         }
     };
+
+    // WebMCP (W3C / Chrome navigator.modelContext) tool registration for in-browser AI agents
+    (function setupWebMcpTools() {
+        var cachedTreksData = null;
+
+        async function getTreksCatalog() {
+            if (cachedTreksData) return cachedTreksData;
+            var response = await fetch('/data/treks.json', { headers: { Accept: 'application/json' } });
+            if (!response.ok) {
+                throw new Error('Failed to load /data/treks.json (HTTP ' + response.status + ')');
+            }
+            cachedTreksData = await response.json();
+            return cachedTreksData;
+        }
+
+        function computeDiscountPercent(groupSize) {
+            var n = Number(groupSize) || 1;
+            if (n >= 8) return 10;
+            if (n >= 5) return 5;
+            if (n >= 3) return 3;
+            return 0;
+        }
+
+        function findCatalogPackage(data, query) {
+            var packages = (data && data.packages) || {};
+            if (!query || typeof query !== 'string') return null;
+            var norm = query.trim().toLowerCase().replace(/^\/+/, '');
+            if (packages[norm]) return packages[norm];
+            var values = Object.values(packages);
+            for (var i = 0; i < values.length; i += 1) {
+                var slug = String(values[i].slug || '').toLowerCase().replace(/^\/+/, '');
+                if (slug === norm || values[i].name.toLowerCase() === norm) return values[i];
+            }
+            for (var j = 0; j < values.length; j += 1) {
+                var hay = (values[j].id + ' ' + values[j].slug + ' ' + values[j].name).toLowerCase();
+                if (hay.indexOf(norm) !== -1) return values[j];
+            }
+            return null;
+        }
+
+        function wrapToolResult(payload) {
+            return {
+                content: [{ type: 'text', text: JSON.stringify(payload, null, 2) }],
+                structuredContent: payload
+            };
+        }
+
+        function registerToolsNow() {
+            if (window.__ryWebMcpRegistered) return true;
+            var mc =
+                (typeof navigator !== 'undefined' && navigator.modelContext) ||
+                (typeof document !== 'undefined' && document.modelContext);
+            if (!mc || typeof mc.registerTool !== 'function') return false;
+
+            var tools = [
+                {
+                    name: 'list_yatra_packages',
+                    description: 'List verified Kumaon Himalaya pilgrimage and trek packages operated by Rudraansh Yatra with INR pricing, durations, start hubs, altitudes, seasons, and permit requirements.',
+                    inputSchema: {
+                        type: 'object',
+                        properties: {
+                            search: {
+                                type: 'string',
+                                description: 'Optional destination keyword or slug (e.g. adi-kailash, darma, khaliya, panchachuli, patal).'
+                            },
+                            startPoint: {
+                                type: 'string',
+                                description: 'Optional departure hub key (e.g. pithoragarh, kathgodam, delhi_ncr).'
+                            }
+                        },
+                        additionalProperties: false
+                    },
+                    annotations: { readOnlyHint: true },
+                    execute: async function (args) {
+                        var input = args && typeof args === 'object' ? args : {};
+                        var catalog = await getTreksCatalog();
+                        var search = typeof input.search === 'string' ? input.search.trim().toLowerCase() : '';
+                        var hub = typeof input.startPoint === 'string' ? input.startPoint.trim().toLowerCase() : '';
+                        var items = Object.values(catalog.packages || {}).filter(function (pkg) {
+                            if (search) {
+                                var hay = (pkg.id + ' ' + pkg.name + ' ' + pkg.slug).toLowerCase();
+                                if (hay.indexOf(search) === -1) return false;
+                            }
+                            if (hub) {
+                                var keys = Object.keys(pkg.pricesByStartPoint || {});
+                                return keys.some(function (k) { return k.toLowerCase().indexOf(hub) !== -1; });
+                            }
+                            return true;
+                        });
+                        return wrapToolResult({ ok: true, count: items.length, packages: items });
+                    }
+                },
+                {
+                    name: 'get_ilp_requirements',
+                    description: 'Get Inner Line Permit (ILP) rules, issuing authority, best travel season, and document checklist for a Rudraansh Yatra expedition.',
+                    inputSchema: {
+                        type: 'object',
+                        properties: {
+                            packageQuery: {
+                                type: 'string',
+                                description: 'Package ID, slug, or destination name (e.g. adi-kailash-pithoragarh, darma-valley, khaliya-top).'
+                            }
+                        },
+                        required: ['packageQuery'],
+                        additionalProperties: false
+                    },
+                    annotations: { readOnlyHint: true },
+                    execute: async function (args) {
+                        var input = args && typeof args === 'object' ? args : {};
+                        var catalog = await getTreksCatalog();
+                        var pkg = findCatalogPackage(catalog, input.packageQuery);
+                        if (!pkg) {
+                            return wrapToolResult({
+                                ok: false,
+                                error: 'Package not found.',
+                                availableIds: Object.keys(catalog.packages || {})
+                            });
+                        }
+                        var permitStr = String(pkg.permitRequired || '');
+                        var needsIlp = permitStr.toLowerCase().indexOf('ilp') !== -1 &&
+                            permitStr.toLowerCase().indexOf('none') !== 0;
+                        return wrapToolResult({
+                            ok: true,
+                            packageId: pkg.id,
+                            packageName: pkg.name,
+                            requiresInnerLinePermit: needsIlp,
+                            permitRequired: pkg.permitRequired,
+                            season: pkg.season || {}
+                        });
+                    }
+                },
+                {
+                    name: 'calculate_group_quote',
+                    description: 'Calculate estimated per-person and total INR trip cost for a Rudraansh Yatra package using verified base pricing and group discounts (3-4 pax: 3%, 5-7 pax: 5%, 8+ pax: 10%).',
+                    inputSchema: {
+                        type: 'object',
+                        properties: {
+                            packageQuery: {
+                                type: 'string',
+                                description: 'Package ID, slug, or name.'
+                            },
+                            startPoint: {
+                                type: 'string',
+                                description: 'Optional start hub (pithoragarh, kathgodam, delhi_ncr, delhi_dehradun).'
+                            },
+                            groupSize: {
+                                type: 'integer',
+                                minimum: 1,
+                                maximum: 50,
+                                description: 'Number of travellers.'
+                            }
+                        },
+                        required: ['packageQuery', 'groupSize'],
+                        additionalProperties: false
+                    },
+                    annotations: { readOnlyHint: true },
+                    execute: async function (args) {
+                        var input = args && typeof args === 'object' ? args : {};
+                        var catalog = await getTreksCatalog();
+                        var pkg = findCatalogPackage(catalog, input.packageQuery);
+                        if (!pkg) {
+                            return wrapToolResult({ ok: false, error: 'Package not found.' });
+                        }
+                        var prices = pkg.pricesByStartPoint || {};
+                        var hubs = Object.keys(prices);
+                        var reqHub = typeof input.startPoint === 'string' ? input.startPoint.trim().toLowerCase() : '';
+                        var chosenHub =
+                            hubs.find(function (k) { return k.toLowerCase() === reqHub; }) ||
+                            hubs.find(function (k) { return reqHub && k.toLowerCase().indexOf(reqHub) !== -1; }) ||
+                            hubs[0];
+                        var info = prices[chosenHub];
+                        if (!info) {
+                            return wrapToolResult({ ok: false, error: 'No tariff configured for this start point.' });
+                        }
+                        var groupSize = Math.max(1, Math.min(50, Math.round(Number(input.groupSize) || 1)));
+                        var discountPct = computeDiscountPercent(groupSize);
+                        var baseInr = Number(info.priceInr);
+                        var finalPerPersonInr = Math.round(baseInr * (1 - discountPct / 100));
+                        return wrapToolResult({
+                            ok: true,
+                            packageId: pkg.id,
+                            packageName: pkg.name,
+                            startPoint: chosenHub,
+                            durationLabel: info.label,
+                            groupSize: groupSize,
+                            basePricePerPersonInr: baseInr,
+                            groupDiscountPercent: discountPct,
+                            estimatedPerPersonInr: finalPerPersonInr,
+                            estimatedTotalInr: finalPerPersonInr * groupSize,
+                            currency: 'INR'
+                        });
+                    }
+                }
+            ];
+
+            tools.forEach(function (tool) {
+                try {
+                    Promise.resolve(mc.registerTool(tool)).catch(function () {});
+                } catch (e) {
+                    // Ignore registration errors on partial browser implementations
+                }
+            });
+            window.__ryWebMcpRegistered = true;
+            return true;
+        }
+
+        if (!registerToolsNow() && typeof document !== 'undefined') {
+            document.addEventListener('DOMContentLoaded', registerToolsNow, { once: true });
+        }
+    })();
 })();

@@ -14,6 +14,7 @@
           "favicon.ico",
           "data/**",
           "assets/**",
+          ".well-known/**",
           "blog/**",
           "blog-enhancers.js"
         ]
@@ -86,6 +87,21 @@
     },
     {
       "src": "/api/(.*)",
+      "dest": "/server.js",
+      "headers": {
+        "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0"
+      }
+    },
+    {
+      "src": "/.well-known/mcp/server-card.json",
+      "dest": "/server.js",
+      "headers": {
+        "Cache-Control": "public, max-age=300, stale-while-revalidate=60",
+        "Access-Control-Allow-Origin": "*"
+      }
+    },
+    {
+      "src": "/mcp",
       "dest": "/server.js",
       "headers": {
         "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0"

@@ -40,6 +40,15 @@ const compression = require('compression');
 const rateLimit = require('express-rate-limit');
 const { getBlogEnhancement } = require('./blog-enhancers');
 const { computeLatestContentTimestamp } = require('./lib/metadata-sync');
+const {
+    LINK_HEADER_VALUE,
+    acceptsMarkdown,
+    loadTreksData,
+    getServerCard,
+    getHomepageMarkdown,
+    handleMcpRequest,
+    setMcpCorsHeaders
+} = require('./lib/agent-ready');
 
 // Rate limiter for admin login — max 10 failed attempts per IP per 15 minutes
 const adminLoginLimiter = rateLimit({
@@ -717,11 +726,40 @@ function applySharedLayout(html, activeRoute) {
     return out;
 }
 
+app.get('/.well-known/mcp/server-card.json', (req, res) => {
+    setMcpCorsHeaders(res);
+    res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=60');
+    res.type('application/json; charset=utf-8').json(getServerCard());
+});
+
+app.all('/mcp', express.json({ limit: '1mb' }), (req, res) => {
+    return handleMcpRequest(req, res, __dirname);
+});
+
+app.get('/index.md', (req, res) => {
+    try {
+        const treksData = loadTreksData(__dirname);
+        res.setHeader('Link', LINK_HEADER_VALUE);
+        res.vary('Accept');
+        res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=59');
+        return res.type('text/markdown; charset=utf-8').send(getHomepageMarkdown(treksData));
+    } catch (err) {
+        console.error('Homepage Markdown Error:', err);
+        return res.status(500).type('text/plain').send('Error generating Markdown representation.');
+    }
+});
+
 // 1. SSR Route for Homepage (/)
 app.get('/', async (req, res) => {
+    res.setHeader('Link', LINK_HEADER_VALUE);
+    res.vary('Accept');
     try {
         // Set Vercel Edge CDN Revalidation Header (revalidate: 60 seconds)
         res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=59');
+        if (acceptsMarkdown(req)) {
+            const treksData = loadTreksData(__dirname);
+            return res.type('text/markdown; charset=utf-8').send(getHomepageMarkdown(treksData));
+        }
 
         let dbBlogs = [];
         if (supabase) {
@@ -6172,14 +6210,14 @@ app.use((req, res, next) => {
 
     if (
         normalized.includes('..') ||
-        /\/\.[^/]/.test(lower) ||
+        (/\/\.[^/]/.test(lower) && !lower.startsWith('/.well-known/')) ||
         /^\/(node_modules|scripts|components|tmp|invoices|public)(\/|$)/.test(lower) ||
         lower === '/server.js' ||
         lower === '/package.json' ||
         lower === '/package-lock.json' ||
         lower === '/vercel.json' ||
         lower === '/reminders.json' ||
-        (lower.endsWith('.json') && lower !== '/manifest.json' && lower !== '/data/treks.json') ||
+        (lower.endsWith('.json') && lower !== '/manifest.json' && lower !== '/data/treks.json' && lower !== '/.well-known/mcp/server-card.json') ||
         /\.(ps1|md|sh|log|env|bak|sql)$/i.test(lower)
     ) {
         return res.status(404).send('Not Found');
@@ -6325,6 +6363,21 @@ function syncStaticFiles() {
         }
     } catch (err) {
         console.error('[Static Sync] Error syncing data/treks.json:', err);
+    }
+
+    // 5. Sync SEP-1649 MCP Server Card (/.well-known/mcp/server-card.json)
+    try {
+        const cardSrc = path.join(__dirname, '.well-known', 'mcp', 'server-card.json');
+        if (fs.existsSync(cardSrc)) {
+            const cardDestDir = path.join(publicHtmlDir, '.well-known', 'mcp');
+            if (!fs.existsSync(cardDestDir)) fs.mkdirSync(cardDestDir, { recursive: true });
+            const cardDest = path.join(cardDestDir, 'server-card.json');
+            if (copyIfChanged(cardSrc, cardDest)) {
+                syncedFiles.push('.well-known/mcp/server-card.json');
+            }
+        }
+    } catch (err) {
+        console.error('[Static Sync] Error syncing .well-known/mcp/server-card.json:', err);
     }
 
     console.log(`[Static Sync] Successfully synced ${syncedFiles.length} updated files to ${publicHtmlDir}`);

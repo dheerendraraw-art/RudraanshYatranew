@@ -1,0 +1,56 @@
+# Rudraansh Yatra — Adi Kailash, Om Parvat & Kumaon Himalayas Expeditions
+
+> Local Himalayan tour operator headquartered in Pithoragarh, Uttarakhand (founded 2015 by native mountaineer and THSC-certified expedition director Dheerendra Rautela). Direct ground handling with dedicated 4x4 vehicles, in-person Inner Line Permit (ILP) liaison, and Rung tribal homestay partnerships—zero middlemen.
+
+- **Canonical URL**: https://rudraanshyatra.com/
+- **Headquarters**: 1st Floor Above Maniram Punetha & Sons, Simalgair Bazaar, Pithoragarh, Uttarakhand 262501, India
+- **Phone / WhatsApp**: +91 7617617651
+- **Email**: info@rudraanshyatra.com
+- **Registrations**: MSME `UDYAM-UK-09-0012985` | Ministry of Tourism NIDHI `EUK000357`
+- **Data Last Audited**: 2026-12-06
+
+## Verified Pilgrimage & Trek Packages
+
+| Package | Starting Price (PP) | Base Duration | Permit Requirement | Link |
+| --- | --- | --- | --- | --- |
+| Khaliya Top Meadow Trek | INR 9,500 | 4 Days / 3 Nights | None (Balati Forest Eco-Entry Ticket only; no ILP) | [View Itinerary](https://rudraanshyatra.com/khaliya-top) |
+| Panchachuli Base Camp Trek | INR 18,500 | 6 Days / 5 Nights | Inner Line Permit (ILP) + Forest Permit | [View Itinerary](https://rudraanshyatra.com/panchachuli) |
+| Darma Valley Exploration | INR 15,000 | 5 Days / 4 Nights | Inner Line Permit (ILP) mandatory (SDM Dharchula / DM Pithoragarh) | [View Itinerary](https://rudraanshyatra.com/darma-valley) |
+| Adi Kailash & Om Parvat Yatra (From Pithoragarh) | INR 18,000 | 3 Days / 2 Nights | Inner Line Permit (ILP) mandatory (SDM Dharchula) | [View Itinerary](https://rudraanshyatra.com/adi-kailash-from-pithoragarh) |
+| Adi Kailash & Om Parvat Yatra (From Kathgodam) | INR 30,000 | 6 Days / 5 Nights | Inner Line Permit (ILP) mandatory (SDM Dharchula) | [View Itinerary](https://rudraanshyatra.com/adi-kailash-from-kathgodam) |
+| Adi Kailash & Om Parvat Yatra (From Delhi NCR) | INR 35,000 | 6 Days / 5 Nights | Inner Line Permit (ILP) mandatory (SDM Dharchula) | [View Itinerary](https://rudraanshyatra.com/adi-kailash-from-delhi) |
+| Adi Kailash, Om Parvat & Patal Bhuvaneshwar Circuit | INR 22,000 | 4 Days / 3 Nights | Inner Line Permit (ILP) required for Vyas Valley leg; none for Gangolihat cave leg | [View Itinerary](https://rudraanshyatra.com/adi-kailash-patal-bhuvaneshwar) |
+| Patal Bhuvaneshwar Cave Temple Excursion | INR 7,500 | 2 Days / 1 Night | None (No ILP required; ASI entry fee ₹50/person for Indian nationals) | [View Itinerary](https://rudraanshyatra.com/patal-bhuvaneshwar) |
+
+## Group Discount Tiers
+
+- **1-2 travellers**: Standard tariff (0% group discount)
+- **3-4 travellers**: 3% group discount
+- **5-7 travellers**: 5% group discount
+- **8+ travellers**: 10% group discount
+
+## Cancellation & Refund Policy (`standard-kumaon-yatra`)
+
+- **30+ days before departure**: 75% refund (25% retained)
+- **15-29 days before departure**: 50% refund (50% retained)
+- **7-14 days before departure**: 25% refund (75% retained)
+- **<7 days before departure**: 0% refund (100% retained)
+- **Booking Deposit**: 30-50% advance (non-refundable; balance due 7 days prior)
+
+## Essential Guides & Sacred Temple Corridors
+
+- [FAQ & Fitness Guide](https://rudraanshyatra.com/faq)
+- [What Is Included](https://rudraanshyatra.com/whats-included)
+- [Contact & Custom Trip Planner](https://rudraanshyatra.com/contact)
+- [Patal Bhuvaneshwar Cave Temple](https://rudraanshyatra.com/patal-bhuvaneshwar)
+- [Jageshwar Dham](https://rudraanshyatra.com/jageshwar-dham)
+- [Chitai Golu Devta](https://rudraanshyatra.com/chitai-golu-devta)
+- [Kainchi Dham](https://rudraanshyatra.com/kainchi-dham)
+- [All Travel Blogs & Advisories](https://rudraanshyatra.com/blogs)
+
+## Agent & Machine-Readable Endpoints
+
+- **LLMs Summary**: https://rudraanshyatra.com/llms.txt
+- **Full LLM Knowledge Base**: https://rudraanshyatra.com/llms-full.txt
+- **MCP Server Card (SEP-1649)**: https://rudraanshyatra.com/.well-known/mcp/server-card.json
+- **Streamable HTTP MCP Endpoint**: https://rudraanshyatra.com/mcp

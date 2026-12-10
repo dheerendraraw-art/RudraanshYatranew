@@ -50,6 +50,11 @@ AddType font/woff2 .woff2
     RewriteCond %{THE_REQUEST} \s/+(.*?)\.html[\s?] [NC]
     RewriteRule ^ /%1 [R=301,L]
 
+    # Serve token-efficient Markdown for AI agents on GET / or GET /index.md
+    RewriteRule ^index\.md$ /assets/agent/home-markdown.txt [L,T=text/markdown,E=Cache-Control:no-cache]
+    RewriteCond %{HTTP:Accept} text/markdown [NC]
+    RewriteRule ^/?$ /assets/agent/home-markdown.txt [L,T=text/markdown,E=Cache-Control:no-cache]
+
     # Rewrite /page back to page.html internally if page.html exists and is not a directory
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME}\.html -f
@@ -73,6 +78,23 @@ AddType font/woff2 .woff2
         Header set Cache-Control "public, max-age=0, must-revalidate"
     </FilesMatch>
 
+    # Agent discovery: RFC 8288 Link header & Vary: Accept on homepage and Markdown alternate
+    <Files "index.html">
+        Header merge Vary "Accept"
+        Header set Link "</llms.txt>; rel=\"llms-txt\"; type=\"text/plain\", </llms-full.txt>; rel=\"related\"; type=\"text/plain\"; title=\"Full LLM Knowledge Base\", </index.md>; rel=\"alternate\"; type=\"text/markdown\", </.well-known/mcp/server-card.json>; rel=\"service-desc\"; type=\"application/mcp-server-card+json\", </sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\""
+    </Files>
+
+    <Files "home-markdown.txt">
+        Header set Content-Type "text/markdown; charset=utf-8"
+        Header merge Vary "Accept"
+        Header set Link "</llms.txt>; rel=\"llms-txt\"; type=\"text/plain\", </llms-full.txt>; rel=\"related\"; type=\"text/plain\"; title=\"Full LLM Knowledge Base\", </index.md>; rel=\"alternate\"; type=\"text/markdown\", </.well-known/mcp/server-card.json>; rel=\"service-desc\"; type=\"application/mcp-server-card+json\", </sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\""
+    </Files>
+
+    <Files "server-card.json">
+        Header set Content-Type "application/json; charset=utf-8"
+        Header set Access-Control-Allow-Origin "*"
+    </Files>
+
     # Security Headers
     Header set X-Content-Type-Options "nosniff"
     Header set X-XSS-Protection "1; mode=block"
@@ -84,7 +106,7 @@ AddType font/woff2 .woff2
 
 # Gzip / Deflate Compression
 <IfModule mod_deflate.c>
-    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json image/svg+xml font/woff2 application/x-font-ttf
+    AddOutputFilterByType DEFLATE text/html text/plain text/markdown text/xml text/css text/javascript application/javascript application/json image/svg+xml font/woff2 application/x-font-ttf
 </IfModule>
 
 # Browser Caching (Expires Headers)
