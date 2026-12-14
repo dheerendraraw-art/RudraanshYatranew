@@ -2,6 +2,9 @@
 <html lang="en-IN">
 
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <!-- ===== Google Analytics 4 ===== -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-3CGY0WCBBJ"></script>
     <script>
@@ -14,8 +17,6 @@
         });
     </script>
     <!-- ===== End Google Analytics 4 ===== -->
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script>
         if (typeof window !== 'undefined' && window.location.pathname.endsWith('/blog.html')) {
             window.location.replace('/blogs');
@@ -34,8 +35,8 @@
     <meta property="og:description" content="{{META_DESC}}">
     <meta property="og:url" content="{{CANONICAL_URL}}">
     <meta property="og:image" content="{{OG_IMAGE}}">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="675">
+    <meta property="og:image:width" content="{{OG_IMAGE_WIDTH}}">
+    <meta property="og:image:height" content="{{OG_IMAGE_HEIGHT}}">
     <meta property="og:image:alt" content="{{OG_IMAGE_ALT}}">
     <meta property="og:site_name" content="Rudraansh Yatra">
     <meta property="article:published_time" content="{{CREATED_AT}}">
@@ -58,119 +59,130 @@
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@graph": [
+      "@type": "BlogPosting",
+      "@id": "https://rudraanshyatra.com{{SLUG}}#article",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://rudraanshyatra.com{{SLUG}}"
+      },
+      "headline": "{{TITLE}}",
+      "description": "{{META_DESC}}",
+      "image": {
+        "@type": "ImageObject",
+        "url": "{{OG_IMAGE}}"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "{{AUTHOR}}",
+        "url": "https://rudraanshyatra.com/about",
+        "image": "https://rudraanshyatra.com/assets/images/dheerendra-rautela.webp",
+        "jobTitle": "Tour Manager Operations & Lead Expedition Guide",
+        "hasCredential": {
+          "@type": "EducationalOccupationalCredential",
+          "credentialCategory": "Professional Certification",
+          "name": "Tour Manager Operations Certificate",
+          "recognizedBy": {
+            "@type": "Organization",
+            "name": "Tourism and Hospitality Skill Council (THSC)"
+          }
+        },
+        "worksFor": {
+          "@id": "https://rudraanshyatra.com/#organization"
+        }
+      },
+      "publisher": {
+        "@id": "https://rudraanshyatra.com/#organization"
+      },
+      "datePublished": "{{CREATED_AT}}",
+      "dateModified": "{{DATE_MODIFIED}}",
+      "articleSection": "{{ARTICLE_SECTION}}",
+      "inLanguage": "en-IN",
+      "isAccessibleForFree": true
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "@id": "https://rudraanshyatra.com{{SLUG}}#breadcrumb",
+      "itemListElement": [
         {
-          "@type": "BlogPosting",
-          "@id": "https://rudraanshyatra.com{{SLUG}}#entry",
-          "isPartOf": {
-            "@type": "WebPage",
-            "@id": "https://rudraanshyatra.com{{SLUG}}"
-          },
-          "headline": "{{TITLE}}",
-          "description": "{{META_DESC}}",
-          "image": {
-            "@type": "ImageObject",
-            "url": "{{OG_IMAGE}}"
-          },
-          "author": {
-            "@type": "Person",
-            "name": "{{AUTHOR}}",
-            "image": "https://rudraanshyatra.com/assets/images/dheerendra-rautela.jpg",
-            "jobTitle": "Tour Manager Operations & Lead Expedition Guide",
-            "hasCredential": {
-              "@type": "EducationalOccupationalCredential",
-              "credentialCategory": "Professional Certification",
-              "name": "Tour Manager Operations Certificate",
-              "recognizedBy": {
-                "@type": "Organization",
-                "name": "Tourism and Hospitality Skill Council (THSC)"
-              }
-            }
-          },
-          "publisher": {
-            "@id": "https://rudraanshyatra.com/#organization"
-          },
-          "datePublished": "{{CREATED_AT}}",
-          "dateModified": "{{DATE_MODIFIED}}"
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://rudraanshyatra.com/"
         },
         {
-          "@type": "BreadcrumbList",
-          "@id": "https://rudraanshyatra.com{{SLUG}}#breadcrumb",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Home",
-              "item": "https://rudraanshyatra.com/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "Travel Diaries",
-              "item": "https://rudraanshyatra.com/blogs"
-            },
-            {
-              "@type": "ListItem",
-              "position": 3,
-              "name": "{{TITLE}}",
-              "item": "https://rudraanshyatra.com{{SLUG}}"
-            }
-          ]
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Travel Diaries",
+          "item": "https://rudraanshyatra.com/blogs"
         },
         {
-          "@type": "TravelAgency",
-          "@id": "https://rudraanshyatra.com/#organization",
-          "name": "Rudraansh Yatra",
-          "description": "NIDHI-certified direct ground operator and travel agency based physically in Pithoragarh, executing authentic spiritual pilgrimages (Adi Kailash, Om Parvat) and adventure treks across the Kumaon border valleys.",
-          "url": "https://rudraanshyatra.com",
-          "logo": "https://rudraanshyatra.com/assets/images/logo.png",
-          "image": "https://rudraanshyatra.com/assets/images/logo.png",
-          "telephone": "+917617617651",
-          "priceRange": "₹₹₹",
-          "areaServed": [
-            {
-              "@type": "AdministrativeArea",
-              "name": "Kumaon Uttarakhand"
-            },
-            {
-              "@type": "AdministrativeArea",
-              "name": "Pithoragarh"
-            },
-            {
-              "@type": "AdministrativeArea",
-              "name": "Dharchula"
-            }
-          ],
-          "address": {
-            "@type": "PostalAddress",
-            "streetAddress": "1st Floor Above Maniram Punetha & Sons, Simalgair Bazaar",
-            "addressLocality": "Pithoragarh",
-            "addressRegion": "Uttarakhand",
-            "postalCode": "262501",
-            "addressCountry": "IN"
-          },
-          "geo": {
-            "@type": "GeoCoordinates",
-            "latitude": "29.5829",
-            "longitude": "80.2182"
-          },
-          "sameAs": [
-            "https://www.tripadvisor.in/Profile/Rudraanshyatra?fid=48ae09cc-5151-4403-9190-446ed02e64e8"
-          ]
+          "@type": "ListItem",
+          "position": 3,
+          "name": "{{TITLE}}",
+          "item": "https://rudraanshyatra.com{{SLUG}}"
         }
       ]
     }
     </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TravelAgency",
+      "@id": "https://rudraanshyatra.com/#organization",
+      "name": "Rudraansh Yatra",
+      "description": "NIDHI-certified direct ground operator and travel agency based physically in Pithoragarh, executing authentic spiritual pilgrimages (Adi Kailash, Om Parvat) and adventure treks across the Kumaon border valleys.",
+      "url": "https://rudraanshyatra.com",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://rudraanshyatra.com/assets/images/logo.webp"
+      },
+      "image": "https://rudraanshyatra.com/assets/images/logo.webp",
+      "telephone": "+917617617651",
+      "priceRange": "₹₹₹",
+      "areaServed": [
+        {
+          "@type": "AdministrativeArea",
+          "name": "Kumaon Uttarakhand"
+        },
+        {
+          "@type": "AdministrativeArea",
+          "name": "Pithoragarh"
+        },
+        {
+          "@type": "AdministrativeArea",
+          "name": "Dharchula"
+        }
+      ],
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "1st Floor Above Maniram Punetha & Sons, Simalgair Bazaar",
+        "addressLocality": "Pithoragarh",
+        "addressRegion": "Uttarakhand",
+        "postalCode": "262501",
+        "addressCountry": "IN"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": "29.5829",
+        "longitude": "80.2182"
+      },
+      "sameAs": [
+        "https://www.google.com/maps/place/?q=place_id:ChIJUaOjOEsloTkRjOLS3RK_S_A",
+        "https://www.tripadvisor.in/Profile/Rudraanshyatra?fid=48ae09cc-5151-4403-9190-446ed02e64e8",
+        "https://www.instagram.com/rudraansh_yatra/",
+        "https://www.youtube.com/@Rudra-Anshyatra",
+        "https://www.facebook.com/profile.php?id=61589223945628"
+      ]
+    }
+    </script>
 
-    <!-- Google Search Site Name & Favicon -->
-    <meta property="og:site_name" content="Rudraansh Yatra">
+    <!-- Favicon & Icons -->
     <link rel="icon" type="image/png" href="/assets/images/logo.png">
-    <link rel="shortcut icon" type="image/png" href="/assets/images/logo.png">
 
-    <!-- Google Fonts Preconnect & Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <!-- Google Fonts: Preconnect + Async Non-blocking Load -->
+    <!-- Google Fonts: Preconnect + Async Non-blocking Load -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
@@ -1677,20 +1689,17 @@
         <!-- Left: Article Content -->
         <article class="blog-post-article">
             <nav class="breadcrumbs-nav dark-text" aria-label="Breadcrumbs" style="justify-content: flex-start; margin-bottom: 20px;">
-                <ol class="breadcrumbs-list" itemscope itemtype="https://schema.org/BreadcrumbList">
-                    <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-                        <a itemprop="item" href="/"><span itemprop="name"><i class="fa-solid fa-house"></i> Home</span></a>
-                        <meta itemprop="position" content="1" />
+                <ol class="breadcrumbs-list">
+                    <li>
+                        <a href="/"><span><i class="fa-solid fa-house"></i> Home</span></a>
                     </li>
                     <li class="breadcrumb-sep"><i class="fa-solid fa-chevron-right"></i></li>
-                    <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-                        <a itemprop="item" href="/blogs"><span itemprop="name">Blogs</span></a>
-                        <meta itemprop="position" content="2" />
+                    <li>
+                        <a href="/blogs"><span>Travel Diaries</span></a>
                     </li>
                     <li class="breadcrumb-sep"><i class="fa-solid fa-chevron-right"></i></li>
-                    <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page">
-                        <span itemprop="name">{{TITLE}}</span>
-                        <meta itemprop="position" content="3" />
+                    <li aria-current="page">
+                        <span>{{TITLE}}</span>
                     </li>
                 </ol>
             </nav>
@@ -1699,29 +1708,29 @@
             
             <div class="blog-detail-meta">
                 <span><i class="fa-solid fa-user"></i> By {{AUTHOR}}</span> &nbsp;|&nbsp; 
-                <span><i class="fa-solid fa-calendar-days"></i> Published: {{DATE}}</span>
+                <span><i class="fa-solid fa-calendar-days"></i> Published: <time class="published" datetime="{{CREATED_AT}}">{{DATE}}</time></span>
             </div>
             
             <div class="blog-detail-img-wrap">
-                <img src="{{IMAGE}}" alt="{{IMAGE_ALT}}" width="1200" height="675" fetchpriority="high" decoding="async" onerror="this.src='/assets/images/adi-kailash-hero.webp'">
+                <img src="{{IMAGE}}" alt="{{IMAGE_ALT}}" width="{{OG_IMAGE_WIDTH}}" height="{{OG_IMAGE_HEIGHT}}" fetchpriority="high" decoding="async" onerror="this.src='/assets/images/adi-kailash-hero.webp'">
             </div>
             
             <div class="blog-detail-body">
                 {{CONTENT}}
             </div>
 
-            <!-- Task 2.3: Author Bio Box — E-E-A-T signal for Google & AI search -->
-            <div class="author-bio-box" itemprop="author" itemscope itemtype="https://schema.org/Person">
+            <!-- Author Bio Box -->
+            <div class="author-bio-box">
                 <div class="author-avatar-wrap">
                     <picture>
                         <source srcset="/assets/images/dheerendra-rautela.webp" type="image/webp">
-                        <img src="/assets/images/dheerendra-rautela.jpg" alt="Dheerendra Rautela — Himalayan Guide & Founder, Rudraansh Yatra" class="author-avatar" itemprop="image" width="72" height="72" loading="lazy" decoding="async">
+                        <img src="/assets/images/dheerendra-rautela.jpg" alt="Dheerendra Rautela — Himalayan Guide & Founder, Rudraansh Yatra" class="author-avatar" width="72" height="72" loading="lazy" decoding="async">
                     </picture>
                 </div>
                 <div class="author-bio-content">
-                    <p class="author-bio-name" itemprop="name">{{AUTHOR}}</p>
-                    <p class="author-bio-title" itemprop="jobTitle">Tour Manager Operations (THSC Certified) &middot; Founder &amp; Expedition Guide, Rudraansh Yatra</p>
-                    <p class="author-bio-desc" itemprop="description">
+                    <p class="author-bio-name">{{AUTHOR}}</p>
+                    <p class="author-bio-title">Tour Manager Operations (THSC Certified) &middot; Founder &amp; Expedition Guide, Rudraansh Yatra</p>
+                    <p class="author-bio-desc">
                         THSC-certified in Tour Manager Operations by the Tourism and Hospitality Skill Council. Native of Pithoragarh with 10+ years guiding high-altitude pilgrimages across Kumaon's border valleys. Has personally escorted 500+ yatris to Adi Kailash, Om Parvat, and Darma Valley. Founder of Rudraansh Yatra — a NIDHI-certified direct ground operator based in Simalgair Bazaar, Pithoragarh.
                     </p>
                     <div class="author-bio-links">
@@ -1739,47 +1748,23 @@
                 <h2 class="sidebar-title" style="margin-left: 10px; margin-bottom: 20px;"><i class="fa-solid fa-map" style="color: var(--color-gold); margin-right: 8px;"></i> Popular Yatras</h2>
                 
                 <!-- Adi Kailash Promo Card -->
-                <div class="sidebar-promo-card" itemscope itemtype="https://schema.org/Product">
+                <div class="sidebar-promo-card">
                     <div class="promo-card-img-wrap">
-                        <img itemprop="image" src="/assets/images/adi-kailash-parvat.webp" alt="Sacred Adi Kailash peak snow-capped mountain range reflection in Vyas Valley Uttarakhand Himalaya" width="400" height="225" loading="lazy" decoding="async">
+                        <img src="/assets/images/adi-kailash-parvat.webp" alt="Sacred Adi Kailash peak snow-capped mountain range reflection in Vyas Valley Uttarakhand Himalaya" width="400" height="225" loading="lazy" decoding="async">
                         <span class="promo-card-badge-top">Spiritual Yatra</span>
                         <span class="promo-card-badge-bottom">6 Days / 5 Nights</span>
                     </div>
                     <div class="promo-card-body">
                         <div class="promo-card-meta">
                             <span class="promo-card-meta-item"><i class="fa-solid fa-route"></i> Delhi / Kathgodam Start</span>
-                            <span class="promo-card-meta-item"><i class="fa-solid fa-mountain"></i> Max: 4,750m</span>
+                            <span class="promo-card-meta-item"><i class="fa-solid fa-mountain"></i> Max: 4,570m</span>
                         </div>
-                        <h3 class="promo-card-title" itemprop="name">Adi Kailash & Om Parvat Yatra</h3>
-                        <p class="promo-card-desc" itemprop="description">Embark on a sacred journey to Vyas Valley. Witness the naturally formed 'Om' on Om Parvat and the spiritual replication of Mt. Kailash.</p>
-                        
-                        <!-- Aggregate Rating -->
-                        <div itemprop="aggregateRating" itemscope itemtype="https://schema.org/AggregateRating" style="display: none;">
-                            <span itemprop="ratingValue">4.9</span>
-                            <span itemprop="reviewCount">48</span>
-                            <span itemprop="bestRating">5</span>
-                            <span itemprop="worstRating">1</span>
-                        </div>
-                        
-                        <!-- Review -->
-                        <div itemprop="review" itemscope itemtype="https://schema.org/Review" style="display: none;">
-                            <span itemprop="author" itemscope itemtype="https://schema.org/Person">
-                                <span itemprop="name">Rahul Sharma</span>
-                            </span>
-                            <div itemprop="reviewRating" itemscope itemtype="https://schema.org/Rating">
-                                <span itemprop="ratingValue">5</span>
-                            </div>
-                            <span itemprop="reviewBody">A deeply spiritual journey. The management by Rudraansh Yatra ground team was exceptional and very professional.</span>
-                        </div>
+                        <h3 class="promo-card-title">Adi Kailash &amp; Om Parvat Yatra</h3>
+                        <p class="promo-card-desc">Embark on a sacred journey to Vyas Valley. Witness the naturally formed 'Om' on Om Parvat and the spiritual replication of Mt. Kailash.</p>
 
                         <hr class="promo-card-separator">
                         
-                        <div class="promo-card-price-row" itemprop="offers" itemscope itemtype="https://schema.org/Offer">
-                            <meta itemprop="priceCurrency" content="INR" />
-                            <meta itemprop="price" content="35000" />
-                            <link itemprop="availability" href="https://schema.org/InStock" />
-                            <meta itemprop="validFrom" content="2027-01-01" />
-                            <meta itemprop="priceValidUntil" content="2027-12-31" />
+                        <div class="promo-card-price-row">
                             <div class="promo-card-price-info">
                                 <span class="promo-card-price-label">Starting Point: Delhi / Dun</span>
                                 <div style="display: flex; align-items: flex-end; gap: 4px;">
@@ -1787,57 +1772,33 @@
                                     <span class="promo-card-price-unit">/ person</span>
                                 </div>
                             </div>
-                            <a href="/adi-kailash" class="promo-card-itinerary-link" itemprop="url" aria-label="Itinerary - Adi Kailash & Om Parvat Yatra">Itinerary <i class="fa-solid fa-chevron-right" style="font-size: 10px;"></i></a>
+                            <a href="/adi-kailash" class="promo-card-itinerary-link" aria-label="Itinerary - Adi Kailash &amp; Om Parvat Yatra">Itinerary <i class="fa-solid fa-chevron-right" style="font-size: 10px;"></i></a>
                         </div>
                         
-                        <a href="https://wa.me/917617617651?text=Namaste!%20I%20am%20interested%20in%20requesting%20the%20itinerary%20for%20Adi%20Kailash%20%26%20Om%20Parvat%20Yatra." target="_blank" rel="noopener noreferrer" class="promo-card-whatsapp-btn" aria-label="Request Itinerary on WhatsApp - Adi Kailash & Om Parvat">
+                        <a href="https://wa.me/917617617651?text=Namaste!%20I%20am%20interested%20in%20requesting%20the%20itinerary%20for%20Adi%20Kailash%20%26%20Om%20Parvat%20Yatra." target="_blank" rel="noopener noreferrer" class="promo-card-whatsapp-btn" aria-label="Request Itinerary on WhatsApp - Adi Kailash &amp; Om Parvat">
                             <i class="fa-brands fa-whatsapp"></i> Request Itinerary on WhatsApp
                         </a>
                     </div>
                 </div>
 
                 <!-- Darma Valley Promo Card -->
-                <div class="sidebar-promo-card" style="margin-bottom: 0 !important;" itemscope itemtype="https://schema.org/Product">
+                <div class="sidebar-promo-card" style="margin-bottom: 0 !important;">
                     <div class="promo-card-img-wrap">
-                        <img itemprop="image" src="/assets/images/Panchacholi.webp" alt="Panchachuli Peaks view and Darma Valley exploration trek path with traditional tribal villages of Dharchula Kumaon" width="400" height="225" loading="lazy" decoding="async">
+                        <img src="/assets/images/Panchacholi.webp" alt="Panchachuli Peaks view and Darma Valley exploration trek path with traditional tribal villages of Dharchula Kumaon" width="400" height="225" loading="lazy" decoding="async">
                         <span class="promo-card-badge-top">Adventure Trek</span>
                         <span class="promo-card-badge-bottom">5 Days / 4 Nights</span>
                     </div>
                     <div class="promo-card-body">
                         <div class="promo-card-meta">
                             <span class="promo-card-meta-item"><i class="fa-solid fa-route"></i> Delhi / Dehradun Start</span>
-                            <span class="promo-card-meta-item"><i class="fa-solid fa-mountain"></i> Max: 3,470m</span>
+                            <span class="promo-card-meta-item"><i class="fa-solid fa-mountain"></i> Max: 3,800–4,000m</span>
                         </div>
-                        <h3 class="promo-card-title" itemprop="name">Darma Valley Exploration</h3>
-                        <p class="promo-card-desc" itemprop="description">Explore the untouched beauty and cultural heritage of Darma Valley, Uttarakhand. Witness magnificent views of the Panchachuli peaks.</p>
-                        
-                        <!-- Aggregate Rating -->
-                        <div itemprop="aggregateRating" itemscope itemtype="https://schema.org/AggregateRating" style="display: none;">
-                             <span itemprop="ratingValue">4.8</span>
-                            <span itemprop="reviewCount">32</span>
-                            <span itemprop="bestRating">5</span>
-                            <span itemprop="worstRating">1</span>
-                        </div>
-                        
-                        <!-- Review -->
-                        <div itemprop="review" itemscope itemtype="https://schema.org/Review" style="display: none;">
-                            <span itemprop="author" itemscope itemtype="https://schema.org/Person">
-                                <span itemprop="name">Priya Patel</span>
-                            </span>
-                            <div itemprop="reviewRating" itemscope itemtype="https://schema.org/Rating">
-                                <span itemprop="ratingValue">5</span>
-                            </div>
-                            <span itemprop="reviewBody">Amazing trek, highly scenic views of Panchachuli Peaks. The local guides were very knowledgeable.</span>
-                        </div>
+                        <h3 class="promo-card-title">Darma Valley Exploration</h3>
+                        <p class="promo-card-desc">Explore the untouched beauty and cultural heritage of Darma Valley, Uttarakhand. Witness magnificent views of the Panchachuli peaks.</p>
 
                         <hr class="promo-card-separator">
                         
-                        <div class="promo-card-price-row" itemprop="offers" itemscope itemtype="https://schema.org/Offer">
-                            <meta itemprop="priceCurrency" content="INR" />
-                            <meta itemprop="price" content="24999" />
-                            <link itemprop="availability" href="https://schema.org/InStock" />
-                            <meta itemprop="validFrom" content="2027-01-01" />
-                            <meta itemprop="priceValidUntil" content="2027-12-31" />
+                        <div class="promo-card-price-row">
                             <div class="promo-card-price-info">
                                 <span class="promo-card-price-label">Starting Point: Delhi / Dehradun</span>
                                 <div style="display: flex; align-items: flex-end; gap: 4px;">
@@ -1845,7 +1806,7 @@
                                     <span class="promo-card-price-unit">/ person</span>
                                 </div>
                             </div>
-                            <a href="/darma-valley" class="promo-card-itinerary-link" itemprop="url" aria-label="Itinerary - Darma Valley Exploration">Itinerary <i class="fa-solid fa-chevron-right" style="font-size: 10px;"></i></a>
+                            <a href="/darma-valley" class="promo-card-itinerary-link" aria-label="Itinerary - Darma Valley Exploration">Itinerary <i class="fa-solid fa-chevron-right" style="font-size: 10px;"></i></a>
                         </div>
                         
                         <a href="https://wa.me/917617617651?text=Namaste!%20I%20am%20interested%20in%20requesting%20the%20itinerary%20for%20Darma%20Valley%20Exploration." target="_blank" rel="noopener noreferrer" class="promo-card-whatsapp-btn" aria-label="Request Itinerary on WhatsApp - Darma Valley Exploration">
@@ -1867,7 +1828,7 @@
 
     <!-- ── Mobile Floating CTA Bar (shown on phones via CSS) ── -->
     <div class="mob-wa-bar">
-        <a href="https://wa.me/917617617651?text=Namaste!%20I%20read%20your%20blog%20and%20I%20am%20interested%20in%20a%20Yatra.%20Please%20share%20details." target="_blank" class="mob-wa-btn wa">
+        <a href="https://wa.me/917617617651?text=Namaste!%20I%20read%20your%20blog%20and%20I%20am%20interested%20in%20a%20Yatra.%20Please%20share%20details." target="_blank" rel="noopener noreferrer" class="mob-wa-btn wa">
             <i class="fa-brands fa-whatsapp"></i> WhatsApp Us
         </a>
         <a href="tel:+917617617651" aria-label="Call +91 7617617651" class="mob-wa-btn call">
@@ -1878,25 +1839,25 @@
         <!-- Payment Methods Section (Above Footer) -->
     <section class="payment-methods-section">
         <div class="container text-center">
-            <div class="payment-title"><i class="fa-solid fa-lock" style="color: var(--color-gold); margin-right: 6px;"></i> UPI, Credit/Debit Cards & NetBanking Accepted</div>
+            <div class="payment-title"><i class="fa-solid fa-lock" style="color: var(--color-gold); margin-right: 6px;"></i> UPI, Credit/Debit Cards &amp; NetBanking Accepted</div>
             <div class="payment-badges-wrap">
                 <div class="payment-card" title="BHIM UPI">
-                    <img src="/assets/images/upi.svg" alt="BHIM UPI Payment - Pay for Rudraansh Yatra bookings via UPI">
+                    <img src="/assets/images/upi.svg" alt="BHIM UPI Payment - Pay for Rudraansh Yatra bookings via UPI" width="60" height="21" loading="lazy" decoding="async">
                 </div>
                 <div class="payment-card" title="Google Pay">
-                    <img src="/assets/images/gpay.svg" alt="Google Pay - Accepted payment method for Rudraansh Yatra bookings">
+                    <img src="/assets/images/gpay.svg" alt="Google Pay - Accepted payment method for Rudraansh Yatra bookings" width="42" height="28" loading="lazy" decoding="async">
                 </div>
                 <div class="payment-card" title="PhonePe">
-                    <img src="/assets/images/phonepe.svg" alt="PhonePe - Accepted payment method for Rudraansh Yatra bookings">
+                    <img src="/assets/images/phonepe.svg" alt="PhonePe - Accepted payment method for Rudraansh Yatra bookings" width="60" height="20" loading="lazy" decoding="async">
                 </div>
                 <div class="payment-card" title="Visa">
-                    <img src="/assets/images/visa.svg" alt="Visa Card - Accepted payment method for Rudraansh Yatra online bookings">
+                    <img src="/assets/images/visa.svg" alt="Visa Card - Accepted payment method for Rudraansh Yatra online bookings" width="28" height="28" loading="lazy" decoding="async">
                 </div>
                 <div class="payment-card" title="Mastercard">
-                    <img src="/assets/images/mastercard.svg" alt="Mastercard - Accepted payment method for Rudraansh Yatra online bookings">
+                    <img src="/assets/images/mastercard.svg" alt="Mastercard - Accepted payment method for Rudraansh Yatra online bookings" width="45" height="28" loading="lazy" decoding="async">
                 </div>
                 <div class="payment-card" title="Razorpay Secure">
-                    <img src="/assets/images/razorpay.svg" alt="Razorpay Secure Payment Gateway - All transactions for Rudraansh Yatra are SSL encrypted">
+                    <img src="/assets/images/razorpay.svg" alt="Razorpay Secure Payment Gateway - All transactions for Rudraansh Yatra are SSL encrypted" width="61" height="13" loading="lazy" decoding="async">
                 </div>
             </div>
         </div>

@@ -42,10 +42,18 @@ const { getBlogEnhancement } = require('./blog-enhancers');
 const { computeLatestContentTimestamp } = require('./lib/metadata-sync');
 const {
     LINK_HEADER_VALUE,
+    ADI_KAILASH_LINK_HEADER,
+    DARMA_VALLEY_LINK_HEADER,
+    KHALIYA_TOP_LINK_HEADER,
+    buildLinkHeader,
     acceptsMarkdown,
     loadTreksData,
     getServerCard,
     getHomepageMarkdown,
+    getAdiKailashMarkdown,
+    getDarmaValleyMarkdown,
+    getKhaliyaTopMarkdown,
+    htmlToBlogMarkdown,
     handleMcpRequest,
     setMcpCorsHeaders
 } = require('./lib/agent-ready');
@@ -749,6 +757,90 @@ app.get('/index.md', (req, res) => {
     }
 });
 
+app.get('/khaliya-top.md', (req, res) => {
+    try {
+        const treksData = loadTreksData(__dirname);
+        res.setHeader('Link', KHALIYA_TOP_LINK_HEADER);
+        res.vary('Accept');
+        res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=59');
+        return res.type('text/markdown; charset=utf-8').send(getKhaliyaTopMarkdown(treksData));
+    } catch (err) {
+        console.error('Khaliya Top Markdown Error:', err);
+        return res.status(500).type('text/plain').send('Error generating Markdown representation.');
+    }
+});
+
+app.get('/khaliya-top', (req, res, next) => {
+    res.setHeader('Link', KHALIYA_TOP_LINK_HEADER);
+    res.vary('Accept');
+    if (acceptsMarkdown(req)) {
+        try {
+            const treksData = loadTreksData(__dirname);
+            res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=59');
+            return res.type('text/markdown; charset=utf-8').send(getKhaliyaTopMarkdown(treksData));
+        } catch (err) {
+            console.error('Khaliya Top Markdown Negotiation Error:', err);
+        }
+    }
+    return next();
+});
+
+app.get('/darma-valley.md', (req, res) => {
+    try {
+        const treksData = loadTreksData(__dirname);
+        res.setHeader('Link', DARMA_VALLEY_LINK_HEADER);
+        res.vary('Accept');
+        res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=59');
+        return res.type('text/markdown; charset=utf-8').send(getDarmaValleyMarkdown(treksData));
+    } catch (err) {
+        console.error('Darma Valley Markdown Error:', err);
+        return res.status(500).type('text/plain').send('Error generating Markdown representation.');
+    }
+});
+
+app.get('/darma-valley', (req, res, next) => {
+    res.setHeader('Link', DARMA_VALLEY_LINK_HEADER);
+    res.vary('Accept');
+    if (acceptsMarkdown(req)) {
+        try {
+            const treksData = loadTreksData(__dirname);
+            res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=59');
+            return res.type('text/markdown; charset=utf-8').send(getDarmaValleyMarkdown(treksData));
+        } catch (err) {
+            console.error('Darma Valley Markdown Negotiation Error:', err);
+        }
+    }
+    return next();
+});
+
+app.get('/adi-kailash.md', (req, res) => {
+    try {
+        const treksData = loadTreksData(__dirname);
+        res.setHeader('Link', ADI_KAILASH_LINK_HEADER);
+        res.vary('Accept');
+        res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=59');
+        return res.type('text/markdown; charset=utf-8').send(getAdiKailashMarkdown(treksData));
+    } catch (err) {
+        console.error('Adi Kailash Markdown Error:', err);
+        return res.status(500).type('text/plain').send('Error generating Markdown representation.');
+    }
+});
+
+app.get('/adi-kailash', (req, res, next) => {
+    res.setHeader('Link', ADI_KAILASH_LINK_HEADER);
+    res.vary('Accept');
+    if (acceptsMarkdown(req)) {
+        try {
+            const treksData = loadTreksData(__dirname);
+            res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=59');
+            return res.type('text/markdown; charset=utf-8').send(getAdiKailashMarkdown(treksData));
+        } catch (err) {
+            console.error('Adi Kailash Markdown Negotiation Error:', err);
+        }
+    }
+    return next();
+});
+
 // 1. SSR Route for Homepage (/)
 app.get('/', async (req, res) => {
     res.setHeader('Link', LINK_HEADER_VALUE);
@@ -851,10 +943,11 @@ app.get('/blogs', async (req, res) => {
     }
 });
 
-// 3. SSR Route for individual Blog Articles (/blog/:slug)
+// 3. SSR Route for individual Blog Articles (/blog/:slug and /blog/:slug.md)
 app.get('/blog/:slug', async (req, res) => {
     const rawSlug = String(req.params.slug || '');
-    const cleanSlug = sanitizeSlugStrict(rawSlug);
+    const isMarkdownRequest = rawSlug.toLowerCase().endsWith('.md');
+    const cleanSlug = sanitizeSlugStrict(isMarkdownRequest ? rawSlug.slice(0, -3) : rawSlug);
     if (!cleanSlug || rawSlug.includes('..') || rawSlug.includes('/') || rawSlug.includes('\\')) {
         return res.status(404).send('<h1>404 - Article Not Found</h1><p>The travel diary you are looking for does not exist.</p><a href="/blogs">Go back to Blogs</a>');
     }
@@ -880,15 +973,28 @@ app.get('/blog/:slug', async (req, res) => {
     const targetSlug = legacySlugs[cleanSlug] || cleanSlug;
     const slug = targetSlug;
     if (legacySlugs[cleanSlug] || rawSlug.toLowerCase().endsWith('.html')) {
-        return res.redirect(301, `/blog/${targetSlug}`);
+        return res.redirect(301, `/blog/${targetSlug}${isMarkdownRequest ? '.md' : ''}`);
     }
+
+    const blogCanonicalUrl = `https://rudraanshyatra.com/blog/${targetSlug}`;
+    const blogLinkHeader = buildLinkHeader(`/blog/${targetSlug}.md`);
+    const sendStaticOrMarkdown = (filePath) => {
+        res.setHeader('Link', blogLinkHeader);
+        res.vary('Accept');
+        if (isMarkdownRequest || acceptsMarkdown(req)) {
+            const rawHtml = fs.readFileSync(filePath, 'utf8');
+            res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
+            return res.type('text/markdown; charset=utf-8').send(htmlToBlogMarkdown(rawHtml, blogCanonicalUrl));
+        }
+        return res.sendFile(filePath);
+    };
 
     try {
         // Prefer curated static ./blog/<slug>.html when present so live traffic reflects audited repo files
         const blogRootDir = path.resolve(__dirname, 'blog');
         const staticFilePath = path.resolve(blogRootDir, `${targetSlug}.html`);
         if (staticFilePath.startsWith(blogRootDir + path.sep) && fs.existsSync(staticFilePath)) {
-            return res.sendFile(staticFilePath);
+            return sendStaticOrMarkdown(staticFilePath);
         }
 
         let blog = null;
@@ -960,7 +1066,7 @@ app.get('/blog/:slug', async (req, res) => {
             const blogRootDir = path.resolve(__dirname, 'blog');
             const staticFilePath = path.resolve(blogRootDir, `${cleanSlug}.html`);
             if (staticFilePath.startsWith(blogRootDir + path.sep) && fs.existsSync(staticFilePath)) {
-                return res.sendFile(staticFilePath);
+                return sendStaticOrMarkdown(staticFilePath);
             }
             return res.status(404).send('<h1>404 - Article Not Found</h1><p>The travel diary you are looking for does not exist.</p><a href="/blogs">Go back to Blogs</a>');
         }
@@ -1778,7 +1884,7 @@ app.get('/blog/:slug', async (req, res) => {
 
 
         // ── Build per-post OG/Twitter/canonical values ─────────────────────────
-        // OG title: use enhancer title (if any) or fall back to blog.title + suffix
+        // SEO/OG/Twitter title stay synced (`<title> == og:title == twitter:title`), while visible H1 & schema headline drop trailing brand suffix
         const ogTitle = parikramaMetaOverride
             ? parikramaMetaOverride.title
             : `${blog.title} | Rudraansh Yatra`;
@@ -1788,8 +1894,21 @@ app.get('/blog/:slug', async (req, res) => {
             ? parikramaMetaOverride.dateModified
             : blog.created_at;
 
-        // OG image alt text
-        const ogImageAlt = `${blog.title} — Rudraansh Yatra, Pithoragarh`;
+        const effectiveMainImg = (parikramaMetaOverride && parikramaMetaOverride.ogImage)
+            ? parikramaMetaOverride.ogImage
+            : resolvedMainImg;
+        const effectiveOgImageUrl = (parikramaMetaOverride && parikramaMetaOverride.ogImage)
+            ? parikramaMetaOverride.ogImage
+            : ogImageUrl;
+        const effectiveOgWidth = (parikramaMetaOverride && parikramaMetaOverride.ogImageWidth)
+            ? String(parikramaMetaOverride.ogImageWidth)
+            : '1200';
+        const effectiveOgHeight = (parikramaMetaOverride && parikramaMetaOverride.ogImageHeight)
+            ? String(parikramaMetaOverride.ogImageHeight)
+            : '675';
+        const ogImageAlt = (parikramaMetaOverride && parikramaMetaOverride.ogImageAlt)
+            ? parikramaMetaOverride.ogImageAlt
+            : `${blog.title} — Rudraansh Yatra, Pithoragarh`;
 
         // Article section: use enhancer-specified or derive from slug
         const articleSection = (() => {
@@ -1820,14 +1939,20 @@ app.get('/blog/:slug', async (req, res) => {
 
         // Generic template variable replacements
         const metaDescFinal = (parikramaMetaOverride && parikramaMetaOverride.desc) ? parikramaMetaOverride.desc : metaDescriptionVal;
-        const finalBlogTitle = (parikramaMetaOverride && parikramaMetaOverride.title) ? parikramaMetaOverride.title : blog.title;
+        const finalBlogTitle = (parikramaMetaOverride && parikramaMetaOverride.h1)
+            ? parikramaMetaOverride.h1
+            : ((parikramaMetaOverride && parikramaMetaOverride.title)
+                ? parikramaMetaOverride.title.replace(/\s*\|\s*Rudraansh Yatra$/i, '').trim()
+                : blog.title);
 
         blogHtml = blogHtml
             .replace(/{{META_TITLE}}/g, escapeHtml(ogTitle))
             .replace(/{{OG_TITLE}}/g, escapeHtml(ogTitle))
             .replace(/{{META_DESC}}/g, escapeHtml(metaDescFinal))
             .replace(/{{CANONICAL_URL}}/g, escapeHtml(canonicalUrl))
-            .replace(/{{OG_IMAGE}}/g, sanitizeImageUrl(ogImageUrl))
+            .replace(/{{OG_IMAGE}}/g, sanitizeImageUrl(effectiveOgImageUrl))
+            .replace(/{{OG_IMAGE_WIDTH}}/g, escapeHtml(effectiveOgWidth))
+            .replace(/{{OG_IMAGE_HEIGHT}}/g, escapeHtml(effectiveOgHeight))
             .replace(/{{OG_IMAGE_ALT}}/g, escapeHtml(ogImageAlt))
             .replace(/{{DATE_MODIFIED}}/g, escapeHtml(dateModified))
             .replace(/{{ARTICLE_SECTION}}/g, escapeHtml(articleSection))
@@ -1835,26 +1960,35 @@ app.get('/blog/:slug', async (req, res) => {
             .replace(/{{TITLE}}/g, escapeHtml(finalBlogTitle))
             .replace(/{{AUTHOR}}/g, escapeHtml(blog.author || 'Dheerendra Rautela'))
             .replace(/{{DATE}}/g, escapeHtml(dateStr))
-            .replace(/{{IMAGE}}/g, sanitizeImageUrl(resolvedMainImg))
-            .replace(/{{IMAGE_ALT}}/g, escapeHtml(imageAlt))
+            .replace(/{{IMAGE}}/g, sanitizeImageUrl(effectiveMainImg))
+            .replace(/{{IMAGE_ALT}}/g, escapeHtml(parikramaMetaOverride && parikramaMetaOverride.ogImageAlt ? parikramaMetaOverride.ogImageAlt : imageAlt))
             .replace(/{{CONTENT}}/g, contentHtml + extraSchemas)
             .replace(/{{ADJACENT_BLOGS}}/g, adjacentBlogsHtml)
             .replace(/{{SLUG}}/g, `/blog/${sanitizeSlugStrict(blog.slug || targetSlug)}`)
             .replace(/{{CREATED_AT}}/g, escapeHtml(blog.created_at));
 
+        if (parikramaMetaOverride && parikramaMetaOverride.dateUpdatedLabel && parikramaMetaOverride.dateUpdatedAttr) {
+            blogHtml = blogHtml.replace(
+                /(<span><i class="fa-solid fa-calendar-days"><\/i> Published: <time class="published" datetime="[^"]*">[^<]*<\/time><\/span>)/,
+                `$1 &nbsp;|&nbsp;\n                <span><i class="fa-solid fa-rotate"></i> Updated: <time class="updated" datetime="${escapeHtml(parikramaMetaOverride.dateUpdatedAttr)}">${escapeHtml(parikramaMetaOverride.dateUpdatedLabel)}</time></span>`
+            );
+        }
+
         // ── Apply parikrama-specific meta & H1 overrides AFTER generic replacements ──
-        // (parikramaMetaOverride title/desc are already baked in via ogTitle above;
-        //  these regex passes catch any stale fallback values in the H1 and BlogPosting schema)
         if (parikramaMetaOverride) {
             blogHtml = blogHtml
                 .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(parikramaMetaOverride.title)}<\/title>`)
-                .replace(/(<h1 class="blog-detail-title">)[^<]*(<\/h1>)/, `$1${escapeHtml(parikramaMetaOverride.title)}$2`);
+                .replace(/(<h1 class="blog-detail-title">)[^<]*(<\/h1>)/, `$1${escapeHtml(finalBlogTitle)}$2`);
         }
 
         blogHtml = applySharedLayout(blogHtml, '/blogs');
 
-        // Enable HTTP Edge Cache Control for fast TTFB & instant response
+        res.setHeader('Link', blogLinkHeader);
+        res.vary('Accept');
         res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
+        if (isMarkdownRequest || acceptsMarkdown(req)) {
+            return res.type('text/markdown; charset=utf-8').send(htmlToBlogMarkdown(blogHtml, blogCanonicalUrl));
+        }
         res.send(blogHtml);
     } catch (err) {
         console.error('SSR Blog Error:', err);

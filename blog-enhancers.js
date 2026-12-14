@@ -3375,219 +3375,19 @@ BLOG_ENHANCERS['adi-kailash-yatra-2026-suspended-due-to-weather-official-reopeni
 // ─────────────────────────────────────────────────────────────────────────────
 BLOG_ENHANCERS['when-does-adi-kailash-yatra-2026-close-for-winter'] = {
     meta: {
-        title: 'When Does Adi Kailash Yatra 2026 Close for Winter? Closing Dates, Snowfall & Last Batch Guide | Rudraansh Yatra',
-        desc: 'Official status on Adi Kailash Yatra 2026 winter closure. SDM Dharchula clarifies no specific closing date or permit deadline has been declared yet; permits remain weather-dependent.',
-        dateModified: '2026-09-09T12:00:00+05:30'
+        title: 'Adi Kailash Yatra Winter Closing Dates 2026 & May Reopening',
+        h1: 'When Does Adi Kailash Yatra Close for Winter? 2026–27 Dates & Guide',
+        desc: 'Adi Kailash Mandir kapat closed Nov 5, 2026 and SDM permits pause for winter snowfall. Check full Nov–May closure timeline, temperatures & May 2027 reopening.',
+        dateModified: '2026-12-14T22:20:00+05:30',
+        dateUpdatedLabel: 'December 14, 2026',
+        dateUpdatedAttr: '2026-12-14',
+        ogImage: 'https://rudraanshyatra.com/assets/images/adi-kailash-winter-closing.webp',
+        ogImageWidth: '1024',
+        ogImageHeight: '553',
+        ogImageAlt: 'Snow-dusted stone pathway at Shiva-Parvati Temple, Jolingkong (4,570m) below Mount Adi Kailash in autumn'
     },
 
-    schemas: `
-    <!-- AIO / GEO / SEO / AEO Schema 1: Comprehensive FAQPage Schema -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "When does the Adi Kailash Yatra close for winter in 2026?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "The official operational closing date for the Adi Kailash and Om Parvat Yatra 2026 has NOT been fixed yet. As confirmed by the Sub-Divisional Magistrate (SDM) Office in Dharchula, the administration has not declared any specific deadline. The yatra typically concludes in early to mid-November depending on winter snowfall and weather clearance. Inner Line Permits (ILPs) continue to be processed and issued daily based on road condition reports until an official administrative notification is released."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What is the departure date for the last batch to Adi Kailash in 2026?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Late autumn civilian 4x4 Bolero batches continue to depart from Dharchula in early November on a rolling, weather-dependent basis. Yatris should connect directly with registered local ground operators like Rudraansh Yatra to join verified departure slots before high-altitude snowfall sets in."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Why does the Adi Kailash Yatra close in November?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "The yatra closes in November due to 5 high-altitude ground realities: (1) Freezing of outdoor gravity water pipelines at Gunji and Jolingkong (-10°C to -18°C); (2) Annual seasonal migration (Kooch) of native Rung villagers from Byas Valley to lower Dharchula, shutting down all village homestays; (3) Heavy snowfall accumulation (3 to 6 ft) burying high roads; (4) BRO snow-clearing assets focusing strictly on military border lifelines; and (5) Severe hypothermia and Acute Mountain Sickness (AMS) risks for civilian travelers."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Can we visit Adi Kailash or Om Parvat in December or January?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "No. The Adi Kailash and Om Parvat route is strictly closed to all civilian tourists and pilgrims in December, January, February, and March. Road tracks past Budhi are buried under deep snow drifts, temperatures plunge below -20°C, and ITBP checkposts at Tawaghat enforce a complete ban on civilian entry."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What is the deadline for obtaining an Inner Line Permit (ILP) before winter closure?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "The SDM Office in Dharchula has confirmed that NO specific deadline or cutoff date has been set for Inner Line Permits. ILPs continue to be issued daily based on road viability and weather clearance until an official administrative closing order is issued. However, pilgrims are advised to submit their documents (Aadhaar, police verification, and MBBS fitness certificate) well in advance to avoid last-minute delays."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "When does Parvati Sarovar freeze over completely?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Parvati Sarovar (elevation 4,500m / 14,995 ft) begins forming shore ice crystals by late October. By the second week of November, the entire surface freezes into a solid turquoise ice sheet, remaining frozen through April until the spring thaw in May."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "How cold does it get at Gunji and Jolingkong in late October and November?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "In late October, daytime temperatures range from 4°C to 10°C, while night temperatures drop to -2°C to -6°C. In early November, daytime temperatures barely reach 0°C to 4°C, and night temperatures plunge to between -8°C and -16°C with intense high-altitude wind chill."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What is the Byas Valley winter migration (Kooch)?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "The Byas Valley winter migration, known locally as 'Kooch', is the ancestral transhumance migration of the indigenous Rung (Shauka) community from high-altitude villages (Gunji, Nabi, Rongkong, Kuti, Napalchu) down to Dharchula. Taking place between late October and early November, the entire village population relocates with livestock to escape harsh winter freezes."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Is October better than November for visiting Adi Kailash?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes. October is considered the prime golden month of the entire year. It offers crystal-clear cloudless skies, 100% sharp visibility of the Om Parvat 'ॐ' snow formation, fully operational homestays with hot meals and woodfire tandoors, and manageable daytime temperatures (8°C to 14°C) without the extreme sub-zero hazards of November."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "When will the Adi Kailash Yatra reopen in 2027?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "The Adi Kailash Yatra is scheduled to reopen for the spring/summer season between May 10 and May 15, 2027, following the completion of 'Operation Snow Clearance' by Border Roads Organisation (BRO Project Hirak) and the return migration of local villagers."
-          }
-        }
-      ]
-    }
-    </script>
-
-    <!-- AIO / GEO / SEO Schema 2: Authoritative BlogPosting & Knowledge Graph Schema -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "BlogPosting",
-      "@id": "https://rudraanshyatra.com/blog/when-does-adi-kailash-yatra-2026-close-for-winter#article",
-      "mainEntityOfPage": {
-        "@type": "WebPage",
-        "@id": "https://rudraanshyatra.com/blog/when-does-adi-kailash-yatra-2026-close-for-winter"
-      },
-      "headline": "When Does Adi Kailash Yatra 2026 Close for Winter? Closing Dates, Snowfall & Last Batch Guide",
-      "description": "Official update on Adi Kailash Yatra 2026 winter closure. SDM Dharchula clarifies no specific deadline has been declared yet; permits remain active on daily weather clearance.",
-      "image": {
-        "@type": "ImageObject",
-        "url": "https://rudraanshyatra.com/assets/images/adi-kailash-winter-closing.webp",
-        "width": 1024,
-        "height": 553,
-        "caption": "Shiva-Parvati Temple at Jolingkong beneath snow-capped Mount Adi Kailash before winter snowfall closure - Rudraansh Yatra"
-      },
-      "datePublished": "2026-09-09T12:00:00+05:30",
-      "dateModified": "2026-09-09T12:00:00+05:30",
-      "author": {
-        "@type": "Person",
-        "name": "Dheerendra Rautela",
-        "jobTitle": "Founder & Himalayan Expedition Director",
-        "url": "https://rudraanshyatra.com/about",
-        "worksFor": {
-          "@type": "TravelAgency",
-          "@id": "https://rudraanshyatra.com/#organization"
-        }
-      },
-      "publisher": {
-        "@type": "TravelAgency",
-        "@id": "https://rudraanshyatra.com/#organization",
-        "name": "Rudraansh Yatra",
-        "logo": {
-          "@type": "ImageObject",
-          "url": "https://rudraanshyatra.com/assets/images/logo.webp"
-        }
-      },
-      "speakable": {
-        "@type": "SpeakableSpecification",
-        "cssSelector": [
-          "#aeo-winter-closing-answer",
-          ".ry-winter-tldr",
-          ".blog-heading"
-        ]
-      },
-      "about": [
-        {
-          "@type": "Place",
-          "name": "Adi Kailash",
-          "containedInPlace": {
-            "@type": "AdministrativeArea",
-            "name": "Pithoragarh, Uttarakhand, India"
-          }
-        },
-        {
-          "@type": "Place",
-          "name": "Om Parvat",
-          "containedInPlace": {
-            "@type": "AdministrativeArea",
-            "name": "Pithoragarh, Uttarakhand, India"
-          }
-        },
-        {
-          "@type": "GovernmentOrganization",
-          "name": "Border Roads Organisation (BRO)",
-          "alternateName": "Project Hirak / 67 RCC"
-        },
-        {
-          "@type": "GovernmentOrganization",
-          "name": "Indo-Tibetan Border Police (ITBP)",
-          "alternateName": "ITBP 7th & 14th Battalions"
-        },
-        {
-          "@type": "GovernmentOrganization",
-          "name": "SDM Office Dharchula",
-          "description": "Inner Line Permit issuing authority for Byas Valley"
-        }
-      ],
-      "keywords": "When does Adi Kailash close for winter 2026, Adi Kailash closing date 2026, Adi Kailash winter closing dates, Adi Kailash last batch departure, Can we visit Adi Kailash in November, Adi Kailash snowfall forecast, Parvati Sarovar winter freeze, Byas Valley Kooch migration, Rudraansh Yatra",
-      "articleSection": "Pilgrimage Guidelines & Weather Alerts",
-      "inLanguage": "en-IN",
-      "isAccessibleForFree": true
-    }
-    </script>
-
-    <!-- Schema 3: BreadcrumbList Schema -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      "@id": "https://rudraanshyatra.com/blog/when-does-adi-kailash-yatra-2026-close-for-winter#breadcrumb",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "Home",
-          "item": "https://rudraanshyatra.com/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "Travel Diaries",
-          "item": "https://rudraanshyatra.com/blogs"
-        },
-        {
-          "@type": "ListItem",
-          "position": 3,
-          "name": "When Does Adi Kailash Yatra Close for Winter 2026?",
-          "item": "https://rudraanshyatra.com/blog/when-does-adi-kailash-yatra-2026-close-for-winter"
-        }
-      ]
-    }
-    </script>
-`,
+    schemas: '',
 
     render: function(paragraphsHtml) {
         // AEO / Voice Search Direct Answer Executive Summary Box
@@ -3595,61 +3395,61 @@ BLOG_ENHANCERS['when-does-adi-kailash-yatra-2026-close-for-winter'] = {
         <!-- ==========================================================================
              AEO / VOICE SEARCH / ZERO-CLICK FEATURED SNIPPET EXECUTIVE ANSWER BOX
              ========================================================================== -->
-        <div id="aeo-winter-closing-answer" style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); border: 2px solid #f59e0b; border-radius: 16px; padding: 26px; margin: 0 0 32px 0; color: #ffffff; box-shadow: 0 16px 36px rgba(15, 23, 42, 0.45); position: relative; overflow: hidden;">
-            <div style="position: absolute; top: -10px; right: -10px; background: rgba(245, 158, 11, 0.12); width: 140px; height: 140px; border-radius: 50%; pointer-events: none;"></div>
+        <div id="aeo-winter-closing-answer" style="background: linear-gradient(135deg, #17232B 0%, #1e1b4b 100%); border: 2px solid #E89D72; border-radius: 16px; padding: 26px; margin: 0 0 32px 0; color: #ffffff; box-shadow: 0 16px 36px rgba(15, 23, 42, 0.45); position: relative; overflow: hidden;">
+            <div style="position: absolute; top: -10px; right: -10px; background: rgba(232, 157, 114, 0.12); width: 140px; height: 140px; border-radius: 50%; pointer-events: none;"></div>
             
             <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
-                <span style="background: rgba(239, 68, 68, 0.22); border: 1.5px solid #ef4444; color: #fca5a5; font-size: 13px; font-weight: 800; padding: 6px 14px; border-radius: 30px; display: inline-flex; align-items: center; gap: 7px; text-transform: uppercase; letter-spacing: 0.5px;">
-                    <i class="fa-solid fa-cloud-sun" style="color: #6ee7b7;"></i> Winter Closing: Subject to Weather & Official Notification (No Fixed Date Yet)
+                <span style="background: rgba(239, 68, 68, 0.22); border: 1.5px solid #ef4444; color: #fecaca; font-size: 13px; font-weight: 800; padding: 6px 14px; border-radius: 30px; display: inline-flex; align-items: center; gap: 7px; text-transform: uppercase; letter-spacing: 0.5px;">
+                    <i class="fa-solid fa-snowflake" style="color: #7dd3fc;"></i> Winter Closure Active: Kapat Closed Nov 5, 2026 • Reopens May 2027
                 </span>
                 <span style="font-size: 13px; color: #cbd5e1; font-weight: 600;">
-                    <i class="fa-solid fa-clock-rotate-left" style="color: #f59e0b;"></i> Byas Valley Seasonal Cycle
+                    <i class="fa-solid fa-clock-rotate-left" style="color: #E89D72;"></i> Byas Valley Winter Cycle
                 </span>
             </div>
 
-            <h3 style="font-family: var(--font-serif); font-size: 24px; color: #fef08a; margin: 0 0 14px 0; line-height: 1.35;">
-                Executive Quick Answer: Adi Kailash Yatra 2026 Winter Closure Schedule
-            </h3>
+            <h2 class="blog-heading" style="font-family: var(--font-serif); font-size: 24px; color: #F8ECE6 !important; margin: 0 0 14px 0 !important; line-height: 1.35;">
+                Executive Quick Answer: Adi Kailash Yatra Winter Closure &amp; May 2027 Schedule
+            </h2>
 
             <p class="ry-winter-tldr" style="font-size: 16px; line-height: 1.7; color: #f1f5f9; margin: 0 0 18px 0;">
-                As clarified by the <strong>Sub-Divisional Magistrate (SDM) Office in Dharchula</strong>, <strong>no specific closing date or permit deadline has been declared yet</strong> for the 2026 Adi Kailash Yatra. Inner Line Permits (ILP) and civilian vehicle convoys continue to be processed and operated on a <strong>daily weather and road clearance basis</strong>. The annual winter closure typically takes effect in early to mid-November once heavy snowfall and sub-zero freezes naturally set in, followed by an official administrative order from the district authorities. Yatris planning autumn travel should coordinate in real-time with verified local operators.
+                The <strong>2026 Adi Kailash Yatra is now closed for deep winter</strong>. After opening on September 20, the <strong>Adi Kailash Mandir kapat</strong> at Jolingkong closed on <a href="/blog/adi-kailash-mandir-kapat-closed-5-november-winter-status" style="color: #E89D72; font-weight: 700; text-decoration: underline;">November 5, 2026</a>. In early November, the <strong>SDM Office Dharchula</strong> issued each <strong>Inner Line Permit (ILP)</strong> on a daily weather check rather than a preset calendar cutoff. By mid-November, heavy snow and Rung village winter migration pause travel in Vyas Valley until the <strong>May 10–15, 2027 spring reopening</strong>.
             </p>
 
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 22px;">
                 <div style="background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 12px 14px;">
-                    <div style="font-size: 12px; color: #cbd5e1; font-weight: 700; text-transform: uppercase;">Closing Status</div>
-                    <div style="font-size: 16px; color: #6ee7b7; font-weight: 800; margin-top: 3px;">No Fixed Date Yet</div>
-                    <div style="font-size: 12px; color: #cbd5e1; margin-top: 2px;">Subject to Snow & Govt Order</div>
+                    <div style="font-size: 12px; color: #cbd5e1; font-weight: 700; text-transform: uppercase;">Mandir Kapat Status</div>
+                    <div style="font-size: 16px; color: #fca5a5; font-weight: 800; margin-top: 3px;">Closed Nov 5, 2026</div>
+                    <div style="font-size: 12px; color: #cbd5e1; margin-top: 2px;">Jolingkong Shrine Portals Shut</div>
                 </div>
 
                 <div style="background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 12px 14px;">
-                    <div style="font-size: 12px; color: #cbd5e1; font-weight: 700; text-transform: uppercase;">Late Season Batches</div>
-                    <div style="font-size: 16px; color: #fde047; font-weight: 800; margin-top: 3px;">Departing Daily</div>
-                    <div style="font-size: 12px; color: #cbd5e1; margin-top: 2px;">Weather Permitting from Dharchula</div>
+                    <div style="font-size: 12px; color: #cbd5e1; font-weight: 700; text-transform: uppercase;">Winter Shutdown</div>
+                    <div style="font-size: 16px; color: #E89D72; font-weight: 800; margin-top: 3px;">Mid-Nov – Mid-May</div>
+                    <div style="font-size: 12px; color: #cbd5e1; margin-top: 2px;">Snow &amp; Rung Kooch Migration</div>
                 </div>
 
                 <div style="background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 12px 14px;">
-                    <div style="font-size: 12px; color: #cbd5e1; font-weight: 700; text-transform: uppercase;">SDM Permit Status</div>
-                    <div style="font-size: 16px; color: #6ee7b7; font-weight: 800; margin-top: 3px;">Active (No Cutoff)</div>
-                    <div style="font-size: 12px; color: #cbd5e1; margin-top: 2px;">Issued Daily on Weather Clearance</div>
+                    <div style="font-size: 12px; color: #cbd5e1; font-weight: 700; text-transform: uppercase;">SDM ILP Rule</div>
+                    <div style="font-size: 16px; color: #7dd3fc; font-weight: 800; margin-top: 3px;">Paused for Winter</div>
+                    <div style="font-size: 12px; color: #cbd5e1; margin-top: 2px;">Weather-Driven in Autumn</div>
                 </div>
 
                 <div style="background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 12px 14px;">
-                    <div style="font-size: 12px; color: #cbd5e1; font-weight: 700; text-transform: uppercase;">Spring 2027 Reopening</div>
-                    <div style="font-size: 16px; color: #7dd3fc; font-weight: 800; margin-top: 3px;">May 10 – May 15, 2027</div>
+                    <div style="font-size: 12px; color: #cbd5e1; font-weight: 700; text-transform: uppercase;">Spring 2027 Opening</div>
+                    <div style="font-size: 16px; color: #6ee7b7; font-weight: 800; margin-top: 3px;">May 10 – May 15, 2027</div>
                     <div style="font-size: 12px; color: #cbd5e1; margin-top: 2px;">Post-BRO Snow Clearance</div>
                 </div>
             </div>
 
             <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
-                <a href="https://wa.me/917617617651?text=Namaste!%20I%20am%20inquiring%20about%20the%20final%20October/November%202026%20Adi%20Kailash%20batches%20before%20winter%20closing." target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 8px; background: #127035; color: #ffffff; padding: 11px 20px; border-radius: 8px; font-weight: 700; font-size: 14px; text-decoration: none; box-shadow: 0 4px 14px rgba(37, 211, 102, 0.35);">
-                    <i class="fa-brands fa-whatsapp" style="font-size: 17px;"></i> Book Last 2026 Batch on WhatsApp
+                <a href="https://wa.me/917617617651?text=Namaste!%20I%20want%20to%20pre-book%20a%20May-June%20or%20Sept-Oct%202027%20Adi%20Kailash%20batch." target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 8px; background: #1E3A34; color: #ffffff; padding: 11px 20px; border-radius: 8px; font-weight: 700; font-size: 14px; text-decoration: none; box-shadow: 0 4px 14px rgba(30, 58, 52, 0.45);">
+                    <i class="fa-brands fa-whatsapp" style="font-size: 17px;"></i> Pre-Book 2027 Yatra on WhatsApp
                 </a>
-                <a href="/adi-kailash" style="display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; padding: 11px 20px; border-radius: 8px; font-weight: 800; font-size: 14px; text-decoration: none; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);">
-                    <i class="fa-solid fa-mountain" style="font-size: 15px;"></i> View Autumn Packages
+                <a href="/adi-kailash" style="display: inline-flex; align-items: center; gap: 8px; background: #9A3D1C; color: #ffffff; padding: 11px 20px; border-radius: 8px; font-weight: 800; font-size: 14px; text-decoration: none; box-shadow: 0 4px 14px rgba(154, 61, 28, 0.4);">
+                    <i class="fa-solid fa-mountain" style="font-size: 15px;"></i> Explore 2027 Yatra Packages
                 </a>
                 <span style="font-size: 13px; color: #cbd5e1; margin-left: auto;">
-                    <i class="fa-solid fa-location-dot" style="color: #f59e0b;"></i> Ground Ops: Dharchula & Pithoragarh
+                    <i class="fa-solid fa-location-dot" style="color: #E89D72;"></i> Ground Ops: Dharchula &amp; Pithoragarh
                 </span>
             </div>
         </div>
@@ -3658,63 +3458,63 @@ BLOG_ENHANCERS['when-does-adi-kailash-yatra-2026-close-for-winter'] = {
         // GEO Comparison Table 1: 2026 Autumn-to-Winter Transition Timeline
         const geoTable1 = `
         <div class="ry-table-responsive-wrap" style="margin: 24px 0;">
-            <table style="width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; background: #0f172a; border: 1px solid #334155; border-radius: 12px; overflow: hidden; color: #f8fafc;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; background: #17232B; border: 1px solid #334155; border-radius: 12px; overflow: hidden; color: #F6F3EC;">
                 <thead>
-                    <tr style="background: #1e293b; color: #facc15; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #475569;">
+                    <tr style="background: #1e293b; color: #E89D72; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #475569;">
                         <th style="padding: 14px 16px;">Season Phase</th>
                         <th style="padding: 14px 16px;">Operational Dates</th>
                         <th style="padding: 14px 16px;">Temperatures (Day / Night)</th>
                         <th style="padding: 14px 16px;">BRO Road Status</th>
                         <th style="padding: 14px 16px;">SDM ILP Status</th>
-                        <th style="padding: 14px 16px;">Darshan & 'ॐ' Visibility</th>
+                        <th style="padding: 14px 16px;">Darshan &amp; 'ॐ' Visibility</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr style="border-bottom: 1px solid #1e293b; background: rgba(34, 197, 94, 0.05);">
-                        <td style="padding: 14px 16px; font-weight: 700; color: #86efac;">Fresh Post-Monsoon Opening</td>
+                        <td style="padding: 14px 16px; font-weight: 700; color: #86efac;">Post-Monsoon Opening</td>
                         <td style="padding: 14px 16px;">Sept 20 – Sept 30, 2026</td>
                         <td style="padding: 14px 16px;">12°C to 18°C / 2°C to 5°C</td>
-                        <td style="padding: 14px 16px;">Fully Graded & Open for 4x4</td>
+                        <td style="padding: 14px 16px;">Graded &amp; Open for 4x4</td>
                         <td style="padding: 14px 16px; color: #86efac; font-weight: 600;">Active Daily Issuance</td>
-                        <td style="padding: 14px 16px;">Lush green valleys, clear morning views</td>
+                        <td style="padding: 14px 16px;">Green valleys, clear dawn views</td>
                     </tr>
                     <tr style="border-bottom: 1px solid #1e293b; background: rgba(245, 158, 11, 0.06);">
-                        <td style="padding: 14px 16px; font-weight: 700; color: #fde047;">Peak Golden Darshan Window</td>
-                        <td style="padding: 14px 16px;">Oct 1 – Oct 31, 2026<br><span style="color: #fde047; font-size:11.5px;">⚠️ ILP paused Oct 19–26 for Marathon (<a href="/blog/adi-kailash-ilp-suspended-oct-19-to-26-2026-for-parikrama-run" style="color:#fde047; text-decoration:underline;">notice</a>)</span></td>
+                        <td style="padding: 14px 16px; font-weight: 700; color: #E89D72;">Peak Golden Darshan</td>
+                        <td style="padding: 14px 16px;">Oct 1 – Oct 31, 2026<br><span style="color: #E89D72; font-size: 12px;">ILP paused Oct 19–26 for <a href="/blog/adi-kailash-parikrama-run-2-0-winners-results-gunji" style="color: #F8ECE6; text-decoration: underline;">Parikrama Run</a></span></td>
                         <td style="padding: 14px 16px;">8°C to 14°C / -2°C to -6°C</td>
-                        <td style="padding: 14px 16px;">Dry, stable, peak 4x4 transit</td>
-                        <td style="padding: 14px 16px; color: #fde047; font-weight: 600;">High Volume Pre-bookings</td>
-                        <td style="padding: 14px 16px;">100% crisp blue skies, perfect 'ॐ' symbol</td>
+                        <td style="padding: 14px 16px;">Dry, stable 4x4 transit</td>
+                        <td style="padding: 14px 16px; color: #E89D72; font-weight: 600;">Peak Autumn Bookings</td>
+                        <td style="padding: 14px 16px;">100% crisp blue skies &amp; Om symbol</td>
                     </tr>
                     <tr style="border-bottom: 1px solid #1e293b; background: rgba(249, 115, 22, 0.06);">
-                        <td style="padding: 14px 16px; font-weight: 700; color: #fdba74;">Late Autumn Wind-Down</td>
-                        <td style="padding: 14px 16px;">Early November 2026</td>
+                        <td style="padding: 14px 16px; font-weight: 700; color: #fdba74;">Kapat &amp; Final Wind-Down</td>
+                        <td style="padding: 14px 16px;">Nov 1 – Nov 10, 2026</td>
                         <td style="padding: 14px 16px;">0°C to 5°C / -8°C to -15°C</td>
-                        <td style="padding: 14px 16px;">Morning black ice, monitored convoys</td>
-                        <td style="padding: 14px 16px; color: #6ee7b7; font-weight: 600;">Active (Weather Dependent)</td>
-                        <td style="padding: 14px 16px;">Glacial frost, partial Parvati Sarovar freeze</td>
+                        <td style="padding: 14px 16px;">Black ice; weather-checked</td>
+                        <td style="padding: 14px 16px; color: #7dd3fc; font-weight: 600;">Kapat Closed Nov 5; Kooch Nov 5–8</td>
+                        <td style="padding: 14px 16px;">Glacial frost; edge ice on lake</td>
                     </tr>
                     <tr style="background: rgba(239, 68, 68, 0.08);">
-                        <td style="padding: 14px 16px; font-weight: 700; color: #fca5a5;">Deep Winter Lockdown</td>
-                        <td style="padding: 14px 16px;">Nov 11, 2026 – May 10, 2027</td>
+                        <td style="padding: 14px 16px; font-weight: 700; color: #fca5a5;">Deep Winter Closure</td>
+                        <td style="padding: 14px 16px;">Mid-Nov 2026 – May 10, 2027</td>
                         <td style="padding: 14px 16px;">-5°C to -12°C / -15°C to -25°C</td>
-                        <td style="padding: 14px 16px; color: #fca5a5; font-weight: 600;">Closed (3–6 ft Snow Drifts)</td>
-                        <td style="padding: 14px 16px; color: #fca5a5; font-weight: 600;">Completely Suspended</td>
-                        <td style="padding: 14px 16px;">Inaccessible to civilians; Military only</td>
+                        <td style="padding: 14px 16px; color: #fca5a5; font-weight: 600;">Closed (3–6 ft Snow)</td>
+                        <td style="padding: 14px 16px; color: #fca5a5; font-weight: 600;">Suspended for Civilians</td>
+                        <td style="padding: 14px 16px;">Closed to yatris; defense posts only</td>
                     </tr>
                 </tbody>
             </table>
         </div>
         `;
 
-        // GEO Sector Accessibility Matrix
+        // GEO Sector Accessibility Matrix (standardized with data/treks.json)
         const geoTable2 = `
         <div class="ry-table-responsive-wrap" style="margin: 24px 0;">
-            <table style="width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; background: #0f172a; border: 1px solid #334155; border-radius: 12px; overflow: hidden; color: #f8fafc;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; background: #17232B; border: 1px solid #334155; border-radius: 12px; overflow: hidden; color: #F6F3EC;">
                 <thead>
                     <tr style="background: #1e293b; color: #7dd3fc; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #475569;">
                         <th style="padding: 14px 16px;">Sector / Checkpoint</th>
-                        <th style="padding: 14px 16px;">Altitude</th>
+                        <th style="padding: 14px 16px;">Altitude (treks.json)</th>
                         <th style="padding: 14px 16px;">Late Autumn Conditions</th>
                         <th style="padding: 14px 16px;">Winter Snowfall Risk</th>
                         <th style="padding: 14px 16px;">Road Accessibility</th>
@@ -3723,98 +3523,98 @@ BLOG_ENHANCERS['when-does-adi-kailash-yatra-2026-close-for-winter'] = {
                 </thead>
                 <tbody>
                     <tr style="border-bottom: 1px solid #1e293b;">
-                        <td style="padding: 14px 16px; font-weight: 700; color: #f8fafc;">Dharchula Base Town</td>
-                        <td style="padding: 14px 16px;">915m (3,002 ft)</td>
+                        <td style="padding: 14px 16px; font-weight: 700; color: #F6F3EC;">Dharchula Base Town</td>
+                        <td style="padding: 14px 16px;">915 m (3,002 ft)</td>
                         <td style="padding: 14px 16px;">Mild, sunny (15°C–22°C)</td>
                         <td style="padding: 14px 16px;">0% (No snowfall)</td>
                         <td style="padding: 14px 16px; color: #86efac; font-weight: 600;">Open 365 days</td>
-                        <td style="padding: 14px 16px;">Hotels & guest houses fully open</td>
+                        <td style="padding: 14px 16px;">Hotels open all year</td>
                     </tr>
                     <tr style="border-bottom: 1px solid #1e293b;">
-                        <td style="padding: 14px 16px; font-weight: 700; color: #f8fafc;">Tawaghat ITBP Checkpost</td>
-                        <td style="padding: 14px 16px;">1,100m (3,608 ft)</td>
-                        <td style="padding: 14px 16px;">Pleasant daytime temperatures</td>
+                        <td style="padding: 14px 16px; font-weight: 700; color: #F6F3EC;">Tawaghat ITBP Checkpost</td>
+                        <td style="padding: 14px 16px;">1,100 m (3,609 ft)</td>
+                        <td style="padding: 14px 16px;">Cool valley winds</td>
                         <td style="padding: 14px 16px;">0% (No snowfall)</td>
-                        <td style="padding: 14px 16px; color: #fca5a5; font-weight: 600;">Civilian Gate Locks Nov 10</td>
-                        <td style="padding: 14px 16px;">Transit checkpoint only</td>
+                        <td style="padding: 14px 16px; color: #fca5a5; font-weight: 600;">Tourist entry pauses mid-Nov</td>
+                        <td style="padding: 14px 16px;">Permit inspection gate</td>
                     </tr>
                     <tr style="border-bottom: 1px solid #1e293b;">
-                        <td style="padding: 14px 16px; font-weight: 700; color: #f8fafc;">Chialekh Ridge & Garbyang</td>
-                        <td style="padding: 14px 16px;">3,150m (10,334 ft)</td>
-                        <td style="padding: 14px 16px;">Biting winds, morning frost</td>
-                        <td style="padding: 14px 16px;">High after Oct 28</td>
-                        <td style="padding: 14px 16px; color: #fdba74; font-weight: 600;">Hazardous morning black ice</td>
+                        <td style="padding: 14px 16px; font-weight: 700; color: #F6F3EC;">Chialekh Ridge &amp; Garbyang</td>
+                        <td style="padding: 14px 16px;">3,150 m (10,335 ft)</td>
+                        <td style="padding: 14px 16px;">Heavy frost &amp; wind chill</td>
+                        <td style="padding: 14px 16px;">High after late Oct</td>
+                        <td style="padding: 14px 16px; color: #fdba74; font-weight: 600;">Morning black ice hazard</td>
                         <td style="padding: 14px 16px;">ITBP post only</td>
                     </tr>
                     <tr style="border-bottom: 1px solid #1e293b;">
-                        <td style="padding: 14px 16px; font-weight: 700; color: #f8fafc;">Gunji & Nabi Villages</td>
-                        <td style="padding: 14px 16px;">3,200m (10,500 ft)</td>
+                        <td style="padding: 14px 16px; font-weight: 700; color: #F6F3EC;">Gunji &amp; Nabi Villages</td>
+                        <td style="padding: 14px 16px;">3,200 m (10,499 ft)</td>
                         <td style="padding: 14px 16px;">Sub-zero nights (-8°C), frozen pipes</td>
                         <td style="padding: 14px 16px;">Very High in November</td>
-                        <td style="padding: 14px 16px; color: #fdba74; font-weight: 600;">Passable till Nov 10</td>
+                        <td style="padding: 14px 16px; color: #fdba74; font-weight: 600;">Closes mid-November</td>
                         <td style="padding: 14px 16px; color: #fca5a5; font-weight: 600;">Villagers migrate Nov 5–8</td>
                     </tr>
                     <tr style="border-bottom: 1px solid #1e293b;">
-                        <td style="padding: 14px 16px; font-weight: 700; color: #f8fafc;">Nabhidhang (Om Parvat View)</td>
-                        <td style="padding: 14px 16px;">4,267m (13,999 ft)</td>
-                        <td style="padding: 14px 16px;">Sub-zero day & night (-5°C to -15°C)</td>
-                        <td style="padding: 14px 16px;">Severe late October onward</td>
-                        <td style="padding: 14px 16px; color: #fca5a5; font-weight: 600;">Closed to tourists Nov 10</td>
+                        <td style="padding: 14px 16px; font-weight: 700; color: #F6F3EC;">Nabhidhang (Om Parvat View)</td>
+                        <td style="padding: 14px 16px;">4,246 m (13,930 ft)</td>
+                        <td style="padding: 14px 16px;">Sub-zero day &amp; night (-5°C to -15°C)</td>
+                        <td style="padding: 14px 16px;">Severe from late Oct</td>
+                        <td style="padding: 14px 16px; color: #fca5a5; font-weight: 600;">Closed Nov – early May</td>
                         <td style="padding: 14px 16px;">KMVN fiber huts shut down</td>
                     </tr>
                     <tr>
-                        <td style="padding: 14px 16px; font-weight: 700; color: #f8fafc;">Jolingkong & Parvati Sarovar</td>
-                        <td style="padding: 14px 16px;">4,500m (14,995 ft)</td>
-                        <td style="padding: 14px 16px;">Extreme freeze, lake frozen solid</td>
-                        <td style="padding: 14px 16px;">4–8 ft snow accumulation</td>
-                        <td style="padding: 14px 16px; color: #fca5a5; font-weight: 600;">Completely Blocked Nov–May</td>
-                        <td style="padding: 14px 16px;">Camps uninstalled by Nov 5</td>
+                        <td style="padding: 14px 16px; font-weight: 700; color: #F6F3EC;">Jolingkong &amp; Parvati Sarovar</td>
+                        <td style="padding: 14px 16px;">4,570 m (14,993 ft)</td>
+                        <td style="padding: 14px 16px;">Hard freeze; lake frozen</td>
+                        <td style="padding: 14px 16px;">4–8 ft snow drifts</td>
+                        <td style="padding: 14px 16px; color: #fca5a5; font-weight: 600;">Blocked Nov – mid-May</td>
+                        <td style="padding: 14px 16px;">Base camps shut early Nov</td>
                     </tr>
                 </tbody>
             </table>
         </div>
         `;
 
-        // Conversion Trust Box & Direct Booking CTA
+        // Conversion Trust Box & Direct Booking CTA (2027 Season)
         const trustBox = `
-        <div style="background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%); border: 2px solid #d4af37; border-radius: 14px; padding: 26px; margin: 32px 0 16px 0; color: #ffffff; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);">
+        <div style="background: linear-gradient(135deg, #1e1b4b 0%, #17232B 100%); border: 2px solid #E89D72; border-radius: 14px; padding: 26px; margin: 32px 0 16px 0; color: #ffffff; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);">
             <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;">
-                <h3 style="font-family: var(--font-serif); color: #fde047; margin: 0; font-size: 22px; display: flex; align-items: center; gap: 10px;">
-                    <i class="fa-solid fa-shield-heart" style="color: #d4af37;"></i> Book the Final 2026 Batches with Rudraansh Yatra
+                <h3 style="font-family: var(--font-serif); color: #E89D72; margin: 0; font-size: 22px; display: flex; align-items: center; gap: 10px;">
+                    <i class="fa-solid fa-shield-heart" style="color: #E89D72;"></i> Reserve Your 2027 Adi Kailash Batch with Rudraansh Yatra
                 </h3>
-                <span style="background: rgba(212, 175, 55, 0.2); border: 1px solid #d4af37; border-radius: 20px; padding: 4px 14px; font-size: 12px; color: #fde68a; font-weight: 700;">
-                    Certified Pithoragarh Direct Operator
+                <span style="background: rgba(232, 157, 114, 0.18); border: 1px solid #E89D72; border-radius: 20px; padding: 4px 14px; font-size: 12px; color: #fde68a; font-weight: 700;">
+                    NIDHI &amp; MSME Certified Local Operator
                 </span>
             </div>
             
             <p style="font-size: 15px; line-height: 1.7; color: #e2e8f0; margin: 0 0 18px 0;">
-                Late-season high-altitude travel requires seasoned Himalayan navigators who monitor real-time weather forecasts, road grading updates from the BRO, and village migrations daily. With <strong>Rudraansh Yatra</strong>, you get dedicated 4x4 Bolero transport, guaranteed SDM permit processing, heated homestay rooms in Nabi and Gunji, supplemental emergency oxygen, and 24/7 on-ground assistance from native guides.
+                Whether you prefer fresh May snow walls or golden October skies, travel with native Kumaoni navigators headquartered in Pithoragarh. <strong>Rudraansh Yatra</strong> includes dedicated 4x4 Bolero convoys, fast-track SDM Dharchula ILP clearance, Rung village homestays, medical oxygen cylinders, and 24/7 ground backup.
             </p>
 
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 22px;">
                 <div style="background: rgba(255,255,255,0.06); border-radius: 8px; padding: 10px 12px; font-size: 13px; color: #e2e8f0;">
-                    &#9989; <strong>Own 4x4 Mountain Fleet:</strong> High-clearance Boleros with snow chains
+                    &#9989; <strong>Own 4x4 Bolero Fleet:</strong> Mountain-ready vehicles &amp; native drivers
                 </div>
                 <div style="background: rgba(255,255,255,0.06); border-radius: 8px; padding: 10px 12px; font-size: 13px; color: #e2e8f0;">
-                    &#9989; <strong>Emergency Oxygen:</strong> Medical cylinders & oximeters on board
+                    &#9989; <strong>Emergency Oxygen:</strong> Medical cylinders &amp; pulse oximeters onboard
                 </div>
                 <div style="background: rgba(255,255,255,0.06); border-radius: 8px; padding: 10px 12px; font-size: 13px; color: #e2e8f0;">
-                    &#9989; <strong>SDM Permit Clearance:</strong> Fast-track physical ILP endorsement
+                    &#9989; <strong>SDM ILP Clearance:</strong> End-to-end permit filing in Dharchula
                 </div>
                 <div style="background: rgba(255,255,255,0.06); border-radius: 8px; padding: 10px 12px; font-size: 13px; color: #e2e8f0;">
-                    &#9989; <strong>Heated Homestays:</strong> Authentic woodfire warmth & warm Kumaoni food
+                    &#9989; <strong>Direct Operator Pricing:</strong> Pithoragarh ₹18K · Kathgodam ₹30K · Delhi ₹35K
                 </div>
             </div>
 
             <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
-                <a href="https://wa.me/917617617651?text=Namaste!%20I%20want%20to%20reserve%20a%20seat%20for%20the%20October/November%202026%20final%20Adi%20Kailash%20batches." target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 8px; background: #127035; color: #ffffff; padding: 12px 22px; border-radius: 10px; font-weight: 700; font-size: 14.5px; text-decoration: none; box-shadow: 0 4px 14px rgba(37, 211, 102, 0.35);">
-                    <i class="fa-brands fa-whatsapp" style="font-size: 18px;"></i> Inquire on WhatsApp
+                <a href="https://wa.me/917617617651?text=Namaste!%20I%20want%20to%20pre-book%20a%20May-June%20or%20Sept-Oct%202027%20Adi%20Kailash%20batch." target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 8px; background: #1E3A34; color: #ffffff; padding: 12px 22px; border-radius: 10px; font-weight: 700; font-size: 14.5px; text-decoration: none; box-shadow: 0 4px 14px rgba(30, 58, 52, 0.45);">
+                    <i class="fa-brands fa-whatsapp" style="font-size: 18px;"></i> Pre-Book 2027 on WhatsApp
                 </a>
-                <a href="tel:+917617617651" style="display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #d4af37, #b8860b); color: #0f172a; padding: 12px 22px; border-radius: 10px; font-weight: 800; font-size: 14.5px; text-decoration: none; box-shadow: 0 4px 14px rgba(212, 175, 55, 0.35);">
+                <a href="tel:+917617617651" style="display: inline-flex; align-items: center; gap: 8px; background: #9A3D1C; color: #ffffff; padding: 12px 22px; border-radius: 10px; font-weight: 800; font-size: 14.5px; text-decoration: none; box-shadow: 0 4px 14px rgba(154, 61, 28, 0.4);">
                     <i class="fa-solid fa-phone" style="font-size: 16px;"></i> Call +91 76176 17651
                 </a>
                 <span style="font-size: 12.5px; color: #cbd5e1; margin-left: auto;">
-                    <i class="fa-solid fa-location-dot" style="color: #fde047;"></i> Physical Office: Pithoragarh, Uttarakhand
+                    <i class="fa-solid fa-location-dot" style="color: #E89D72;"></i> Physical Office: Pithoragarh, Uttarakhand
                 </span>
             </div>
         </div>
@@ -3825,14 +3625,23 @@ BLOG_ENHANCERS['when-does-adi-kailash-yatra-2026-close-for-winter'] = {
             aeoExecutiveBox
         );
 
+        // Normalize legacy altitude numbers, outdated Sept 15 mention, and contradictory 2026 live claims in DB prose
+        enriched = enriched
+            .replace(/Parvati Sarovar \(4,500m \/ 14,995 ft\)/gi, 'Parvati Sarovar (4,570 m / 14,993 ft)')
+            .replace(/Nabhidhang \/ Om Parvat Viewpoint \(Altitude: 4,267m \/ 14,000 ft\)/gi, 'Nabhidhang / Om Parvat Viewpoint (Altitude: 4,246 m / 13,930 ft)')
+            .replace(/Altitude: 500m to 1,627m/gi, 'Altitude: 554 m to 1,814 m')
+            .replace(/Altitude: 1,627m to 915m/gi, 'Altitude: 1,814 m to 915 m')
+            .replace(/reopening on September 15, 2026/gi, '<a href="/blog/adi-kailash-ilp-date-revised-to-september-20-2026-updated-from-sept-15" style="color: #9A3D1C; font-weight: 700; text-decoration: underline;">reopening on September 20, 2026</a>')
+            .replace(/How do I book the final batch of 2026\?/gi, 'When do bookings open for the May 2027 Adi Kailash Yatra?');
+
         enriched = enriched.replace(
             new RegExp('<h2 id="section-3">3\\. Autumn Month-by-Month Transition: September vs October vs November<\\/h2>', 'i'),
-            geoTable1 + '<h2 id="section-3">3. Autumn Month-by-Month Transition: September vs October vs November</h2>'
+            geoTable1 + '<h2 id="section-3" class="blog-heading">3. Autumn Weather Shift: September vs October vs November</h2>'
         );
 
         enriched = enriched.replace(
             new RegExp('<h2 id="section-4">4\\. Sector-by-Sector Accessibility & Weather Matrix: Dharchula to Jolingkong<\\/h2>', 'i'),
-            geoTable2 + '<h2 id="section-4">4. Sector-by-Sector Accessibility & Weather Matrix: Dharchula to Jolingkong</h2>'
+            geoTable2 + '<h2 id="section-4" class="blog-heading">4. Sector-by-Sector Route Conditions: Kathgodam to Jolingkong</h2>'
         );
 
         enriched = enriched.replace(

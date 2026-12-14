@@ -395,10 +395,10 @@ function verifyTreksSync(reporter) {
     assert(!idxPage.raw.includes('Punetha Bookstore'), null, 'index.html still contains old office landmark typo');
     pass('index.html package cards and JSON-LD verified against data/treks.json');
 
-    // 6. Refund Policy parity across legal & FAQ pages
+    // 6. Refund Policy parity across legal, FAQ, and Khaliya Top pages
     const pol = policies['standard-kumaon-yatra'];
     if (pol) {
-        for (const legalFile of ['faq.html', 'refund-policy.html']) {
+        for (const legalFile of ['faq.html', 'refund-policy.html', 'khaliya-top.html']) {
             const page = readPage(legalFile);
             for (const tier of pol.cancellationTiers) {
                 if (tier.refundPercent > 0) {
@@ -410,7 +410,7 @@ function verifyTreksSync(reporter) {
                 }
             }
         }
-        pass('faq.html & refund-policy.html verified against data/treks.json refundPolicies');
+        pass('faq.html, refund-policy.html & khaliya-top.html verified against data/treks.json refundPolicies');
     }
 
     // 7. Server pricing authority reads data/treks.json

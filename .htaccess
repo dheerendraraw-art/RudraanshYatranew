@@ -50,10 +50,26 @@ AddType font/woff2 .woff2
     RewriteCond %{THE_REQUEST} \s/+(.*?)\.html[\s?] [NC]
     RewriteRule ^ /%1 [R=301,L]
 
-    # Serve token-efficient Markdown for AI agents on GET / or GET /index.md
+    # Serve token-efficient Markdown for AI agents on GET / or GET /index.md and /adi-kailash
     RewriteRule ^index\.md$ /assets/agent/home-markdown.txt [L,T=text/markdown,E=Cache-Control:no-cache]
     RewriteCond %{HTTP:Accept} text/markdown [NC]
     RewriteRule ^/?$ /assets/agent/home-markdown.txt [L,T=text/markdown,E=Cache-Control:no-cache]
+
+    RewriteRule ^adi-kailash\.md$ /assets/agent/adi-kailash-markdown.txt [L,T=text/markdown,E=Cache-Control:no-cache]
+    RewriteCond %{HTTP:Accept} text/markdown [NC]
+    RewriteRule ^adi-kailash/?$ /assets/agent/adi-kailash-markdown.txt [L,T=text/markdown,E=Cache-Control:no-cache]
+
+    RewriteRule ^darma-valley\.md$ /assets/agent/darma-valley-markdown.txt [L,T=text/markdown,E=Cache-Control:no-cache]
+    RewriteCond %{HTTP:Accept} text/markdown [NC]
+    RewriteRule ^darma-valley/?$ /assets/agent/darma-valley-markdown.txt [L,T=text/markdown,E=Cache-Control:no-cache]
+
+    RewriteRule ^khaliya-top\.md$ /assets/agent/khaliya-top-markdown.txt [L,T=text/markdown,E=Cache-Control:no-cache]
+    RewriteCond %{HTTP:Accept} text/markdown [NC]
+    RewriteRule ^khaliya-top/?$ /assets/agent/khaliya-top-markdown.txt [L,T=text/markdown,E=Cache-Control:no-cache]
+
+    RewriteRule ^blog/when-does-adi-kailash-yatra-2026-close-for-winter\.md$ /assets/agent/blog-winter-closing-markdown.txt [L,T=text/markdown,E=Cache-Control:no-cache]
+    RewriteCond %{HTTP:Accept} text/markdown [NC]
+    RewriteRule ^blog/when-does-adi-kailash-yatra-2026-close-for-winter/?$ /assets/agent/blog-winter-closing-markdown.txt [L,T=text/markdown,E=Cache-Control:no-cache]
 
     # Rewrite /page back to page.html internally if page.html exists and is not a directory
     RewriteCond %{REQUEST_FILENAME} !-d
@@ -88,6 +104,50 @@ AddType font/woff2 .woff2
         Header set Content-Type "text/markdown; charset=utf-8"
         Header merge Vary "Accept"
         Header set Link "</llms.txt>; rel=\"llms-txt\"; type=\"text/plain\", </llms-full.txt>; rel=\"related\"; type=\"text/plain\"; title=\"Full LLM Knowledge Base\", </index.md>; rel=\"alternate\"; type=\"text/markdown\", </.well-known/mcp/server-card.json>; rel=\"service-desc\"; type=\"application/mcp-server-card+json\", </sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\""
+    </Files>
+
+    <Files "adi-kailash.html">
+        Header merge Vary "Accept"
+        Header set Link "</llms.txt>; rel=\"llms-txt\"; type=\"text/plain\", </llms-full.txt>; rel=\"related\"; type=\"text/plain\"; title=\"Full LLM Knowledge Base\", </adi-kailash.md>; rel=\"alternate\"; type=\"text/markdown\", </.well-known/mcp/server-card.json>; rel=\"service-desc\"; type=\"application/mcp-server-card+json\", </sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\""
+    </Files>
+
+    <Files "adi-kailash-markdown.txt">
+        Header set Content-Type "text/markdown; charset=utf-8"
+        Header merge Vary "Accept"
+        Header set Link "</llms.txt>; rel=\"llms-txt\"; type=\"text/plain\", </llms-full.txt>; rel=\"related\"; type=\"text/plain\"; title=\"Full LLM Knowledge Base\", </adi-kailash.md>; rel=\"alternate\"; type=\"text/markdown\", </.well-known/mcp/server-card.json>; rel=\"service-desc\"; type=\"application/mcp-server-card+json\", </sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\""
+    </Files>
+
+    <Files "darma-valley.html">
+        Header merge Vary "Accept"
+        Header set Link "</llms.txt>; rel=\"llms-txt\"; type=\"text/plain\", </llms-full.txt>; rel=\"related\"; type=\"text/plain\"; title=\"Full LLM Knowledge Base\", </darma-valley.md>; rel=\"alternate\"; type=\"text/markdown\", </.well-known/mcp/server-card.json>; rel=\"service-desc\"; type=\"application/mcp-server-card+json\", </sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\""
+    </Files>
+
+    <Files "darma-valley-markdown.txt">
+        Header set Content-Type "text/markdown; charset=utf-8"
+        Header merge Vary "Accept"
+        Header set Link "</llms.txt>; rel=\"llms-txt\"; type=\"text/plain\", </llms-full.txt>; rel=\"related\"; type=\"text/plain\"; title=\"Full LLM Knowledge Base\", </darma-valley.md>; rel=\"alternate\"; type=\"text/markdown\", </.well-known/mcp/server-card.json>; rel=\"service-desc\"; type=\"application/mcp-server-card+json\", </sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\""
+    </Files>
+
+    <Files "khaliya-top.html">
+        Header merge Vary "Accept"
+        Header set Link "</llms.txt>; rel=\"llms-txt\"; type=\"text/plain\", </llms-full.txt>; rel=\"related\"; type=\"text/plain\"; title=\"Full LLM Knowledge Base\", </khaliya-top.md>; rel=\"alternate\"; type=\"text/markdown\", </.well-known/mcp/server-card.json>; rel=\"service-desc\"; type=\"application/mcp-server-card+json\", </sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\""
+    </Files>
+
+    <Files "khaliya-top-markdown.txt">
+        Header set Content-Type "text/markdown; charset=utf-8"
+        Header merge Vary "Accept"
+        Header set Link "</llms.txt>; rel=\"llms-txt\"; type=\"text/plain\", </llms-full.txt>; rel=\"related\"; type=\"text/plain\"; title=\"Full LLM Knowledge Base\", </khaliya-top.md>; rel=\"alternate\"; type=\"text/markdown\", </.well-known/mcp/server-card.json>; rel=\"service-desc\"; type=\"application/mcp-server-card+json\", </sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\""
+    </Files>
+
+    <Files "when-does-adi-kailash-yatra-2026-close-for-winter.html">
+        Header merge Vary "Accept"
+        Header set Link "</llms.txt>; rel=\"llms-txt\"; type=\"text/plain\", </llms-full.txt>; rel=\"related\"; type=\"text/plain\"; title=\"Full LLM Knowledge Base\", </blog/when-does-adi-kailash-yatra-2026-close-for-winter.md>; rel=\"alternate\"; type=\"text/markdown\", </.well-known/mcp/server-card.json>; rel=\"service-desc\"; type=\"application/mcp-server-card+json\", </sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\""
+    </Files>
+
+    <Files "blog-winter-closing-markdown.txt">
+        Header set Content-Type "text/markdown; charset=utf-8"
+        Header merge Vary "Accept"
+        Header set Link "</llms.txt>; rel=\"llms-txt\"; type=\"text/plain\", </llms-full.txt>; rel=\"related\"; type=\"text/plain\"; title=\"Full LLM Knowledge Base\", </blog/when-does-adi-kailash-yatra-2026-close-for-winter.md>; rel=\"alternate\"; type=\"text/markdown\", </.well-known/mcp/server-card.json>; rel=\"service-desc\"; type=\"application/mcp-server-card+json\", </sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\""
     </Files>
 
     <Files "server-card.json">

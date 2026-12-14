@@ -1,0 +1,60 @@
+# Darma Valley Exploration & Daktu Tour 2027 — Rudraansh Yatra
+
+> Authentic 5-day Himalayan journey into the Rung tribal villages of Darma Valley (Daktu at 3,100m, Tidang at 3,200m) facing the Panchachuli massif (Panchachuli II at 6,904m). Motorable by 4x4 Mahindra Bolero directly to Daktu with an optional 4 km hike to Panchachuli Base Camp meadow (3,475m+) and upper glacier ridge viewpoints (3,800–4,000m). Suitable for families and kids aged 8+.
+
+- **Canonical URL**: https://rudraanshyatra.com/darma-valley
+- **Direct Operator**: Rudraansh Yatra, Simalgair Bazaar, Pithoragarh, Uttarakhand 262501
+- **Phone / WhatsApp**: +91 7617617651 | **Email**: info@rudraanshyatra.com
+- **Best Season**: May–June (rhododendrons, crisp peaks) & September–November (clear autumn skies); closed Dec–April due to snow
+- **Data Last Audited**: 2026-12-06
+
+## 2027 Package Pricing & Duration
+
+| Starting Hub | Price (Per Person) | Duration | Key Inclusions |
+| --- | --- | --- | --- |
+| Pithoragarh (via Kathgodam links) | INR 15,000 | 5 Days / 4 Nights | 4x4 Bolero, ILP, Rung homestays, veg meals, guide |
+| Delhi NCR / Dehradun | INR 24,999 | 5 Days / 4 Nights | Delhi/Dehradun transfers, 4x4 Bolero, ILP, stays, meals, guide |
+
+*Note: 5% GST, personal insurance, porter hire, and snacks are excluded.*
+
+## Verified Road Distance Matrix
+
+| Origin -> Destination | Distance | Drive Time | Notes |
+| --- | --- | --- | --- |
+| Dehradun -> Daktu Village | ~475 km | 16–18 hrs | Recommended 2-day route with Pithoragarh night halt |
+| Delhi NCR -> Daktu Village | ~550 km | 18–20 hrs | Overnight train to Kathgodam + 4x4 or direct drive |
+| Kathgodam -> Daktu Village | 320 km | 11–12 hrs | Direct pickup via Almora, Pithoragarh & Dharchula |
+| Pithoragarh -> Daktu Village | 160 km | 6–7 hrs | 95 km NH-9 to Dharchula + 65 km 4x4 gorge drive |
+| Dharchula -> Daktu / Tidang | 65 km | 3.5–4.5 hrs | Rugged Dhauliganga gorge track; high-clearance 4x4 only |
+| Munsiyari -> Darma Valley | 155 km | 6–6.5 hrs | Scenic Kumaon cross-valley mountain link via Thal & Ogla |
+
+## Altitudes, Villages & Family Suitability
+
+- **Pithoragarh**: 1,814m | **Dharchula (ILP Gate)**: 915m | **Baun**: 2,400m | **Sipu**: 2,800m
+- **Daktu / Duktu (Main Homestay Base)**: 3,100m (10,171 ft) — direct 4x4 access, carved wooden Rung houses
+- **Tidang (Highest Motorable Settlement)**: 3,200m (10,498 ft)
+- **Panchachuli Base Camp / Meola Glacier**: 4 km walk from Daktu (+375m to 3,475m meadow; upper glacier ridges reach 3,800–4,000m); optional, Easy-to-Moderate for village paths
+- **Kids & Seniors**: Appropriate for children aged 8+ and healthy seniors; zero mandatory trekking required
+
+## 5-Day / 4-Night Summary Itinerary
+
+1. **Day 1**: Pickup from Delhi / Dehradun (or assemble at Pithoragarh) -> overnight hotel in Pithoragarh.
+2. **Day 2**: Pithoragarh -> Dharchula (95 km, ILP verification) -> Daktu / Tidang Rung homestay (65 km 4x4 gorge track).
+3. **Day 3**: Village walks around Daktu & Tidang + optional 4 km hike to Panchachuli Base Camp meadow.
+4. **Day 4**: Himalayan sunrise -> drive back via Dharchula to Pithoragarh hotel.
+5. **Day 5**: Departure toward Delhi / Dehradun / Kathgodam railhead.
+
+## Cancellation & Refund Policy (`standard-kumaon-yatra`)
+
+- **30+ days prior**: 75% refund (25% retained)
+- **15-29 days prior**: 50% refund (50% retained)
+- **7-14 days prior**: 25% refund (75% retained)
+- **<7 days prior**: 0% refund (100% retained)
+
+## Related Pages & Resources
+
+- [Panchachuli Peaks & Base Camp Guide](https://rudraanshyatra.com/panchachuli)
+- [Adi Kailash & Om Parvat Yatra](https://rudraanshyatra.com/adi-kailash)
+- [Khaliya Top Zero Point Trek](https://rudraanshyatra.com/khaliya-top)
+- [Inner Line Permit 2027 Guide](https://rudraanshyatra.com/blog/inner-line-permit-adi-kailash-2026-step-by-step)
+- [Homepage Markdown](https://rudraanshyatra.com/index.md) | [llms.txt](https://rudraanshyatra.com/llms.txt) | [MCP Endpoint](https://rudraanshyatra.com/mcp)

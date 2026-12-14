@@ -1,0 +1,50 @@
+# Adi Kailash & Om Parvat Yatra 2027 — Rudraansh Yatra
+
+> Sacred Vyas Valley pilgrimage to Adi Kailash (Jyolingkong base at 4,570m / 15,000 ft), Parvati Sarovar (4,500m), and Om Parvat viewpoint (Nabidhang at 4,246m). Operated directly from Pithoragarh by Rudraansh Yatra with 4x4 Mahindra Boleros, Bhotiya homestays, portable oxygen, and 100% Dharchula SDM Inner Line Permit processing.
+
+- **Canonical URL**: https://rudraanshyatra.com/adi-kailash
+- **Direct Operator**: Rudraansh Yatra, Simalgair Bazaar, Pithoragarh, Uttarakhand 262501
+- **Phone / WhatsApp**: +91 7617617651 | **Email**: info@rudraanshyatra.com
+- **Best Season**: May–June (pre-monsoon) and September–October (post-monsoon)
+- **Data Last Audited**: 2026-12-06
+
+## Available 2027 Adi Kailash Packages (4 Starting Options)
+
+| Package | Starting Price (PP) | Duration | Permit Requirement | Link |
+| --- | --- | --- | --- | --- |
+| Adi Kailash & Om Parvat Yatra (From Pithoragarh) | INR 18,000 | 3 Days / 2 Nights | Inner Line Permit (ILP) mandatory (SDM Dharchula) | [Itinerary](https://rudraanshyatra.com/adi-kailash-from-pithoragarh) |
+| Adi Kailash, Om Parvat & Patal Bhuvaneshwar Circuit | INR 22,000 | 4 Days / 3 Nights | Inner Line Permit (ILP) required for Vyas Valley leg; none for Gangolihat cave leg | [Itinerary](https://rudraanshyatra.com/adi-kailash-patal-bhuvaneshwar) |
+| Adi Kailash & Om Parvat Yatra (From Kathgodam) | INR 30,000 | 6 Days / 5 Nights | Inner Line Permit (ILP) mandatory (SDM Dharchula) | [Itinerary](https://rudraanshyatra.com/adi-kailash-from-kathgodam) |
+| Adi Kailash & Om Parvat Yatra (From Delhi NCR) | INR 35,000 | 6 Days / 5 Nights | Inner Line Permit (ILP) mandatory (SDM Dharchula) | [Itinerary](https://rudraanshyatra.com/adi-kailash-from-delhi) |
+
+## Route Highlights & Altitudes
+
+- **Pithoragarh Base**: 1,814m | **Dharchula**: 915m | **Gunji / Nabi Homestays**: 3,200m
+- **Jyolingkong (Adi Kailash Base & Parvati Sarovar)**: 4,570m (max trip elevation; drive-based with 100–300m gentle walks)
+- **Nabidhang (Om Parvat "ॐ" Viewpoint)**: 4,246m (Kalapani Kali Mata Temple enroute at 3,600m)
+- **Optional Heritage & Cave Extensions**: Patal Bhuvaneshwar Cave Temple, Haat Kalika Mata Mandir, Jageshwar Dham, Chitai Golu Devta, Kainchi Dham
+
+## Inner Line Permit (ILP) Document Checklist (Submit 15 Days Prior)
+
+1. Colour Aadhaar Card photocopy (both sides)
+2. Police Verification Certificate (PCC) from permanent address police station (or valid Passport)
+3. 4 recent passport-size photographs on white background
+4. MBBS Doctor Medical Fitness Certificate stamped for altitudes above 4,000m
+
+## Cancellation & Refund Policy (`standard-kumaon-yatra`)
+
+- **30+ days prior**: 75% refund (25% retained)
+- **15-29 days prior**: 50% refund (50% retained)
+- **7-14 days prior**: 25% refund (75% retained)
+- **<7 days prior**: 0% refund (100% retained)
+
+## Group Discounts
+
+- **3–4 travellers**: 3% off | **5–7 travellers**: 5% off | **8+ travellers**: 10% off
+
+## Related Guides & Resources
+
+- [Complete Adi Kailash Guide](https://rudraanshyatra.com/blog/adi-kailash-yatra-complete-guide-2026)
+- [Om Parvat Darshan Guide](https://rudraanshyatra.com/blog/om-parvat-darshan-complete-guide-2026)
+- [Inner Line Permit Step-by-Step Guide](https://rudraanshyatra.com/blog/inner-line-permit-adi-kailash-2026-step-by-step)
+- [Full Site Markdown Summary](https://rudraanshyatra.com/index.md) | [llms.txt](https://rudraanshyatra.com/llms.txt) | [MCP Endpoint](https://rudraanshyatra.com/mcp)

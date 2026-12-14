@@ -1,0 +1,50 @@
+# Khaliya Top Meadow & Zero Point Trek 2027 — Rudraansh Yatra
+
+> Scenic Kumaon alpine meadow trek near Munsiyari (2,200m) rising to Khaliya Top Ridge (3,500m / 11,483 ft) and Zero Point summit (3,700m / 12,140 ft). Easy-to-Moderate trail with 360-degree panoramas of Panchachuli I–V (6,904m), Rajrambha (6,537m), Hardeol (7,151m), Trishuli (7,074m), Nanda Kot (6,861m), and Nanda Devi (7,816m). No Inner Line Permit required.
+
+- **Canonical URL**: https://rudraanshyatra.com/khaliya-top
+- **Direct Operator**: Rudraansh Yatra, Simalgair Bazaar, Pithoragarh, Uttarakhand 262501
+- **Phone / WhatsApp**: +91 7617617651 | **Email**: info@rudraanshyatra.com
+- **Best Season**: Spring (Mar–Apr rhododendrons), Summer (May–Jun), Autumn (Sep–Nov clarity), Winter (Dec–Feb snow); closed Jul–Aug monsoon
+- **Data Last Audited**: 2026-12-06
+
+## 2027 Package Pricing & Duration
+
+| Starting Hub | Price (Per Person) | Duration | Key Inclusions |
+| --- | --- | --- | --- |
+| Pithoragarh Base | INR 9,500 | 4 Days / 3 Nights | 4x4 Bolero, Munsiyari homestay, alpine camp + gear, veg meals, guide, forest pass |
+| Kathgodam Railhead | INR 18,000 | 5 Days / 4 Nights | Kathgodam transfers, 4x4 Bolero, stays, alpine camp + gear, veg meals, guide |
+| Delhi NCR | INR 22,000 | 5 Days / 4 Nights | Delhi NCR transfers, 4x4 Bolero, stays, alpine camp + gear, veg meals, guide |
+
+*Note: 5% GST, personal trekking gear, porter hire, and travel insurance are excluded.*
+
+## Verified Distance & Elevation Breakdown
+
+| Trail Leg | Distance | Elevation Change | Notes |
+| --- | --- | --- | --- |
+| Munsiyari -> Balati Bend | 8.0 km drive | 2,200m -> 2,250m | 20–25 mins by 4x4 / taxi; Balati forest entry pass |
+| Balati Bend -> KMVN Base Camp | 4.5 km trek | 2,250m -> 3,250m (+1,000m) | 3–3.5 hrs (2.0 km oak stop + 2.5 km rhododendron climb) |
+| KMVN Base Camp -> Khaliya Ridge | 1.5 km trek | 3,250m -> 3,500m | 50–60 mins across open alpine Bugyal slope |
+| Khaliya Ridge -> Zero Point | 0.8 km trek | 3,500m -> 3,700m | 35–45 mins exposed rocky crest (2.3 km / +450m from base camp) |
+| Total Ascent / Round-Trip | 6.8 km / 13.6 km | +1,250m ridge / +1,450m Zero Point | 14.8 km total Munsiyari-to-Zero-Point (12.0 km round-trip to ridge) |
+
+## Permits, Safety & Accommodation
+
+- **Permits**: No Inner Line Permit (ILP) required; only a standard Balati Forest Department eco-entry pass (organized by Rudraansh Yatra).
+- **Stays**: Munsiyari hotel/homestay + overnight alpine meadow tents with -10°C rated sleeping bags (or KMVN Alpine Rest House).
+- **Winter Gear**: Microspikes/crampons and snow gaiters provided on December–February snow batches.
+
+## Cancellation & Refund Policy (`standard-kumaon-yatra`)
+
+- **30+ days prior**: 75% refund (25% retained)
+- **15-29 days prior**: 50% refund (50% retained)
+- **7-14 days prior**: 25% refund (75% retained)
+- **<7 days prior**: 0% refund (100% retained)
+- **Booking Advance**: 30–50% of total package cost paid at confirmation is non-refundable.
+
+## Related Pages & Resources
+
+- [Panchachuli Base Camp Trek](https://rudraanshyatra.com/panchachuli)
+- [Darma Valley Exploration](https://rudraanshyatra.com/darma-valley)
+- [Adi Kailash & Om Parvat Yatra](https://rudraanshyatra.com/adi-kailash)
+- [Homepage Markdown](https://rudraanshyatra.com/index.md) | [llms.txt](https://rudraanshyatra.com/llms.txt) | [MCP Endpoint](https://rudraanshyatra.com/mcp)

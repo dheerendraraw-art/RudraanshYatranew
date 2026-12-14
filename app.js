@@ -230,31 +230,47 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 3. Tab Navigation (Overview, Itinerary, Permits, etc.)
+    // 3. Tab Navigation (Overview, Itinerary, Permits, etc.) with URL hash activation
     const tabButtons = document.querySelectorAll('.tab-btn');
     const tabContents = document.querySelectorAll('.tab-content');
 
     if (tabButtons.length > 0 && tabContents.length > 0) {
+        const activateSharedTab = (targetTab) => {
+            const targetContent = document.getElementById(targetTab);
+            if (!targetContent) return false;
+
+            tabButtons.forEach(b => {
+                const isMatch = b.getAttribute('data-tab') === targetTab;
+                b.classList.toggle('active', isMatch);
+                b.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+            });
+            tabContents.forEach(c => {
+                c.classList.toggle('active', c.id === targetTab);
+            });
+            targetContent.querySelectorAll('.faq-item.active .faq-answer, .faq-item.open .faq-answer').forEach(ans => {
+                ans.style.maxHeight = (ans.scrollHeight > 0 ? ans.scrollHeight : 500) + 'px';
+            });
+            return true;
+        };
+
         tabButtons.forEach(btn => {
             btn.addEventListener('click', () => {
                 const targetTab = btn.getAttribute('data-tab');
-
-                // Reset active states
-                tabButtons.forEach(b => b.classList.remove('active'));
-                tabContents.forEach(c => c.classList.remove('active'));
-
-                // Set current active states
-                btn.classList.add('active');
-                const targetContent = document.getElementById(targetTab);
-                if (targetContent) {
-                    targetContent.classList.add('active');
-                    // Recalculate heights for any active FAQs inside this tab content
-                    targetContent.querySelectorAll('.faq-item.active .faq-answer').forEach(ans => {
-                        ans.style.maxHeight = (ans.scrollHeight > 0 ? ans.scrollHeight : 500) + 'px';
-                    });
+                if (activateSharedTab(targetTab) && window.history && window.history.replaceState) {
+                    window.history.replaceState(null, '', '#' + targetTab);
                 }
             });
         });
+
+        const syncSharedTabFromHash = () => {
+            const hashId = (window.location.hash || '').replace(/^#/, '');
+            if (hashId && hashId.startsWith('tab-')) {
+                activateSharedTab(hashId);
+            }
+        };
+
+        syncSharedTabFromHash();
+        window.addEventListener('hashchange', syncSharedTabFromHash);
     }
 
     // 4. Accordion Timelines (Day-wise Itineraries)
