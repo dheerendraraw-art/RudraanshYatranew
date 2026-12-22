@@ -57,6 +57,7 @@
     </style>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
     <link rel="stylesheet" href="/assets/css/theme-unslop.css?v=1.4">
+    <link rel="stylesheet" href="/assets/css/info-pages-unslop.css?v=1.0">
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -101,7 +102,7 @@
     </script>
 </head>
 
-<body>
+<body class="ry-info-page ry-faq-page">
 <!-- SHARED:HEADER:START -->
     <!-- Top Bar -->
     <div class="top-bar">
@@ -235,15 +236,36 @@
     </header>
 <!-- SHARED:HEADER:END -->
 
-<nav aria-label="Breadcrumbs" style="background:rgba(0,0,0,.03);border-bottom:1px solid rgba(0,0,0,.07);padding:10px 0"><ol style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;list-style:none;padding:0 20px;margin:0 auto;max-width:1200px;font-size:13px"><li><a href="/" style="color:var(--color-gold-dark);font-weight:600;text-decoration:none;display:inline-flex;align-items:center;min-height:32px;padding:4px 0"><i class="fa-solid fa-house"></i>&nbsp;Home</a></li><li style="color:#555555;margin:0 4px">&#8250;</li><li style="color:var(--color-text-secondary)">Frequently Asked Questions</li></ol></nav>
-
 <section class="faq-hero">
-    <span class="faq-hero-badge">Complete Knowledge Guide</span>
-    <h1 class="faq-hero-title">Adi Kailash Yatra FAQ 2027</h1>
-    <p class="faq-hero-desc">Everything you need to know answered directly by our Pithoragarh ground team — cost, permits, best time, fitness, packing, safety, and booking.</p>
+    <div class="faq-hero-inner">
+        <nav class="breadcrumbs-nav" aria-label="Breadcrumbs" style="margin:0 0 14px;background:transparent;border:none;padding:0">
+            <ol class="breadcrumbs-list" style="justify-content:flex-start;padding:0;margin:0;color:rgba(246,243,236,0.78)">
+                <li><a href="/" style="color:rgba(246,243,236,0.78);text-decoration:none">Home</a></li>
+                <li class="breadcrumb-sep" style="color:rgba(246,243,236,0.5)">/</li>
+                <li aria-current="page" style="color:#FAF8F3">FAQ</li>
+            </ol>
+        </nav>
+        <span class="faq-hero-badge">Knowledge guide · Direct from Pithoragarh</span>
+        <h1 class="faq-hero-title">Adi Kailash Yatra FAQ 2027</h1>
+        <p class="faq-hero-desc">Cost, Inner Line Permits, best season, fitness, packing, safety, and booking terms answered directly by our ground team.</p>
+    </div>
 </section>
 
-<main class="faq-page-wrap">
+<main class="ry-faq-shell">
+    <aside class="ry-faq-nav" aria-label="FAQ categories">
+        <div class="ry-faq-nav-title">Jump to section</div>
+        <ul>
+            <li><a href="#faq-cost"><span>Cost &amp; Booking</span><span class="count">5</span></a></li>
+            <li><a href="#faq-permits"><span>ILP &amp; Documents</span><span class="count">4</span></a></li>
+            <li><a href="#faq-route"><span>Route &amp; Transport</span><span class="count">5</span></a></li>
+            <li><a href="#faq-season"><span>Season &amp; Weather</span><span class="count">4</span></a></li>
+            <li><a href="#faq-fitness"><span>Fitness &amp; Safety</span><span class="count">5</span></a></li>
+            <li><a href="#faq-packing"><span>Packing &amp; ATMs</span><span class="count">2</span></a></li>
+            <li><a href="#faq-religious"><span>Rules &amp; Photos</span><span class="count">2</span></a></li>
+        </ul>
+    </aside>
+
+    <div class="ry-faq-main">
 <section class="faq-category" id="faq-cost">
     <h2 class="faq-category-title"><i class="fa-solid fa-indian-rupee-sign" style="color:var(--color-gold);margin-right:8px"></i>Cost, Booking &amp; Packages</h2>
     <details class="faq-item"><summary class="faq-question">What is the total cost of Adi Kailash Yatra 2027?<i class="fa-solid fa-chevron-down"></i></summary><div class="faq-answer"><p class="faq-answer-text">The cost starts from <strong>&#8377;18,000/person</strong> (3D/2N Pithoragarh package), <strong>&#8377;30,000/person</strong> (6D/5N Kathgodam package), and <strong>&#8377;35,000/person</strong> (6D/5N Delhi package). All include: ILP processing, 4x4 Bolero transport, Rung tribal homestay, vegetarian meals, pulse oximeter, and emergency oxygen cylinder.</p></div></details>
@@ -300,13 +322,16 @@
 </section>
 
 <div class="faq-cta-box">
-    <h2 class="faq-cta-title">Ready to Book Adi Kailash Yatra 2027?</h2>
-    <p class="faq-cta-desc">Talk directly to our Pithoragarh ground team — no agents, no call centres. Get exact availability, ILP guidance, and a custom itinerary in minutes.</p>
+    <div>
+        <h2 class="faq-cta-title">Ready to Book Adi Kailash Yatra 2027?</h2>
+        <p class="faq-cta-desc">Talk directly to our Pithoragarh ground team — no agents, no call centres. Get exact availability, ILP guidance, and a custom itinerary.</p>
+    </div>
     <div class="faq-cta-btns">
-        <a href="https://wa.me/917617617651?text=Hi%2C+I+read+your+FAQ+and+want+to+book+Adi+Kailash+Yatra+2027" class="faq-cta-btn wa" target="_blank" rel="noopener noreferrer" id="faq-whatsapp-cta"><i class="fa-brands fa-whatsapp"></i> WhatsApp Us Now</a>
-        <a href="/adi-kailash" class="faq-cta-btn pk" id="faq-package-cta"><i class="fa-solid fa-mountain-sun"></i> View Packages &amp; Prices</a>
+        <a href="https://wa.me/917617617651?text=Hi%2C+I+read+your+FAQ+and+want+to+book+Adi+Kailash+Yatra+2027" class="faq-cta-btn wa" target="_blank" rel="noopener noreferrer" id="faq-whatsapp-cta"><i class="fa-brands fa-whatsapp"></i> WhatsApp Us</a>
+        <a href="/adi-kailash" class="faq-cta-btn pk" id="faq-package-cta">View Packages &amp; Prices</a>
     </div>
 </div>
+    </div>
 </main>
 
 <!-- SHARED:FOOTER:START -->

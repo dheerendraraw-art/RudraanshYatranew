@@ -513,6 +513,46 @@ function renderBlogsHtml(blogs) {
         // Fallback to static high-priority curated blogs
         blogs = [
             {
+                id: 'panchachuli-peaks-range-guide',
+                title: 'Panchachuli Peaks Guide: Heights, Legend & Viewpoints',
+                slug: 'panchachuli-peaks-range-height-guide',
+                category: 'Expedition Guide',
+                image_url: 'assets/images/Panchacholi.webp',
+                author: 'Dheerendra Rautela',
+                created_at: '2026-12-22T12:30:00.000Z',
+                content: 'Exact heights of Panchachuli I to V (6,312–6,904 m), first ascent records, Meola Glacier approach, and best sunrise viewpoints from Khaliya Top and Darma Valley.'
+            },
+            {
+                id: 'mount-rajrambha-peak-guide',
+                title: 'Mt. Rajrambha (6,537 m): Location, Ascent & View Guide',
+                slug: 'mount-rajrambha-peak-height-guide',
+                category: 'Expedition Guide',
+                image_url: 'assets/images/panchachuli-trek.webp',
+                author: 'Dheerendra Rautela',
+                created_at: '2026-12-22T12:25:00.000Z',
+                content: 'Field guide to Mt. Rajrambha (6,537 m / 21,447 ft) in Pithoragarh, Kumaon: coordinates, 1971 first ascent, Kalabaland Glacier, and Khaliya Top views.'
+            },
+            {
+                id: 'hardeol-trishuli-peaks-guide',
+                title: 'Hardeol (7,151 m) & Trishuli (7,074 m): Peak Guide',
+                slug: 'hardeol-and-trishuli-peaks-guide',
+                category: 'Expedition Guide',
+                image_url: 'assets/images/adi-kailash-panchachuli.webp',
+                author: 'Dheerendra Rautela',
+                created_at: '2026-12-22T12:20:00.000Z',
+                content: 'Field guide to Hardeol (7,151 m) and Trishuli / Tirsuli (7,074 m) above Milam Glacier: coordinates, 1966 & 1978 first ascents, and Tirsuli vs Trisul explained.'
+            },
+            {
+                id: 'nanda-devi-nanda-kot-guide',
+                title: 'Nanda Devi (7,816 m) & Nanda Kot (6,861 m) View Guide',
+                slug: 'nanda-devi-and-nanda-kot-guide',
+                category: 'Expedition Guide',
+                image_url: 'assets/images/khaliya-top.webp',
+                author: 'Dheerendra Rautela',
+                created_at: '2026-12-22T12:15:00.000Z',
+                content: 'Heights, 1936 & 1939 ascents, and the 1982 sanctuary closure of Nanda Devi West (7,816 m), East (7,434 m), and Nanda Kot (6,861 m) seen from Munsiyari.'
+            },
+            {
                 id: 'adi-kailash-first-batch-sept-20',
                 title: 'Adi Kailash Permits Start Sept 20: 1st Autumn Batch (25 Yatris) Successfully Completes Yatra [Ground Report 2026]',
                 slug: 'adi-kailash-permits-open-first-batch-completes-yatra-september-2026',
