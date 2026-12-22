@@ -1,0 +1,849 @@
+/* ==========================================================================
+   Rudraansh Yatra — Editorial Peak Guide Blog Stylesheet (/unslop)
+   Direction: Calm Himalayan field-journal monograph
+   Palette: Stone #F6F3EC · Paper #FFFFFF · Raised #EDE8DD · Slate #17232B
+            Pine #1E3A34 · Copper #B34B26 / #E89D72
+   Method: unslop by Damir Sokolovsky (@heydamir), CC BY 4.0
+   ========================================================================== */
+
+:root {
+  --bl-canvas: #F6F3EC;
+  --bl-surface: #FFFFFF;
+  --bl-raised: #EDE8DD;
+  --bl-deep: #17232B;
+  --bl-deep-2: #20303B;
+  --bl-hairline: rgba(24, 32, 38, 0.09);
+  --bl-hairline-strong: rgba(24, 32, 38, 0.16);
+  --bl-text: #182026;
+  --bl-text-2: #4B5661;
+  --bl-muted: #646F79;
+  --bl-pine: #1E3A34;
+  --bl-pine-hover: #152B26;
+  --bl-copper: #B34B26;
+  --bl-copper-dark: #8F391A;
+  --bl-copper-soft: #F8ECE6;
+  --bl-copper-light: #E89D72;
+  --bl-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.ry-blog-page {
+  background-color: var(--bl-canvas) !important;
+  color: var(--bl-text) !important;
+  font-family: var(--font-sans) !important;
+  overflow-x: hidden;
+}
+
+/* ── Article Hero ─────────────────────────────────────────────────────── */
+.ry-blog-hero {
+  position: relative;
+  background-color: var(--bl-deep);
+  background-size: cover;
+  background-position: center;
+  padding: 56px 0 48px;
+  color: #FAF8F3;
+}
+
+.ry-blog-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(18, 28, 34, 0.88) 0%, rgba(18, 28, 34, 0.62) 56%, rgba(18, 28, 34, 0.28) 100%),
+    linear-gradient(180deg, rgba(18, 28, 34, 0.2) 0%, rgba(18, 28, 34, 0.72) 100%);
+  pointer-events: none;
+}
+
+.ry-blog-hero-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.ry-blog-crumb {
+  margin: 0 0 20px;
+}
+
+.ry-blog-crumb ol {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  color: rgba(246, 243, 236, 0.76);
+}
+
+.ry-blog-crumb a {
+  color: rgba(246, 243, 236, 0.78);
+  text-decoration: none;
+  transition: color 160ms var(--bl-ease);
+}
+
+.ry-blog-crumb a:hover {
+  color: #FAF8F3;
+}
+
+.ry-blog-crumb .sep {
+  opacity: 0.45;
+  font-size: 11px;
+}
+
+.ry-blog-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--bl-copper-light);
+  margin-bottom: 12px;
+}
+
+.ry-blog-eyebrow::before {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background: var(--bl-copper-light);
+  flex-shrink: 0;
+}
+
+.ry-blog-h1 {
+  font-family: var(--font-serif) !important;
+  font-size: clamp(34px, 4.6vw, 54px) !important;
+  font-weight: 500 !important;
+  line-height: 1.07 !important;
+  letter-spacing: -0.025em !important;
+  color: #FAF8F3 !important;
+  max-width: 780px;
+  margin: 0 0 16px;
+}
+
+.ry-blog-deck {
+  font-size: 17px;
+  line-height: 1.58;
+  color: rgba(246, 243, 236, 0.88) !important;
+  max-width: 660px;
+  margin: 0 0 24px;
+}
+
+.ry-blog-byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(246, 243, 236, 0.18);
+  font-size: 13px;
+  color: rgba(246, 243, 236, 0.8);
+  font-variant-numeric: tabular-nums;
+}
+
+.ry-blog-byline span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ry-blog-byline strong {
+  color: #FAF8F3;
+  font-weight: 500;
+}
+
+/* ── Main Two-Column Reading Shell ────────────────────────────────────── */
+.ry-blog-shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 40px 24px 72px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 316px;
+  gap: 40px;
+  align-items: start;
+}
+
+.ry-blog-article {
+  min-width: 0;
+  background: var(--bl-surface);
+  border: 1px solid var(--bl-hairline);
+  border-radius: 14px;
+  padding: 36px 40px;
+}
+
+.ry-blog-figure {
+  margin: 0 0 28px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--bl-hairline);
+  background: var(--bl-raised);
+}
+
+.ry-blog-figure img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+}
+
+.ry-blog-figure figcaption {
+  padding: 10px 14px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--bl-muted);
+  background: var(--bl-canvas);
+  border-top: 1px solid var(--bl-hairline);
+}
+
+/* ── Article Typography ───────────────────────────────────────────────── */
+.ry-blog-article h2 {
+  font-family: var(--font-serif) !important;
+  font-size: clamp(26px, 2.8vw, 32px) !important;
+  font-weight: 500 !important;
+  line-height: 1.16 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--bl-text) !important;
+  margin: 36px 0 12px;
+  padding-top: 24px;
+  border-top: 1px solid var(--bl-hairline);
+}
+
+.ry-blog-article h2.ry-first-h2 {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.ry-blog-article h3 {
+  font-family: var(--font-sans) !important;
+  font-size: 17px !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  color: var(--bl-text) !important;
+  margin: 24px 0 8px;
+}
+
+.ry-blog-article p {
+  font-size: 15.5px;
+  line-height: 1.72;
+  color: var(--bl-text-2) !important;
+  margin: 0 0 16px;
+  max-width: 68ch;
+  text-align: left !important;
+}
+
+.ry-blog-article ul,
+.ry-blog-article ol {
+  margin: 0 0 20px;
+  padding-left: 20px;
+  max-width: 68ch;
+}
+
+.ry-blog-article li {
+  font-size: 15px;
+  line-height: 1.66;
+  color: var(--bl-text-2);
+  margin-bottom: 8px;
+}
+
+.ry-blog-article strong {
+  color: var(--bl-text);
+  font-weight: 600;
+}
+
+.ry-blog-article a {
+  color: var(--bl-copper-dark);
+  text-decoration: underline;
+  text-decoration-color: rgba(143, 57, 26, 0.35);
+  text-underline-offset: 2px;
+  transition: color 160ms var(--bl-ease), text-decoration-color 160ms var(--bl-ease);
+}
+
+.ry-blog-article a:hover {
+  color: var(--bl-pine);
+  text-decoration-color: var(--bl-pine);
+}
+
+/* ── Signature Moment: Peak Field Dossier + Elevation Chart ──────────── */
+.ry-peak-dossier {
+  background: var(--bl-canvas);
+  border: 1px solid var(--bl-hairline-strong);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin: 0 0 28px;
+}
+
+.ry-peak-dossier-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--bl-hairline);
+  margin-bottom: 16px;
+}
+
+.ry-peak-dossier-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--bl-copper-dark);
+}
+
+.ry-peak-dossier-label::before {
+  content: '';
+  width: 16px;
+  height: 1px;
+  background: var(--bl-copper);
+}
+
+.ry-peak-dossier-coords {
+  font-size: 12.5px;
+  color: var(--bl-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ry-peak-answer {
+  font-size: 15px !important;
+  line-height: 1.66 !important;
+  color: var(--bl-text) !important;
+  margin: 0 0 16px !important;
+  max-width: none !important;
+}
+
+.ry-peak-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.ry-peak-stat {
+  background: var(--bl-surface);
+  border: 1px solid var(--bl-hairline);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.ry-peak-stat.is-accent {
+  background: var(--bl-copper-soft);
+  border-color: rgba(179, 75, 38, 0.28);
+}
+
+.ry-peak-stat-k {
+  font-size: 12px;
+  color: var(--bl-muted);
+  margin-bottom: 4px;
+}
+
+.ry-peak-stat-v {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--bl-text);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.ry-peak-stat.is-accent .ry-peak-stat-v {
+  color: var(--bl-copper-dark);
+}
+
+.ry-peak-stat-sub {
+  font-size: 12px;
+  color: var(--bl-text-2);
+  margin-top: 2px;
+}
+
+/* Vector Height Comparison Chart (Single Accent) */
+.ry-peak-chart {
+  background: var(--bl-deep);
+  border-radius: 10px;
+  padding: 16px 20px 14px;
+  color: #FAF8F3;
+}
+
+.ry-peak-chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: rgba(246, 243, 236, 0.72);
+}
+
+.ry-peak-chart-head strong {
+  color: #FAF8F3;
+  font-weight: 500;
+}
+
+.ry-peak-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ── Tables ───────────────────────────────────────────────────────────── */
+.ry-blog-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--bl-hairline);
+  border-radius: 10px;
+  margin: 16px 0 24px;
+  background: var(--bl-surface);
+}
+
+.ry-blog-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  min-width: 520px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ry-blog-table th {
+  background: var(--bl-deep);
+  color: #FAF8F3;
+  font-weight: 500;
+  font-size: 12.5px;
+  text-align: left;
+  padding: 12px 14px;
+  white-space: nowrap;
+}
+
+.ry-blog-table td {
+  padding: 12px 14px;
+  color: var(--bl-text-2);
+  border-top: 1px solid var(--bl-hairline);
+  vertical-align: top;
+  line-height: 1.5;
+}
+
+.ry-blog-table tbody tr:nth-child(even) td {
+  background: var(--bl-canvas);
+}
+
+.ry-blog-table td strong {
+  color: var(--bl-text);
+  font-weight: 600;
+}
+
+/* ── Callouts & Structured Cards ──────────────────────────────────────── */
+.ry-blog-note {
+  background: var(--bl-canvas);
+  border: 1px solid var(--bl-hairline);
+  border-left: 3px solid var(--bl-copper);
+  border-radius: 0 10px 10px 0;
+  padding: 16px 20px;
+  margin: 20px 0 24px;
+}
+
+.ry-blog-note.is-pine {
+  border-left-color: var(--bl-pine);
+}
+
+.ry-blog-note-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--bl-text);
+  margin: 0 0 6px;
+}
+
+.ry-blog-note p {
+  font-size: 14px !important;
+  line-height: 1.62 !important;
+  margin: 0 !important;
+  max-width: none !important;
+}
+
+.ry-season-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0 24px;
+}
+
+.ry-season-cell {
+  background: var(--bl-canvas);
+  border: 1px solid var(--bl-hairline);
+  border-top: 2px solid var(--bl-copper);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.ry-season-cell.is-pine {
+  border-top-color: var(--bl-pine);
+}
+
+.ry-season-cell.is-muted {
+  border-top-color: var(--bl-hairline-strong);
+}
+
+.ry-season-cell-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--bl-text);
+  margin-bottom: 2px;
+}
+
+.ry-season-cell-months {
+  font-size: 12.5px;
+  color: var(--bl-copper-dark);
+  margin-bottom: 8px;
+}
+
+.ry-season-cell p {
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+  margin: 0 !important;
+}
+
+/* ── Plain FAQ Accordion (No FAQPage Schema per SEO Rules) ────────────── */
+.ry-blog-faq {
+  margin: 16px 0 24px;
+  display: grid;
+  gap: 8px;
+}
+
+.ry-blog-faq details {
+  background: var(--bl-canvas);
+  border: 1px solid var(--bl-hairline);
+  border-radius: 10px;
+  padding: 14px 18px;
+}
+
+.ry-blog-faq summary {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--bl-text);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ry-blog-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.ry-blog-faq summary::after {
+  content: '+';
+  color: var(--bl-copper);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.ry-blog-faq details[open] summary::after {
+  content: '−';
+}
+
+.ry-blog-faq details p {
+  font-size: 14px !important;
+  line-height: 1.65 !important;
+  margin: 10px 0 0 !important;
+  padding-top: 10px;
+  border-top: 1px solid var(--bl-hairline);
+  max-width: none !important;
+}
+
+/* ── Author Box & Sibling Crown Peaks Grid ────────────────────────────── */
+.ry-blog-author {
+  margin-top: 32px;
+  padding: 20px;
+  background: var(--bl-deep);
+  border-radius: 12px;
+  color: #FAF8F3;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.ry-blog-author img {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(246, 243, 236, 0.28);
+  flex-shrink: 0;
+}
+
+.ry-blog-author-name {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--bl-copper-light);
+  margin-bottom: 2px;
+}
+
+.ry-blog-author-role {
+  font-size: 12.5px;
+  color: rgba(246, 243, 236, 0.72);
+  margin-bottom: 6px;
+}
+
+.ry-blog-author p {
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+  color: rgba(246, 243, 236, 0.88) !important;
+  margin: 0 !important;
+  max-width: none !important;
+}
+
+.ry-sibling-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.ry-sibling-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--bl-canvas);
+  border: 1px solid var(--bl-hairline);
+  border-radius: 10px;
+  padding: 16px;
+  text-decoration: none !important;
+  transition: border-color 160ms var(--bl-ease), background-color 160ms var(--bl-ease);
+}
+
+.ry-sibling-card:hover {
+  border-color: var(--bl-copper);
+  background: var(--bl-surface);
+}
+
+.ry-sibling-card-alt {
+  font-size: 12px;
+  color: var(--bl-copper-dark);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 4px;
+}
+
+.ry-sibling-card-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--bl-text);
+  line-height: 1.3;
+  margin-bottom: 8px;
+}
+
+.ry-sibling-card-cta {
+  font-size: 12.5px;
+  color: var(--bl-pine);
+  font-weight: 500;
+}
+
+/* ── Sticky Right Sidebar ─────────────────────────────────────────────── */
+.ry-blog-aside {
+  position: sticky;
+  top: 84px;
+  display: grid;
+  gap: 16px;
+}
+
+.ry-aside-card {
+  background: var(--bl-surface);
+  border: 1px solid var(--bl-hairline);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.ry-aside-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--bl-text);
+  margin: 0 0 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--bl-hairline);
+}
+
+.ry-aside-toc {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.ry-aside-toc a {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--bl-text-2);
+  text-decoration: none;
+  transition: color 160ms var(--bl-ease);
+}
+
+.ry-aside-toc a:hover {
+  color: var(--bl-copper-dark);
+}
+
+.ry-aside-trek {
+  background: var(--bl-deep);
+  border-color: var(--bl-deep);
+  color: #FAF8F3;
+}
+
+.ry-aside-trek .ry-aside-title {
+  color: var(--bl-copper-light);
+  border-bottom-color: rgba(246, 243, 236, 0.14);
+}
+
+.ry-aside-trek p {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: rgba(246, 243, 236, 0.84) !important;
+  margin: 0 0 14px;
+}
+
+.ry-aside-price {
+  font-size: 24px;
+  font-weight: 600;
+  color: #FAF8F3;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+
+.ry-aside-price span {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: rgba(246, 243, 236, 0.72);
+}
+
+.ry-aside-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none !important;
+  box-sizing: border-box;
+  transition: background-color 160ms var(--bl-ease), border-color 160ms var(--bl-ease);
+}
+
+.ry-aside-btn.is-primary {
+  background: var(--bl-copper);
+  color: #FFFFFF;
+  margin-bottom: 8px;
+}
+
+.ry-aside-btn.is-primary:hover {
+  background: var(--bl-copper-dark);
+}
+
+.ry-aside-btn.is-secondary {
+  background: rgba(246, 243, 236, 0.08);
+  border: 1px solid rgba(246, 243, 236, 0.24);
+  color: #FAF8F3;
+}
+
+.ry-aside-btn.is-secondary:hover {
+  background: rgba(246, 243, 236, 0.16);
+}
+
+.ry-aside-peaks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.ry-aside-peaks li {
+  border-bottom: 1px solid var(--bl-hairline);
+}
+
+.ry-aside-peaks li:last-child {
+  border-bottom: none;
+}
+
+.ry-aside-peaks a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  font-size: 13.5px;
+  color: var(--bl-text);
+  text-decoration: none;
+  transition: color 160ms var(--bl-ease);
+}
+
+.ry-aside-peaks a:hover {
+  color: var(--bl-copper-dark);
+}
+
+.ry-aside-peaks a.is-current {
+  color: var(--bl-copper-dark);
+  font-weight: 600;
+}
+
+.ry-aside-peaks .alt {
+  font-size: 12px;
+  color: var(--bl-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Mobile Responsive ────────────────────────────────────────────────── */
+@media (max-width: 992px) {
+  .ry-blog-shell {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 28px 16px 64px;
+  }
+
+  .ry-blog-aside {
+    position: static;
+  }
+}
+
+@media (max-width: 768px) {
+  .ry-blog-hero {
+    padding: 40px 0 36px;
+  }
+
+  .ry-blog-hero-inner {
+    padding: 0 16px;
+  }
+
+  .ry-blog-h1 {
+    font-size: clamp(28px, 7.2vw, 38px) !important;
+  }
+
+  .ry-blog-deck {
+    font-size: 15.5px;
+  }
+
+  .ry-blog-article {
+    padding: 24px 18px;
+  }
+
+  .ry-peak-dossier {
+    padding: 16px;
+  }
+
+  .ry-peak-stats,
+  .ry-season-row,
+  .ry-sibling-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ry-blog-author {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

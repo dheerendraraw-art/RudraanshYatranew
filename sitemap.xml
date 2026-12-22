@@ -335,4 +335,35 @@
     <priority>0.88</priority>
   </url>
 
+  <!-- ═══════════════════════════════════════════════════════════════
+       TIER 2 BLOG: Kumaon Crown Peaks Series (Khaliya Top Horizon)
+  ═══════════════════════════════════════════════════════════════ -->
+  <url>
+    <loc>https://rudraanshyatra.com/blog/panchachuli-peaks-range-height-guide</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+  </url>
+
+  <url>
+    <loc>https://rudraanshyatra.com/blog/mount-rajrambha-peak-height-guide</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.86</priority>
+  </url>
+
+  <url>
+    <loc>https://rudraanshyatra.com/blog/hardeol-and-trishuli-peaks-guide</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.86</priority>
+  </url>
+
+  <url>
+    <loc>https://rudraanshyatra.com/blog/nanda-devi-and-nanda-kot-guide</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+  </url>
+
 </urlset>
