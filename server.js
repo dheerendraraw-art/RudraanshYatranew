@@ -565,6 +565,15 @@ function renderBlogsHtml(blogs) {
                 author: 'Dheerendra Rautela',
                 created_at: '2026-08-15T08:00:00.000Z',
                 content: 'How to view the snow OM from Nabidhang viewpoint (4,246m) in Vyas Valley. Best morning viewing times, road conditions, 4x4 Bolero transport, and spiritual legends of this divine phenomenon.'
+            },
+            {
+                id: 'adi-kailash-cost-budget-guide',
+                title: 'Adi Kailash Yatra Cost 2027: Packages & Budget Guide',
+                slug: 'adi-kailash-yatra-cost-package-price-breakdown-budget-guide',
+                image_url: 'assets/images/adi-kailash-yatra-cost-budget-group.webp?v=3',
+                author: 'Dheerendra Rautela',
+                created_at: '2026-08-18T06:00:00.000Z',
+                content: 'Adi Kailash Yatra cost 2027 breakdown: ₹18,000 ex-Pithoragarh, ₹30,000 ex-Kathgodam, ₹35,000 ex-Delhi, Patal Bhuvaneshwar extensions (₹22,000–₹39,000), 4x4 Bolero hire rates, Gunji homestays, and SDM ILP permit fees.'
             }
         ];
     }

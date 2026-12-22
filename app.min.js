@@ -843,7 +843,7 @@ function injectDialogs() {
                         <span class="dmo-discount-num">10%</span>
                         <span class="dmo-discount-off">OFF</span>
                     </div>
-                    <h2 class="dmo-title" id="dmo-modal-title">Unlock Special Yatra Discount<br><span>For Your Kumaon Adventure</span></h2>
+                    <h2 class="dmo-title" id="dmo-modal-title">Unlock Special Yatra Discount <br><span>For Your Kumaon Adventure</span></h2>
                     <p class="dmo-subtitle">Share your details below to unlock 5% via Email + 5% via WhatsApp and receive your verified coupon code upon submission.</p>
                 </div>
 
@@ -1574,6 +1574,16 @@ function initializeDiscountPopup() {
         };
 
         if (blogSearchInput) {
+            const urlQuery = new URLSearchParams(window.location.search).get('q');
+            if (urlQuery && urlQuery.trim()) {
+                blogSearchInput.value = urlQuery.trim();
+                searchQuery = urlQuery.trim().toLowerCase();
+                if (blogSearchClear) {
+                    blogSearchClear.style.display = 'block';
+                }
+                filterBlogs();
+            }
+
             blogSearchInput.addEventListener('input', (e) => {
                 searchQuery = e.target.value.trim().toLowerCase();
                 if (blogSearchClear) {
