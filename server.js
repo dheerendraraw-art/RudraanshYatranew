@@ -6395,18 +6395,93 @@ app.use((err, req, res, next) => {
 });
 
 
-function syncStaticFiles() {
-    const fs = require('fs');
-    const path = require('path');
-
-    // Resolve public_html directory (from hidden .builds/versions/... path to parent domain root)
+function resolvePublicHtmlDir() {
+    // Resolve public_html directory (from hbuilds/versions/.../nodejs to domain docroot)
     const publicHtmlDir = path.resolve(__dirname, '../../../../public_html');
-    if (!fs.existsSync(publicHtmlDir)) {
-        console.log(`[Static Sync] Public directory not found at: ${publicHtmlDir}`);
-        return { success: false, reason: 'directory_not_found', target: publicHtmlDir };
+    if (
+        !fs.existsSync(publicHtmlDir) ||
+        path.resolve(publicHtmlDir) === path.resolve(__dirname) ||
+        path.basename(publicHtmlDir).toLowerCase() !== 'public_html'
+    ) {
+        return null;
+    }
+    return publicHtmlDir;
+}
+
+/**
+ * Remove static HTML, sitemap.xml, and server-card.json copies from public_html so
+ * LiteSpeed/Passenger routes them through Express (preserving security headers, www 301s,
+ * clean URL redirects, dynamic sitemap/blog SSR, CORS, Link headers, and Markdown negotiation).
+ */
+function removeShadowingFilesFromPublicHtml(publicHtmlDir = resolvePublicHtmlDir()) {
+    const removed = [];
+    if (!publicHtmlDir) return removed;
+
+    const unlinkIfExists = (targetPath, label) => {
+        try {
+            const st = fs.lstatSync(targetPath);
+            if (st.isFile() || st.isSymbolicLink()) {
+                fs.unlinkSync(targetPath);
+                removed.push(label);
+            }
+        } catch (err) {
+            if (err && err.code !== 'ENOENT') {
+                console.error(`[Static Sync] Failed to remove ${label} from public_html:`, err.message);
+            }
+        }
+    };
+
+    try {
+        const entries = fs.readdirSync(publicHtmlDir, { withFileTypes: true });
+        for (const entry of entries) {
+            if (!entry.isFile() && !entry.isSymbolicLink()) continue;
+            const lower = entry.name.toLowerCase();
+            if (lower.endsWith('.html') || lower === 'index.html.disabled' || lower === 'sitemap.xml') {
+                unlinkIfExists(path.join(publicHtmlDir, entry.name), entry.name);
+            }
+        }
+    } catch (err) {
+        console.error('[Static Sync] Error cleaning root files in public_html:', err.message);
     }
 
-    console.log(`[Static Sync] Syncing static files from ${__dirname} to ${publicHtmlDir}...`);
+    const publicBlogDir = path.join(publicHtmlDir, 'blog');
+    try {
+        if (fs.existsSync(publicBlogDir)) {
+            const blogEntries = fs.readdirSync(publicBlogDir, { withFileTypes: true });
+            for (const entry of blogEntries) {
+                if ((entry.isFile() || entry.isSymbolicLink()) && entry.name.toLowerCase().endsWith('.html')) {
+                    unlinkIfExists(path.join(publicBlogDir, entry.name), `blog/${entry.name}`);
+                }
+            }
+            if (fs.readdirSync(publicBlogDir).length === 0) {
+                fs.rmdirSync(publicBlogDir);
+            }
+        }
+    } catch (err) {
+        console.error('[Static Sync] Error cleaning blog files in public_html:', err.message);
+    }
+
+    unlinkIfExists(
+        path.join(publicHtmlDir, '.well-known', 'mcp', 'server-card.json'),
+        '.well-known/mcp/server-card.json'
+    );
+
+    if (removed.length > 0) {
+        console.log(`[Static Sync] Removed ${removed.length} Express-managed files from public_html: ${removed.join(', ')}`);
+    }
+    return removed;
+}
+
+function syncStaticFiles() {
+    const publicHtmlDir = resolvePublicHtmlDir();
+    if (!publicHtmlDir) {
+        const attemptedTarget = path.resolve(__dirname, '../../../../public_html');
+        console.log(`[Static Sync] Public directory not found at: ${attemptedTarget}`);
+        return { success: false, reason: 'directory_not_found', target: attemptedTarget };
+    }
+
+    console.log(`[Static Sync] Syncing static assets from ${__dirname} to ${publicHtmlDir}...`);
+    const removedFiles = removeShadowingFilesFromPublicHtml(publicHtmlDir);
     const syncedFiles = [];
 
     // Helper to only copy files if missing or modified (prevents massive disk I/O lockup)
@@ -6426,13 +6501,14 @@ function syncStaticFiles() {
         }
     };
 
-    // 1. Sync ONLY public frontend HTML, CSS, allowlisted JS, XML, TXT files
+    // 1. Sync ONLY non-HTML static root assets (CSS, allowlisted JS, robots/llms/indexnow TXT)
+    // HTML pages and sitemap.xml are intentionally excluded so Express handles headers, redirects, SSR, and Markdown.
     try {
         const rootEntries = fs.readdirSync(__dirname, { withFileTypes: true });
         for (const entry of rootEntries) {
             if (entry.isFile()) {
                 const ext = path.extname(entry.name).toLowerCase();
-                if (['.html', '.css', '.js', '.xml', '.txt'].includes(ext)) {
+                if (['.css', '.js', '.txt'].includes(ext)) {
                     if (entry.name.startsWith('.')) continue;
                     if (ext === '.js' && !PUBLIC_ROOT_JS_FILES.has(entry.name)) continue;
                     const srcPath = path.join(__dirname, entry.name);
@@ -6447,30 +6523,7 @@ function syncStaticFiles() {
         console.error('[Static Sync] Error reading root directory:', err);
     }
 
-    // 2. Sync blog directory
-    try {
-        const blogSrcDir = path.join(__dirname, 'blog');
-        const blogDestDir = path.join(publicHtmlDir, 'blog');
-        if (fs.existsSync(blogSrcDir)) {
-            if (!fs.existsSync(blogDestDir)) {
-                fs.mkdirSync(blogDestDir, { recursive: true });
-            }
-            const blogEntries = fs.readdirSync(blogSrcDir, { withFileTypes: true });
-            for (const entry of blogEntries) {
-                if (entry.isFile() && entry.name.endsWith('.html')) {
-                    const srcPath = path.join(blogSrcDir, entry.name);
-                    const destPath = path.join(blogDestDir, entry.name);
-                    if (copyIfChanged(srcPath, destPath)) {
-                        syncedFiles.push(`blog/${entry.name}`);
-                    }
-                }
-            }
-        }
-    } catch (err) {
-        console.error('[Static Sync] Error syncing blog directory:', err);
-    }
-
-    // 3. Sync assets directory (images, fonts, videos, etc.)
+    // 2. Sync assets directory (images, fonts, videos, etc.)
     try {
         const syncDirRecursive = (src, dest) => {
             if (!fs.existsSync(src)) return;
@@ -6493,7 +6546,7 @@ function syncStaticFiles() {
         console.error('[Static Sync] Error syncing assets directory:', err);
     }
 
-    // 4. Sync public data/treks.json catalog
+    // 3. Sync public data/treks.json catalog
     try {
         const dataSrc = path.join(__dirname, 'data', 'treks.json');
         if (fs.existsSync(dataSrc)) {
@@ -6508,23 +6561,8 @@ function syncStaticFiles() {
         console.error('[Static Sync] Error syncing data/treks.json:', err);
     }
 
-    // 5. Sync SEP-1649 MCP Server Card (/.well-known/mcp/server-card.json)
-    try {
-        const cardSrc = path.join(__dirname, '.well-known', 'mcp', 'server-card.json');
-        if (fs.existsSync(cardSrc)) {
-            const cardDestDir = path.join(publicHtmlDir, '.well-known', 'mcp');
-            if (!fs.existsSync(cardDestDir)) fs.mkdirSync(cardDestDir, { recursive: true });
-            const cardDest = path.join(cardDestDir, 'server-card.json');
-            if (copyIfChanged(cardSrc, cardDest)) {
-                syncedFiles.push('.well-known/mcp/server-card.json');
-            }
-        }
-    } catch (err) {
-        console.error('[Static Sync] Error syncing .well-known/mcp/server-card.json:', err);
-    }
-
-    console.log(`[Static Sync] Successfully synced ${syncedFiles.length} updated files to ${publicHtmlDir}`);
-    return { success: true, count: syncedFiles.length, syncedFiles };
+    console.log(`[Static Sync] Synced ${syncedFiles.length} updated assets, removed ${removedFiles.length} HTML files in ${publicHtmlDir}`);
+    return { success: true, count: syncedFiles.length, syncedFiles, removedCount: removedFiles.length, removedFiles };
 }
 
 // Dedicated API endpoint for triggering static files sync (Admin JWT OR SYNC_STATIC_SECRET)
@@ -6546,32 +6584,33 @@ app.all('/api/sync-static', async (req, res, next) => {
     }
 });
 
+function startServerWithPublicCleanup(listenTarget, logMessage) {
+    // Remove static HTML/sitemap copies from public_html before binding so / never bypasses Express
+    try {
+        removeShadowingFilesFromPublicHtml();
+    } catch (e) {
+        console.error('Error during pre-listen HTML cleanup:', e);
+    }
+    return app.listen(listenTarget, () => {
+        console.log(logMessage);
+        // Run static asset sync in the background so HTTP requests can respond immediately
+        setTimeout(() => {
+            try {
+                syncStaticFiles();
+            } catch (e) {
+                console.error('Error during static files sync:', e);
+            }
+        }, 5000);
+    });
+}
+
 // Support Phusion Passenger (Hostinger Node.js runner), Local Node.js, and Vercel
 let serverInstance;
 if (typeof (PhusionPassenger) !== 'undefined') {
     PhusionPassenger.configure({ autoInstall: false });
-    serverInstance = app.listen('passenger', () => {
-        console.log('Server is running under Phusion Passenger');
-        // Run static sync in the background so HTTP requests can respond immediately
-        setTimeout(() => {
-            try {
-                syncStaticFiles();
-            } catch (e) {
-                console.error('Error during static files sync:', e);
-            }
-        }, 5000);
-    });
+    serverInstance = startServerWithPublicCleanup('passenger', 'Server is running under Phusion Passenger');
 } else if (!process.env.VERCEL) {
-    serverInstance = app.listen(PORT, () => {
-        console.log(`Server is running on port ${PORT}`);
-        setTimeout(() => {
-            try {
-                syncStaticFiles();
-            } catch (e) {
-                console.error('Error during static files sync:', e);
-            }
-        }, 5000);
-    });
+    serverInstance = startServerWithPublicCleanup(PORT, `Server is running on port ${PORT}`);
 }
 
 // Configure Keep-Alive timeouts for reverse proxies (Nginx / Hostinger CDN) to prevent 502/504 timeouts
