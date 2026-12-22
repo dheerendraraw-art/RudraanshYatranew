@@ -1,0 +1,1295 @@
+/* ==========================================================================
+   Rudraansh Yatra — Destination Pages /unslop Redesign Stylesheet
+   Scoped for: /adi-kailash, /khaliya-top, /mt-kailash, /darma-valley
+   Direction: Calm, grounded, field-tested Himalayan expedition dossier
+   Palette: Stone #F6F3EC · Slate #17232B · Pine #1E3A34 · Copper #B34B26/#E89D72
+   Method: unslop by Damir Sokolovsky (@heydamir), CC BY 4.0
+   ========================================================================== */
+
+:root {
+  --ry-canvas: #F6F3EC;
+  --ry-surface: #FFFFFF;
+  --ry-raised: #EDE8DD;
+  --ry-deep: #17232B;
+  --ry-deep-2: #20303B;
+  --ry-hairline: rgba(24, 32, 38, 0.09);
+  --ry-hairline-strong: rgba(24, 32, 38, 0.16);
+  --ry-text: #182026;
+  --ry-text-2: #4B5661;
+  --ry-text-muted: #646F79;
+  --ry-pine: #1E3A34;
+  --ry-pine-hover: #152B26;
+  --ry-copper: #B34B26;
+  --ry-copper-dark: #8F391A;
+  --ry-copper-soft: #F8ECE6;
+  --ry-copper-light: #E89D72;
+  --ry-open-bg: #EAF4EE;
+  --ry-open-fg: #1E5D3F;
+  --ry-warn-bg: #FBF3E4;
+  --ry-warn-fg: #854D0E;
+  --ry-closed-bg: #FBECEA;
+  --ry-closed-fg: #942B26;
+  --ry-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── Hero: Wide Left-Anchored Editorial Composition ───────────────────── */
+.ry-dest-page .hero {
+  min-height: 460px !important;
+  height: auto !important;
+  padding: 64px 0 56px !important;
+  background-size: cover !important;
+  background-position: center !important;
+  align-items: flex-end !important;
+  justify-content: flex-start !important;
+}
+
+.ry-dest-page .hero::after {
+  display: none !important;
+}
+
+.ry-dest-page .hero-content {
+  max-width: 1180px !important;
+  padding: 0 24px !important;
+  margin: 0 auto !important;
+  text-align: left !important;
+}
+
+.ry-dest-page .hero .breadcrumbs-nav {
+  margin: 0 0 16px 0 !important;
+}
+
+.ry-dest-page .hero .breadcrumbs-list {
+  gap: 8px !important;
+  font-size: 13px !important;
+}
+
+.ry-dest-page .hero-badge {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 0 12px 0 !important;
+  font-family: var(--font-sans) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.01em !important;
+  text-transform: none !important;
+  color: var(--ry-copper-light) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+.ry-dest-page .hero-badge::before {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background: var(--ry-copper-light);
+  flex-shrink: 0;
+}
+
+.ry-dest-page .hero-badge span,
+.ry-dest-page .hero-badge i {
+  display: none !important;
+}
+
+.ry-dest-page .hero-title {
+  font-family: var(--font-serif) !important;
+  font-size: clamp(36px, 4.8vw, 56px) !important;
+  font-weight: 500 !important;
+  line-height: 1.06 !important;
+  letter-spacing: -0.025em !important;
+  color: #FAF8F3 !important;
+  max-width: 780px !important;
+  margin: 0 0 16px 0 !important;
+  text-shadow: none !important;
+}
+
+.ry-dest-page .hero-desc {
+  font-family: var(--font-sans) !important;
+  font-size: 16px !important;
+  line-height: 1.62 !important;
+  color: rgba(246, 243, 236, 0.88) !important;
+  max-width: 640px !important;
+  margin: 0 !important;
+  text-shadow: none !important;
+}
+
+.ry-dest-page .hero-quick-pills {
+  margin-top: 24px !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  justify-content: flex-start !important;
+}
+
+.ry-dest-page .hero-pill-btn {
+  background: rgba(23, 35, 43, 0.72) !important;
+  border: 1px solid rgba(246, 243, 236, 0.24) !important;
+  border-radius: 8px !important;
+  padding: 8px 14px !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  color: #FAF8F3 !important;
+  backdrop-filter: blur(8px) !important;
+  box-shadow: none !important;
+  gap: 6px !important;
+  font-variant-numeric: tabular-nums !important;
+  transition: background-color 160ms var(--ry-ease), border-color 160ms var(--ry-ease) !important;
+}
+
+.ry-dest-page .hero-pill-btn:hover {
+  background: rgba(23, 35, 43, 0.92) !important;
+  border-color: var(--ry-copper-light) !important;
+  color: #FAF8F3 !important;
+  transform: none !important;
+}
+
+.ry-dest-page .hero-pill-btn strong {
+  color: var(--ry-copper-light) !important;
+  font-weight: 600 !important;
+}
+
+.ry-dest-page .hero-pill-btn i {
+  color: rgba(246, 243, 236, 0.72) !important;
+  font-size: 13px !important;
+}
+
+/* ── Unified 4-Column Trust / Fact Strip ──────────────────────────────── */
+.ry-dest-page .trust-strip {
+  background: var(--ry-surface) !important;
+  border-bottom: 1px solid var(--ry-hairline) !important;
+  padding: 16px 0 !important;
+  box-shadow: none !important;
+}
+
+.ry-dest-page .trust-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 20px !important;
+}
+
+.ry-dest-page .trust-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  min-width: 0;
+}
+
+.ry-dest-page .trust-icon {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 8px !important;
+  background: var(--ry-raised) !important;
+  border: 1px solid var(--ry-hairline) !important;
+  color: var(--ry-copper) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 15px !important;
+  flex-shrink: 0 !important;
+}
+
+.ry-dest-page .trust-text strong {
+  display: block;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  color: var(--ry-text) !important;
+  line-height: 1.25 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.ry-dest-page .trust-text span {
+  display: block;
+  font-size: 12.5px !important;
+  color: var(--ry-text-muted) !important;
+  line-height: 1.35 !important;
+}
+
+/* ── Two-Column Main + Booking Rail Layout (Fixes 50/50 Squeeze) ──────── */
+.ry-dest-page .section-padding {
+  padding: 48px 0 64px !important;
+}
+
+.ry-dest-page .tour-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 360px !important;
+  gap: 40px !important;
+  align-items: start !important;
+  margin-top: 0 !important;
+}
+
+.ry-dest-page .tour-grid > div {
+  min-width: 0 !important;
+}
+
+.ry-dest-page .tour-grid > div:last-child {
+  position: sticky !important;
+  top: 84px !important;
+  align-self: start !important;
+}
+
+/* ── Meta Badges (Quiet Hairline Tags, Sentence Case) ─────────────────── */
+.ry-dest-page .tour-meta-badges {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  margin-bottom: 20px !important;
+}
+
+.ry-dest-page .meta-badge,
+.ry-dest-page .tour-meta-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 6px 12px !important;
+  border-radius: 6px !important;
+  background: var(--ry-surface) !important;
+  border: 1px solid var(--ry-hairline) !important;
+  color: var(--ry-text-2) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.ry-dest-page .meta-badge i {
+  color: var(--ry-copper) !important;
+  font-size: 12px !important;
+}
+
+.ry-dest-page .tour-header .section-title {
+  font-family: var(--font-serif) !important;
+  font-size: clamp(28px, 3vw, 36px) !important;
+  font-weight: 500 !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--ry-text) !important;
+  margin: 0 0 12px 0 !important;
+}
+
+.ry-dest-page .tour-header p {
+  font-size: 15px !important;
+  line-height: 1.65 !important;
+  color: var(--ry-text-2) !important;
+  margin-bottom: 12px !important;
+}
+
+/* ── Signature Moment: Field Dossier & Elevation Profile Card ─────────── */
+.ry-dossier {
+  background: var(--ry-surface);
+  border: 1px solid var(--ry-hairline-strong);
+  border-radius: 14px;
+  padding: 24px;
+  margin: 24px 0 32px;
+  color: var(--ry-text);
+}
+
+.ry-dossier-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--ry-hairline);
+  margin-bottom: 16px;
+}
+
+.ry-dossier-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ry-copper-dark);
+}
+
+.ry-dossier-eyebrow::before {
+  content: '';
+  width: 16px;
+  height: 1px;
+  background: var(--ry-copper);
+}
+
+.ry-dossier-loc {
+  font-size: 12.5px;
+  color: var(--ry-text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ry-dossier-title {
+  font-family: var(--font-serif) !important;
+  font-size: 24px !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+  color: var(--ry-text) !important;
+  margin: 0 0 10px 0 !important;
+}
+
+.ry-dossier-summary {
+  font-size: 14.5px !important;
+  line-height: 1.65 !important;
+  color: var(--ry-text-2) !important;
+  margin: 0 0 20px 0 !important;
+}
+
+.ry-dossier-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.ry-dossier-stat {
+  background: var(--ry-canvas);
+  border: 1px solid var(--ry-hairline);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.ry-dossier-stat.is-highlight {
+  background: var(--ry-copper-soft);
+  border-color: rgba(179, 75, 38, 0.28);
+}
+
+.ry-dossier-stat-label {
+  font-size: 12px;
+  color: var(--ry-text-muted);
+  margin-bottom: 4px;
+}
+
+.ry-dossier-stat-val {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ry-text);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.ry-dossier-stat.is-highlight .ry-dossier-stat-val {
+  color: var(--ry-copper-dark);
+}
+
+.ry-dossier-stat-note {
+  font-size: 12px;
+  color: var(--ry-text-2);
+  margin-top: 2px;
+  line-height: 1.35;
+}
+
+/* Elevation Profile Strip (Pure Vector, Single Accent) */
+.ry-elevation {
+  background: var(--ry-deep);
+  border-radius: 10px;
+  padding: 16px 20px 14px;
+  color: #FAF8F3;
+}
+
+.ry-elevation-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: rgba(246, 243, 236, 0.72);
+}
+
+.ry-elevation-head strong {
+  color: #FAF8F3;
+  font-weight: 500;
+}
+
+.ry-elevation svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.ry-dossier-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding-top: 14px;
+  margin-top: 16px;
+  border-top: 1px solid var(--ry-hairline);
+  font-size: 12.5px;
+  color: var(--ry-text-muted);
+}
+
+.ry-dossier-foot a {
+  color: var(--ry-copper-dark);
+  font-weight: 500;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ry-dossier-foot a:hover {
+  text-decoration: underline;
+}
+
+/* ── Route Selector: Clean Symmetric 2x2 Grid on Adi Kailash ──────────── */
+.ry-dest-page .route-selector-box {
+  background: var(--ry-surface) !important;
+  border: 1px solid var(--ry-hairline) !important;
+  border-radius: 14px !important;
+  padding: 20px !important;
+  margin: 0 0 28px 0 !important;
+  box-shadow: none !important;
+}
+
+.ry-dest-page .route-cards-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  margin-top: 16px !important;
+}
+
+.ry-dest-page .route-quick-card {
+  background: var(--ry-canvas) !important;
+  border: 1px solid var(--ry-hairline) !important;
+  border-radius: 10px !important;
+  padding: 16px !important;
+  box-shadow: none !important;
+  background-image: none !important;
+  transition: border-color 160ms var(--ry-ease), background-color 160ms var(--ry-ease) !important;
+}
+
+.ry-dest-page .route-quick-card:hover {
+  background: var(--ry-surface) !important;
+  border-color: var(--ry-copper) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.ry-dest-page .route-card-badge {
+  background: var(--ry-surface) !important;
+  border: 1px solid var(--ry-hairline) !important;
+  color: var(--ry-text-2) !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  padding: 3px 8px !important;
+  border-radius: 6px !important;
+  margin-bottom: 10px !important;
+}
+
+.ry-dest-page .route-card-badge i {
+  color: var(--ry-copper) !important;
+  margin-right: 4px;
+}
+
+.ry-dest-page .route-card-title {
+  font-family: var(--font-sans) !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  color: var(--ry-text) !important;
+  margin-bottom: 4px !important;
+}
+
+.ry-dest-page .route-card-price {
+  font-size: 22px !important;
+  font-weight: 600 !important;
+  color: var(--ry-copper-dark) !important;
+  font-variant-numeric: tabular-nums !important;
+  margin: 4px 0 6px !important;
+}
+
+.ry-dest-page .route-card-price span {
+  font-size: 12.5px !important;
+  font-weight: 400 !important;
+  color: var(--ry-text-muted) !important;
+}
+
+.ry-dest-page .route-card-footer {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: var(--ry-pine) !important;
+  border-top: 1px solid var(--ry-hairline) !important;
+  padding-top: 10px !important;
+  margin-top: 12px !important;
+}
+
+/* ── Fixed Departure Dates 2027 Table ─────────────────────────────────── */
+.ry-dest-page .dates-schedule-box {
+  background: var(--ry-surface) !important;
+  border: 1px solid var(--ry-hairline-strong) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+  margin-bottom: 28px !important;
+}
+
+.ry-dest-page .dates-header-banner {
+  background: var(--ry-deep) !important;
+  background-image: none !important;
+  border-bottom: 2px solid var(--ry-copper) !important;
+  padding: 16px 20px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: nowrap !important;
+  gap: 16px !important;
+}
+
+.ry-dest-page .dates-header-title {
+  font-family: var(--font-serif) !important;
+  font-size: 22px !important;
+  font-weight: 500 !important;
+  color: #FAF8F3 !important;
+}
+
+.ry-dest-page .dates-header-title i {
+  color: var(--ry-copper-light) !important;
+}
+
+.ry-dest-page .dates-header-subtitle {
+  color: rgba(246, 243, 236, 0.78) !important;
+  font-size: 13px !important;
+}
+
+.ry-dest-page .dates-urgency-badge {
+  background: rgba(232, 157, 114, 0.14) !important;
+  border: 1px solid rgba(232, 157, 114, 0.42) !important;
+  color: var(--ry-copper-light) !important;
+  border-radius: 6px !important;
+  padding: 6px 12px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+.ry-dest-page .dates-table th {
+  background: var(--ry-canvas) !important;
+  color: var(--ry-text-2) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  border-bottom: 1px solid var(--ry-hairline-strong) !important;
+  padding: 12px 16px !important;
+}
+
+.ry-dest-page .dates-table td {
+  padding: 14px 12px !important;
+  border-bottom: 1px solid var(--ry-hairline) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.ry-dest-page .dates-table .btn-book-batch {
+  white-space: nowrap !important;
+  padding: 8px 12px !important;
+  font-size: 12.5px !important;
+  border-radius: 6px !important;
+}
+
+.ry-dest-page .dates-table .col-status .status-pill {
+  white-space: nowrap !important;
+}
+
+.ry-dest-page .date-chip {
+  background: var(--ry-canvas) !important;
+  border: 1px solid var(--ry-hairline) !important;
+  color: var(--ry-text) !important;
+  border-radius: 6px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+}
+
+/* ── Tab Navigation (Clean Single Row, Zero Clipping) ─────────────────── */
+.ry-dest-page .tab-navigation {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+  background: var(--ry-raised) !important;
+  border: 1px solid var(--ry-hairline) !important;
+  border-radius: 10px !important;
+  padding: 4px !important;
+  margin: 0 0 24px 0 !important;
+  overflow: visible !important;
+}
+
+.ry-dest-page .tab-btn {
+  flex: 1 1 auto !important;
+  padding: 8px 10px !important;
+  border-radius: 6px !important;
+  border: none !important;
+  background: transparent !important;
+  color: var(--ry-text-2) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+  transition: background-color 160ms var(--ry-ease), color 160ms var(--ry-ease) !important;
+}
+
+.ry-dest-page .tab-btn::after {
+  display: none !important;
+}
+
+.ry-dest-page .tab-btn:hover {
+  color: var(--ry-text) !important;
+  background: rgba(255, 255, 255, 0.55) !important;
+}
+
+.ry-dest-page .tab-btn.active {
+  background: var(--ry-surface) !important;
+  color: var(--ry-copper-dark) !important;
+  font-weight: 600 !important;
+  border: 1px solid var(--ry-hairline) !important;
+  box-shadow: 0 1px 2px rgba(23, 35, 43, 0.05) !important;
+}
+
+.ry-dest-page .tab-content {
+  background: var(--ry-surface) !important;
+  border: 1px solid var(--ry-hairline) !important;
+  border-radius: 14px !important;
+  padding: 28px !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+
+.ry-dest-page .tab-content > h2 {
+  font-family: var(--font-serif) !important;
+  font-size: 28px !important;
+  font-weight: 500 !important;
+  color: var(--ry-text) !important;
+  line-height: 1.18 !important;
+  margin: 0 0 12px 0 !important;
+}
+
+/* ── Tables (Sentence-Case Headers, Tabular Figures, Zero Gradients) ──── */
+.ry-dest-page .trek-facts-table {
+  width: 100% !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border: 1px solid var(--ry-hairline) !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  background: var(--ry-surface) !important;
+  box-shadow: none !important;
+  margin: 16px 0 24px !important;
+}
+
+.ry-dest-page .trek-facts-table th {
+  background: var(--ry-deep) !important;
+  background-image: none !important;
+  color: #FAF8F3 !important;
+  font-family: var(--font-sans) !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  padding: 12px 16px !important;
+  border: none !important;
+}
+
+.ry-dest-page .trek-facts-table td {
+  padding: 12px 16px !important;
+  font-size: 14px !important;
+  color: var(--ry-text-2) !important;
+  border-top: 1px solid var(--ry-hairline) !important;
+  line-height: 1.55 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.ry-dest-page .trek-facts-table tr:nth-child(even) td {
+  background: var(--ry-canvas) !important;
+}
+
+.ry-dest-page .trek-facts-table td strong {
+  color: var(--ry-text) !important;
+  font-weight: 600 !important;
+}
+
+.ry-dest-page .trek-facts-table td i {
+  color: var(--ry-copper) !important;
+}
+
+.ry-dest-page .ry-table-responsive-wrap {
+  width: 100% !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 10px;
+}
+
+/* ── Place Photo Cards (Adi Kailash) ──────────────────────────────────── */
+.ry-dest-page .places-group-title {
+  margin: 28px 0 12px !important;
+  padding-bottom: 8px !important;
+  border-bottom: 1px solid var(--ry-hairline) !important;
+}
+
+.ry-dest-page .places-group-title .group-name {
+  font-family: var(--font-serif) !important;
+  font-size: 20px !important;
+  font-weight: 500 !important;
+  color: var(--ry-text) !important;
+}
+
+.ry-dest-page .places-group-title .group-tag {
+  background: var(--ry-raised) !important;
+  border: 1px solid var(--ry-hairline) !important;
+  color: var(--ry-text-2) !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  border-radius: 6px !important;
+  padding: 3px 8px !important;
+}
+
+.ry-dest-page .place-photo-card-link:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.ry-dest-page .place-photo-card {
+  background: var(--ry-surface) !important;
+  border: 1px solid var(--ry-hairline) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  transition: border-color 160ms var(--ry-ease) !important;
+}
+
+.ry-dest-page .place-photo-card:hover {
+  transform: none !important;
+  border-color: var(--ry-copper) !important;
+  box-shadow: none !important;
+}
+
+.ry-dest-page .place-photo-card:hover .place-photo-img-wrap img {
+  transform: none !important;
+}
+
+.ry-dest-page .place-photo-img-wrap {
+  background: var(--ry-raised) !important;
+  border-bottom: 1px solid var(--ry-hairline) !important;
+}
+
+.ry-dest-page .place-photo-badge {
+  background: rgba(23, 35, 43, 0.86) !important;
+  color: #FAF8F3 !important;
+  border: none !important;
+  border-radius: 6px !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  padding: 4px 8px !important;
+}
+
+.ry-dest-page .place-photo-title {
+  font-family: var(--font-sans) !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: var(--ry-text) !important;
+  margin: 0 0 6px 0 !important;
+  gap: 8px !important;
+}
+
+.ry-dest-page .place-photo-title .place-icon {
+  color: var(--ry-copper) !important;
+  font-size: 14px !important;
+  width: 18px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.ry-dest-page .place-photo-desc {
+  color: var(--ry-text-2) !important;
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+}
+
+/* ── Mini Galleries (Khaliya Top & Darma Valley) ──────────────────────── */
+.ry-dest-page .khaliya-gallery-grid,
+.ry-dest-page .darma-gallery-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+  margin: 24px 0 !important;
+}
+
+.ry-dest-page .khaliya-gallery-card,
+.ry-dest-page .darma-gallery-card {
+  background: var(--ry-surface) !important;
+  border: 1px solid var(--ry-hairline) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+
+.ry-dest-page .khaliya-gallery-card img,
+.ry-dest-page .darma-gallery-card img {
+  height: 180px !important;
+  object-fit: cover !important;
+  border-bottom: 1px solid var(--ry-hairline);
+}
+
+.ry-dest-page .khaliya-gallery-card figcaption,
+.ry-dest-page .darma-gallery-card figcaption {
+  padding: 12px !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 1.45 !important;
+  color: var(--ry-text-2) !important;
+}
+
+/* ── Peak & Season Cards (Khaliya Top) ────────────────────────────────── */
+.ry-dest-page .peaks-showcase-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+
+.ry-dest-page .peak-card,
+.ry-dest-page .season-card,
+.ry-dest-page .sacred-card,
+.ry-dest-page .review-quote-card,
+.ry-dest-page .pkg-compare-card,
+.ry-dest-page .doc-req-item {
+  background: var(--ry-canvas) !important;
+  background-image: none !important;
+  border: 1px solid var(--ry-hairline) !important;
+  border-radius: 12px !important;
+  padding: 20px !important;
+  box-shadow: none !important;
+  transition: border-color 160ms var(--ry-ease) !important;
+}
+
+.ry-dest-page .peak-card:hover,
+.ry-dest-page .sacred-card:hover,
+.ry-dest-page .pkg-compare-card:hover {
+  transform: none !important;
+  border-color: var(--ry-copper) !important;
+  box-shadow: none !important;
+}
+
+.ry-dest-page .season-card::before {
+  height: 2px !important;
+  background: var(--ry-copper) !important;
+}
+
+.ry-dest-page .season-card .season-meta {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-weight: 500 !important;
+  font-size: 12.5px !important;
+  color: var(--ry-copper-dark) !important;
+}
+
+.ry-dest-page .peak-card .peak-alt {
+  font-variant-numeric: tabular-nums !important;
+  font-weight: 500 !important;
+  color: var(--ry-copper-dark) !important;
+}
+
+/* ── Quiet Callouts (Replacing Gradient Banners) ──────────────────────── */
+.ry-callout {
+  background: var(--ry-canvas);
+  border: 1px solid var(--ry-hairline);
+  border-left: 3px solid var(--ry-copper);
+  border-radius: 0 10px 10px 0;
+  padding: 16px 20px;
+  margin: 20px 0;
+}
+
+.ry-callout.is-pine {
+  border-left-color: var(--ry-pine);
+}
+
+.ry-callout h3 {
+  font-family: var(--font-sans) !important;
+  font-size: 15.5px !important;
+  font-weight: 600 !important;
+  color: var(--ry-text) !important;
+  margin: 0 0 6px 0 !important;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ry-callout h3 i {
+  color: var(--ry-copper);
+}
+
+.ry-callout p {
+  font-size: 14px !important;
+  line-height: 1.62 !important;
+  color: var(--ry-text-2) !important;
+  margin: 0 !important;
+}
+
+/* ── Inclusions / Exclusions & Timeline ───────────────────────────────── */
+.ry-dest-page .inc-card,
+.ry-dest-page .exc-card {
+  background: var(--ry-canvas) !important;
+  background-image: none !important;
+  border: 1px solid var(--ry-hairline) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+
+.ry-dest-page .inc-card {
+  border-top: 2px solid var(--ry-pine) !important;
+}
+
+.ry-dest-page .exc-card {
+  border-top: 2px solid var(--ry-copper) !important;
+}
+
+.ry-dest-page .timeline-item {
+  background: var(--ry-canvas) !important;
+  border: 1px solid var(--ry-hairline) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+.ry-dest-page .timeline-header {
+  background: transparent !important;
+}
+
+.ry-dest-page .timeline-header span {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-weight: 500 !important;
+  background: var(--ry-raised) !important;
+  color: var(--ry-text-2) !important;
+  border-radius: 6px !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.ry-dest-page .timeline-dot {
+  box-shadow: none !important;
+  border: 2px solid var(--ry-surface) !important;
+  background: var(--ry-copper) !important;
+}
+
+.ry-dest-page .timeline-item.active .timeline-dot {
+  background: var(--ry-pine) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* ── Right Sidebar (Compact, High-Contrast, Consistent) ───────────────── */
+.ry-dest-page .tour-grid > div:last-child img:not(.logo-icon-img) {
+  width: 100% !important;
+  height: 152px !important;
+  max-height: 152px !important;
+  object-fit: cover !important;
+  border-radius: 8px !important;
+  display: block;
+}
+
+.ry-dest-page .sidebar-widget {
+  background: var(--ry-surface) !important;
+  border: 1px solid var(--ry-hairline-strong) !important;
+  border-radius: 14px !important;
+  padding: 24px !important;
+  box-shadow: none !important;
+}
+
+.ry-dest-page .sidebar-widget .widget-title {
+  font-family: var(--font-serif) !important;
+  font-size: 22px !important;
+  font-weight: 500 !important;
+  color: var(--ry-text) !important;
+  margin: 0 0 16px 0 !important;
+  padding-bottom: 12px !important;
+  border-bottom: 1px solid var(--ry-hairline) !important;
+}
+
+.ry-dest-page .sidebar-widget .price-display {
+  background: var(--ry-canvas) !important;
+  border: 1px solid var(--ry-hairline) !important;
+  border-radius: 10px !important;
+  padding: 16px !important;
+  margin-bottom: 20px !important;
+  text-align: left !important;
+}
+
+.ry-dest-page .sidebar-widget .price-display > span:first-of-type {
+  font-size: 12px !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-weight: 500 !important;
+  color: var(--ry-text-muted) !important;
+}
+
+.ry-dest-page .sidebar-widget .price-display strong {
+  color: var(--ry-copper-dark) !important;
+  font-size: 26px !important;
+  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums !important;
+  letter-spacing: -0.02em !important;
+}
+
+.ry-dest-page .ry-sidebar-guides {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ry-hairline);
+}
+
+.ry-dest-page .ry-sidebar-guides-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ry-text);
+  margin-bottom: 10px;
+}
+
+.ry-dest-page .ry-sidebar-guides ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.ry-dest-page .ry-sidebar-guides a {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ry-pine) !important;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(30, 58, 52, 0.2);
+  padding-bottom: 1px;
+  transition: color 160ms var(--ry-ease), border-color 160ms var(--ry-ease);
+}
+
+.ry-dest-page .ry-sidebar-guides a:hover {
+  color: var(--ry-copper-dark) !important;
+  border-bottom-color: var(--ry-copper-dark);
+}
+
+/* ── Cancellation & Refund Policy (Left-Aligned Editorial Style) ──────── */
+.ry-dest-page #cancellation-policy {
+  background: var(--ry-raised) !important;
+  border-top: 1px solid var(--ry-hairline) !important;
+  padding: 64px 0 !important;
+}
+
+.ry-dest-page #cancellation-policy .container {
+  max-width: 1180px !important;
+}
+
+.ry-dest-page #cancellation-policy > .container > div:first-child {
+  text-align: left !important;
+  max-width: 680px !important;
+  margin-bottom: 32px !important;
+}
+
+.ry-dest-page #cancellation-policy > .container > div:first-child > div:first-child {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 0 8px 0 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: var(--ry-copper-dark) !important;
+}
+
+.ry-dest-page #cancellation-policy > .container > div:first-child h2 {
+  font-family: var(--font-serif) !important;
+  font-size: clamp(28px, 3vw, 36px) !important;
+  font-weight: 500 !important;
+  margin: 0 0 8px 0 !important;
+}
+
+.ry-dest-page #cancellation-policy > .container > div:first-child p {
+  margin: 0 !important;
+  color: var(--ry-text-2) !important;
+}
+
+.ry-dest-page #cancellation-policy .crp-card {
+  background: var(--ry-surface) !important;
+  border: 1px solid var(--ry-hairline) !important;
+  border-radius: 12px !important;
+  padding: 24px !important;
+  box-shadow: none !important;
+}
+
+.ry-dest-page #cancellation-policy .crp-table th {
+  background: var(--ry-deep) !important;
+  color: #FAF8F3 !important;
+  font-weight: 500 !important;
+  font-size: 12.5px !important;
+  letter-spacing: 0 !important;
+}
+
+.ry-dest-page #cancellation-policy .crp-badge {
+  border-radius: 6px !important;
+  font-weight: 500 !important;
+  font-size: 12px !important;
+}
+
+.ry-dest-page #cancellation-policy .crp-badge.green {
+  background: var(--ry-open-bg) !important;
+  color: var(--ry-open-fg) !important;
+}
+
+.ry-dest-page #cancellation-policy .crp-badge.amber {
+  background: var(--ry-warn-bg) !important;
+  color: var(--ry-warn-fg) !important;
+}
+
+.ry-dest-page #cancellation-policy .crp-badge.red {
+  background: var(--ry-closed-bg) !important;
+  color: var(--ry-closed-fg) !important;
+}
+
+.ry-dest-page #cancellation-policy .crp-cta {
+  background: var(--ry-deep) !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+/* ── CTA Section ──────────────────────────────────────────────────────── */
+.ry-dest-page .cta-section {
+  background: var(--ry-deep) !important;
+  padding: 64px 0 !important;
+  text-align: left !important;
+}
+
+.ry-dest-page .cta-section h2 {
+  font-family: var(--font-serif) !important;
+  font-size: clamp(28px, 3.2vw, 40px) !important;
+  font-weight: 500 !important;
+  color: #FAF8F3 !important;
+  margin-bottom: 12px !important;
+}
+
+.ry-dest-page .cta-section p {
+  max-width: 600px !important;
+  margin: 0 0 24px 0 !important;
+  color: rgba(246, 243, 236, 0.84) !important;
+}
+
+/* ── Responsive Breakpoints ───────────────────────────────────────────── */
+@media (max-width: 1080px) {
+  .ry-dest-page .tour-grid {
+    grid-template-columns: minmax(0, 1fr) 320px !important;
+    gap: 28px !important;
+  }
+}
+
+@media (max-width: 992px) {
+  .ry-dest-page .tour-grid {
+    grid-template-columns: 1fr !important;
+    gap: 32px !important;
+  }
+
+  .ry-dest-page .tour-grid > div:last-child {
+    position: static !important;
+  }
+
+  .ry-dest-page .trust-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .ry-dest-page .hero {
+    min-height: 360px !important;
+    padding: 40px 0 36px !important;
+  }
+
+  .ry-dest-page .hero-content {
+    padding: 0 16px !important;
+  }
+
+  .ry-dest-page .hero-title {
+    font-size: clamp(28px, 7.2vw, 38px) !important;
+  }
+
+  .ry-dest-page .hero-badge {
+    text-align: left !important;
+    max-width: 100% !important;
+    align-items: center !important;
+    font-size: 12px !important;
+    line-height: 1.4 !important;
+  }
+
+  .ry-dest-page .hero-badge::before {
+    width: 16px !important;
+  }
+
+  .ry-dest-page .trust-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+
+  .ry-dest-page .trust-icon {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  .ry-dest-page .trust-text strong {
+    font-size: 12.5px !important;
+  }
+
+  .ry-dest-page .trust-text span {
+    font-size: 11.5px !important;
+  }
+
+  .ry-dest-page .section-padding {
+    padding: 32px 0 48px !important;
+  }
+
+  .ry-dest-page .route-cards-grid,
+  .ry-dest-page .peaks-showcase-grid,
+  .ry-dest-page .khaliya-gallery-grid,
+  .ry-dest-page .darma-gallery-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .ry-dest-page .ry-dossier-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ry-dest-page .tab-content {
+    padding: 20px 16px !important;
+  }
+
+  .ry-dest-page .dates-header-banner {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+
+  .ry-dest-page #cancellation-policy {
+    padding: 48px 0 !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .ry-dest-page .ry-dossier {
+    padding: 16px;
+  }
+
+  .ry-dest-page .ry-dossier-stats {
+    grid-template-columns: 1fr;
+  }
+}

@@ -622,9 +622,10 @@
 </style>
     <!-- ===== End Language Selector CSS ===== -->
     <link rel="stylesheet" href="/assets/css/theme-unslop.css?v=1.4">
+    <link rel="stylesheet" href="/assets/css/destinations-unslop.css?v=1.0">
 </head>
 
-<body>
+<body class="ry-dest-page">
 
     <!-- SHARED:HEADER:START -->
     <!-- Top Bar -->
@@ -778,12 +779,45 @@
                     </li>
                 </ol>
             </nav>
-            <span class="hero-badge" style="background: rgba(179, 75, 38,0.18); border: 1px solid var(--color-gold); color: var(--color-gold); padding: 6px 16px; border-radius: 50px; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; display: inline-block; margin-bottom: 12px;"><i class="fa-solid fa-compass"></i> Daktu 3,100m &middot; Tidang 3,200m &middot; Base Camp 3,475m+ &middot; 5 Days from Delhi / Dehradun</span>
+            <span class="hero-badge">Daktu 3,100 m · Tidang 3,200 m · Base Camp 3,475 m+ · 5 days from Delhi / Dehradun</span>
             <h1 class="hero-title">Darma Valley Exploration</h1>
-            <p class="hero-desc">Journey into one of Uttarakhand's most culturally rich and geographically isolated
-                valleys, experiencing local tribal culture and untouched landscapes.</p>
+            <p class="hero-desc">Travel into Uttarakhand's remote Rung tribal borderland in the Pithoragarh Himalayas — 4x4 access to Daktu and Tidang, stone-and-wood homestays, and views of the Panchachuli massif.</p>
         </div>
     </section>
+
+    <!-- Trust Stats Strip -->
+    <div class="trust-strip">
+        <div class="container trust-grid">
+            <div class="trust-item">
+                <div class="trust-icon"><i class="fa-solid fa-mountain"></i></div>
+                <div class="trust-text">
+                    <strong>3,100 m Daktu Base</strong>
+                    <span>Optional 3,475 m+ meadow hike</span>
+                </div>
+            </div>
+            <div class="trust-item">
+                <div class="trust-icon"><i class="fa-solid fa-truck-pickup"></i></div>
+                <div class="trust-text">
+                    <strong>4x4 Bolero Only</strong>
+                    <span>65 km gorge drive from Dharchula</span>
+                </div>
+            </div>
+            <div class="trust-item">
+                <div class="trust-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                <div class="trust-text">
+                    <strong>ILP Organized</strong>
+                    <span>SDM Dharchula clearance included</span>
+                </div>
+            </div>
+            <div class="trust-item">
+                <div class="trust-icon"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                <div class="trust-text">
+                    <strong>From ₹15,000</strong>
+                    <span>Ex-Pithoragarh · ₹24,999 Delhi/DDN</span>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Tour Main Content Grid -->
     <section class="section-padding">
@@ -822,56 +856,84 @@
                 <!-- Tab Contents -->
                 <!-- Tab A: Overview -->
                 <div id="tab-overview" class="tab-content active" role="tabpanel" aria-labelledby="btn-tab-overview">
-                    <!-- AEO / AI Quick Answer Box -->
-                    <div id="darma-aeo-answer" style="background: linear-gradient(135deg, rgba(10, 22, 40, 0.96) 0%, rgba(26, 42, 74, 0.98) 100%); border: 1.5px solid rgba(179, 75, 38,0.5); border-radius: 14px; padding: 24px 26px; margin-bottom: 28px; box-shadow: 0 12px 36px rgba(0,0,0,0.25); color: #ffffff;">
-                        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom: 14px;">
-                            <span style="background: rgba(179, 75, 38,0.2); border: 1.5px solid var(--color-gold); color: #F8ECE6; font-size: 11.5px; font-weight: 800; padding: 5px 12px; border-radius: 30px; display: inline-flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: 0.5px;">
-                                <i class="fa-solid fa-compass" style="color: var(--color-gold);"></i> Quick Overview &bull; Route, Distance &amp; Trek Facts
-                            </span>
-                            <span style="font-size: 12.5px; color: #94a3b8; font-weight: 600;">
-                                <i class="fa-solid fa-location-dot" style="color: var(--color-gold);"></i> Pithoragarh, Kumaon, Uttarakhand
-                            </span>
+                    <!-- Field Dossier: Route, Distance & Elevation Profile -->
+                    <div id="darma-aeo-answer" class="ry-dossier">
+                        <div class="ry-dossier-head">
+                            <span class="ry-dossier-eyebrow">Field dossier · Route, distances &amp; village access</span>
+                            <span class="ry-dossier-loc"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Pithoragarh, Kumaon, Uttarakhand</span>
                         </div>
 
-                        <h2 style="font-family: var(--font-serif); font-size: 22px; color: #F8ECE6; margin: 0 0 12px 0; line-height: 1.35;">
-                            Darma Valley Quick Overview — Distance from Dehradun, Delhi &amp; Route Guide
-                        </h2>
+                        <h2 class="ry-dossier-title">Darma Valley Quick Overview — Distance from Dehradun, Delhi &amp; Route Guide</h2>
 
-                        <p style="color:#f1f5f9; font-size:15px; line-height:1.75; margin-bottom:18px;">
-                            <strong>At a Glance:</strong> The road distance from <strong>Dehradun to Darma Valley</strong> is about <strong>475 km (16–18 hours)</strong> via Rishikesh, Almora, Pithoragarh, and Dharchula. From <strong>Delhi, the road trip covers 550 km (18–20 hours)</strong> via Haldwani and Pithoragarh. Beyond Dharchula, the final <strong>65 km to Daktu village (3,100m)</strong> is a rugged 4x4-only gorge track. Families and children aged 8+ travel comfortably here because vehicles reach Daktu and Tidang directly without mandatory trekking. Every visitor needs an <strong>Inner Line Permit (ILP)</strong> from SDM Dharchula.
+                        <p class="ry-dossier-summary">
+                            <strong>At a Glance:</strong> The road distance from <strong>Dehradun to Darma Valley</strong> is about <strong>475 km (16–18 hours)</strong> via Rishikesh, Almora, Pithoragarh, and Dharchula. From <strong>Delhi, the road trip covers 550 km (18–20 hours)</strong> via Haldwani and Pithoragarh. Beyond Dharchula, the final <strong>65 km to Daktu village (3,100 m)</strong> is a rugged 4x4-only gorge track. Families and children aged 8+ travel comfortably here because vehicles reach Daktu and Tidang directly without mandatory trekking. Every visitor needs an <strong>Inner Line Permit (ILP)</strong> from SDM Dharchula.
                         </p>
 
-                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom: 14px;">
-                            <div style="background:rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius:10px; padding:12px 14px;">
-                                <div style="font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase;">Dehradun to Daktu</div>
-                                <div style="font-size:17px; font-weight:800; color:#6ee7b7; margin-top:3px;">~475 km</div>
-                                <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">16–18 hrs (2-Day Route)</div>
+                        <div class="ry-dossier-stats">
+                            <div class="ry-dossier-stat is-highlight">
+                                <div class="ry-dossier-stat-label">Pithoragarh to Daktu</div>
+                                <div class="ry-dossier-stat-val">160 km</div>
+                                <div class="ry-dossier-stat-note">6–7 hrs (95 + 65 km 4x4)</div>
                             </div>
-                            <div style="background:rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius:10px; padding:12px 14px;">
-                                <div style="font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase;">Delhi Road Route</div>
-                                <div style="font-size:17px; font-weight:800; color:#E89D72; margin-top:3px;">~550 km</div>
-                                <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">via Moradabad &amp; Haldwani</div>
+                            <div class="ry-dossier-stat">
+                                <div class="ry-dossier-stat-label">Dehradun to Daktu</div>
+                                <div class="ry-dossier-stat-val">~475 km</div>
+                                <div class="ry-dossier-stat-note">16–18 hrs (2-day route)</div>
                             </div>
-                            <div style="background:rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius:10px; padding:12px 14px;">
-                                <div style="font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase;">Pithoragarh to Daktu</div>
-                                <div style="font-size:17px; font-weight:800; color:#38bdf8; margin-top:3px;">160 km</div>
-                                <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">6–7 hrs (95 + 65 km 4x4)</div>
+                            <div class="ry-dossier-stat">
+                                <div class="ry-dossier-stat-label">Delhi road route</div>
+                                <div class="ry-dossier-stat-val">~550 km</div>
+                                <div class="ry-dossier-stat-note">Via Moradabad &amp; Haldwani</div>
                             </div>
-                            <div style="background:rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius:10px; padding:12px 14px;">
-                                <div style="font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase;">Daktu Village Altitude</div>
-                                <div style="font-size:17px; font-weight:800; color:#a78bfa; margin-top:3px;">3,100 m</div>
-                                <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">10,171 ft ASL (Homestay Hub)</div>
+                            <div class="ry-dossier-stat">
+                                <div class="ry-dossier-stat-label">Daktu village altitude</div>
+                                <div class="ry-dossier-stat-val">3,100 m</div>
+                                <div class="ry-dossier-stat-note">10,171 ft ASL (homestay hub)</div>
                             </div>
-                            <div style="background:rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius:10px; padding:12px 14px;">
-                                <div style="font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase;">Kids &amp; Family Friendly</div>
-                                <div style="font-size:17px; font-weight:800; color:#34d399; margin-top:3px;">Age 8+ Ideal</div>
-                                <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">Vehicle accessible village</div>
+                            <div class="ry-dossier-stat">
+                                <div class="ry-dossier-stat-label">Family friendly</div>
+                                <div class="ry-dossier-stat-val">Age 8+ ideal</div>
+                                <div class="ry-dossier-stat-note">Vehicle-accessible village</div>
                             </div>
-                            <div style="background:rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius:10px; padding:12px 14px;">
-                                <div style="font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase;">Inner Line Permit</div>
-                                <div style="font-size:17px; font-weight:800; color:#f472b6; margin-top:3px;">Mandatory</div>
-                                <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">Organized by Rudraansh Yatra</div>
+                            <div class="ry-dossier-stat">
+                                <div class="ry-dossier-stat-label">Inner Line Permit</div>
+                                <div class="ry-dossier-stat-val">Mandatory</div>
+                                <div class="ry-dossier-stat-note">Handled by Rudraansh Yatra</div>
                             </div>
+                        </div>
+
+                        <div class="ry-elevation" role="img" aria-label="Darma Valley elevation profile from Dharchula 915 m through Baun 2,400 m, Sipu 2,800 m, Daktu 3,100 m, and Tidang 3,200 m to Base Camp 3,475 m">
+                            <div class="ry-elevation-head">
+                                <strong>Dhauliganga valley climb profile</strong>
+                                <span>Dharchula 915 m &rarr; Base Camp meadow 3,475 m+</span>
+                            </div>
+                            <svg viewBox="0 0 680 128" xmlns="http://www.w3.org/2000/svg">
+                                <line x1="28" y1="24" x2="652" y2="24" stroke="rgba(246,243,236,0.1)" stroke-dasharray="3 4"/>
+                                <line x1="28" y1="58" x2="652" y2="58" stroke="rgba(246,243,236,0.1)" stroke-dasharray="3 4"/>
+                                <line x1="28" y1="92" x2="652" y2="92" stroke="rgba(246,243,236,0.18)"/>
+                                <polygon points="48,90 176,56 292,45 408,36 520,33 632,22 632,92 48,92" fill="rgba(232,157,114,0.14)"/>
+                                <polyline points="48,90 176,56 292,45 408,36 520,33 632,22" fill="none" stroke="#E89D72" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+                                <circle cx="48" cy="90" r="4" fill="#FAF8F3"/>
+                                <circle cx="176" cy="56" r="4" fill="#FAF8F3"/>
+                                <circle cx="292" cy="45" r="4" fill="#FAF8F3"/>
+                                <circle cx="408" cy="36" r="4" fill="#FAF8F3"/>
+                                <circle cx="520" cy="33" r="4" fill="#FAF8F3"/>
+                                <circle cx="632" cy="22" r="5" fill="#E89D72" stroke="#17232B" stroke-width="1.5"/>
+                                <text x="48" y="79" fill="#FAF8F3" font-size="11" font-family="Plus Jakarta Sans, sans-serif" text-anchor="middle">915 m</text>
+                                <text x="176" y="45" fill="#FAF8F3" font-size="11" font-family="Plus Jakarta Sans, sans-serif" text-anchor="middle">2,400 m</text>
+                                <text x="292" y="34" fill="#FAF8F3" font-size="11" font-family="Plus Jakarta Sans, sans-serif" text-anchor="middle">2,800 m</text>
+                                <text x="408" y="25" fill="#FAF8F3" font-size="11" font-family="Plus Jakarta Sans, sans-serif" text-anchor="middle">3,100 m</text>
+                                <text x="520" y="22" fill="#FAF8F3" font-size="11" font-family="Plus Jakarta Sans, sans-serif" text-anchor="middle">3,200 m</text>
+                                <text x="632" y="12" fill="#E89D72" font-size="11.5" font-weight="600" font-family="Plus Jakarta Sans, sans-serif" text-anchor="end">3,475 m+</text>
+                                <text x="48" y="110" fill="rgba(246,243,236,0.72)" font-size="10.5" font-family="Plus Jakarta Sans, sans-serif" text-anchor="middle">Dharchula</text>
+                                <text x="176" y="110" fill="rgba(246,243,236,0.72)" font-size="10.5" font-family="Plus Jakarta Sans, sans-serif" text-anchor="middle">Baun</text>
+                                <text x="292" y="110" fill="rgba(246,243,236,0.72)" font-size="10.5" font-family="Plus Jakarta Sans, sans-serif" text-anchor="middle">Sipu</text>
+                                <text x="408" y="110" fill="rgba(246,243,236,0.72)" font-size="10.5" font-family="Plus Jakarta Sans, sans-serif" text-anchor="middle">Daktu</text>
+                                <text x="520" y="110" fill="rgba(246,243,236,0.72)" font-size="10.5" font-family="Plus Jakarta Sans, sans-serif" text-anchor="middle">Tidang</text>
+                                <text x="632" y="110" fill="#E89D72" font-size="10.5" font-weight="500" font-family="Plus Jakarta Sans, sans-serif" text-anchor="end">Base Camp</text>
+                                <text x="284" y="124" fill="rgba(246,243,236,0.48)" font-size="9.5" font-family="Plus Jakarta Sans, sans-serif" text-anchor="middle">65 km 4x4 gorge drive (Dharchula to Daktu / Tidang)</text>
+                                <text x="576" y="124" fill="rgba(246,243,236,0.48)" font-size="9.5" font-family="Plus Jakarta Sans, sans-serif" text-anchor="middle">4 km optional hike</text>
+                            </svg>
                         </div>
                     </div>
 
@@ -1383,21 +1445,21 @@
             <!-- GEO / AIO Rich Context Entity Block — Darma Valley -->
             <div style="margin-top: 32px; padding-top: 8px; border-top: 1px solid rgba(179, 75, 38,0.15);">
                 <h2 style="font-family: var(--font-serif); font-size: clamp(1.3rem, 2.5vw, 1.8rem); color: var(--color-primary); margin-bottom: 18px;"><i class="fa-solid fa-mountain" style="color: var(--color-gold); margin-right: 8px;"></i>Panchachuli Peaks — Heights Visible from Darma Valley</h2>
-                <table style="width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid rgba(23, 35, 43,0.08); border-radius: 12px; overflow: hidden; margin-bottom: 28px; background: #fff; box-shadow: 0 4px 16px rgba(23, 35, 43,0.04);">
+                <table class="trek-facts-table">
                     <thead>
                         <tr>
-                            <th style="background: linear-gradient(135deg,#17232B,#11284d); color:#fff; padding: 12px 16px; font-size: 12px; text-transform: uppercase; text-align: left;">Peak</th>
-                            <th style="background: linear-gradient(135deg,#17232B,#11284d); color:#fff; padding: 12px 16px; font-size: 12px; text-transform: uppercase; text-align: left;">Height (m)</th>
-                            <th style="background: linear-gradient(135deg,#17232B,#11284d); color:#fff; padding: 12px 16px; font-size: 12px; text-transform: uppercase; text-align: left;">Height (ft)</th>
-                            <th style="background: linear-gradient(135deg,#17232B,#11284d); color:#fff; padding: 12px 16px; font-size: 12px; text-transform: uppercase; text-align: left;">Visibility</th>
+                            <th>Peak</th>
+                            <th>Height (m)</th>
+                            <th>Height (ft)</th>
+                            <th>Visibility</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr><td style="padding:11px 16px; font-weight:700; color:var(--color-primary); border-top:1px solid rgba(23, 35, 43,0.06);"><i class="fa-solid fa-mountain" style="color:var(--color-gold);margin-right:5px;"></i>Panchachuli II</td><td style="padding:11px 16px; border-top:1px solid rgba(23, 35, 43,0.06);"><strong>6,904 m</strong></td><td style="padding:11px 16px; border-top:1px solid rgba(23, 35, 43,0.06);">22,651 ft</td><td style="padding:11px 16px; border-top:1px solid rgba(23, 35, 43,0.06);color:#1E3A34;font-weight:700;">✓ Excellent (North Face)</td></tr>
-                        <tr style="background:rgba(179, 75, 38,0.035);"><td style="padding:11px 16px; font-weight:700; color:var(--color-primary); border-top:1px solid rgba(23, 35, 43,0.06);"><i class="fa-solid fa-mountain" style="color:var(--color-gold);margin-right:5px;"></i>Panchachuli V</td><td style="padding:11px 16px; border-top:1px solid rgba(23, 35, 43,0.06);"><strong>6,437 m</strong></td><td style="padding:11px 16px; border-top:1px solid rgba(23, 35, 43,0.06);">21,119 ft</td><td style="padding:11px 16px; border-top:1px solid rgba(23, 35, 43,0.06);color:#1E3A34;font-weight:700;">✓ Excellent</td></tr>
-                        <tr><td style="padding:11px 16px; font-weight:700; color:var(--color-primary); border-top:1px solid rgba(23, 35, 43,0.06);"><i class="fa-solid fa-mountain" style="color:var(--color-gold);margin-right:5px;"></i>Panchachuli I</td><td style="padding:11px 16px; border-top:1px solid rgba(23, 35, 43,0.06);"><strong>6,334 m</strong></td><td style="padding:11px 16px; border-top:1px solid rgba(23, 35, 43,0.06);">20,781 ft</td><td style="padding:11px 16px; border-top:1px solid rgba(23, 35, 43,0.06);color:#1E3A34;font-weight:700;">✓ Clear from Daktu</td></tr>
-                        <tr style="background:rgba(179, 75, 38,0.035);"><td style="padding:11px 16px; font-weight:700; color:var(--color-primary); border-top:1px solid rgba(23, 35, 43,0.06);"><i class="fa-solid fa-mountain" style="color:var(--color-gold);margin-right:5px;"></i>Panchachuli IV</td><td style="padding:11px 16px; border-top:1px solid rgba(23, 35, 43,0.06);"><strong>6,334 m</strong></td><td style="padding:11px 16px; border-top:1px solid rgba(23, 35, 43,0.06);">20,781 ft</td><td style="padding:11px 16px; border-top:1px solid rgba(23, 35, 43,0.06);color:#854D0E;font-weight:700;">~ Partial view</td></tr>
-                        <tr><td style="padding:11px 16px; font-weight:700; color:var(--color-primary); border-top:1px solid rgba(23, 35, 43,0.06);"><i class="fa-solid fa-mountain" style="color:var(--color-gold);margin-right:5px;"></i>Panchachuli III</td><td style="padding:11px 16px; border-top:1px solid rgba(23, 35, 43,0.06);"><strong>6,312 m</strong></td><td style="padding:11px 16px; border-top:1px solid rgba(23, 35, 43,0.06);">20,709 ft</td><td style="padding:11px 16px; border-top:1px solid rgba(23, 35, 43,0.06);color:#854D0E;font-weight:700;">~ Partial view</td></tr>
+                        <tr><td><strong>Panchachuli II</strong></td><td><strong>6,904 m</strong></td><td>22,651 ft</td><td style="color: var(--ry-open-fg); font-weight: 500;"><i class="fa-solid fa-check" style="color: var(--ry-open-fg); margin-right: 6px;"></i>Excellent (North Face)</td></tr>
+                        <tr><td><strong>Panchachuli V</strong></td><td><strong>6,437 m</strong></td><td>21,119 ft</td><td style="color: var(--ry-open-fg); font-weight: 500;"><i class="fa-solid fa-check" style="color: var(--ry-open-fg); margin-right: 6px;"></i>Excellent</td></tr>
+                        <tr><td><strong>Panchachuli I</strong></td><td><strong>6,334 m</strong></td><td>20,781 ft</td><td style="color: var(--ry-open-fg); font-weight: 500;"><i class="fa-solid fa-check" style="color: var(--ry-open-fg); margin-right: 6px;"></i>Clear from Daktu</td></tr>
+                        <tr><td><strong>Panchachuli IV</strong></td><td><strong>6,334 m</strong></td><td>20,781 ft</td><td style="color: var(--ry-warn-fg); font-weight: 500;">Partial view</td></tr>
+                        <tr><td><strong>Panchachuli III</strong></td><td><strong>6,312 m</strong></td><td>20,709 ft</td><td style="color: var(--ry-warn-fg); font-weight: 500;">Partial view</td></tr>
                     </tbody>
                 </table>
 

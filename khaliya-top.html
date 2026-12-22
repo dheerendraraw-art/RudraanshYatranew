@@ -871,9 +871,10 @@
         }
     </style>
     <link rel="stylesheet" href="/assets/css/theme-unslop.css?v=1.4">
+    <link rel="stylesheet" href="/assets/css/destinations-unslop.css?v=1.0">
 </head>
 
-<body>
+<body class="ry-dest-page">
 
     <!-- SHARED:HEADER:START -->
     <!-- Top Bar -->
@@ -1027,14 +1028,45 @@
                     </li>
                 </ol>
             </nav>
-            <span class="hero-badge"
-                style="background: rgba(179, 75, 38,0.18); border: 1px solid var(--color-gold); color: var(--color-gold); padding: 6px 16px; border-radius: 50px; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; display: inline-block; margin-bottom: 12px;">
-                <i class="fa-solid fa-mountain"></i> Zero Point 3,700m (12,140 ft) &middot; Bugyal Ridge 3,500m (11,483 ft) &middot; 6.8 km Trek from Balati Bend
-            </span>
-            <h1 class="hero-title" style="font-family: var(--font-serif); font-size: clamp(28px, 4.5vw, 48px); color: #fff; margin-bottom: 12px;">Khaliya Top Zero Point Height &amp; Trek Guide, Munsiyari</h1>
-            <p class="hero-desc" style="color: rgba(255,255,255,0.92); font-size: 16px; max-width: 740px; margin: 0 auto; line-height: 1.65;">Complete guide to Munsiyari's famous alpine bugyal (3,500m / 11,483 ft) and Zero Point (3,700m / 12,140 ft): exact trail distances, height in feet &amp; meters, and 360° Panchachuli panoramas.</p>
+            <span class="hero-badge">Zero Point 3,700 m · Bugyal Ridge 3,500 m · 6.8 km from Balati Bend</span>
+            <h1 class="hero-title">Khaliya Top Zero Point Height &amp; Trek Guide, Munsiyari</h1>
+            <p class="hero-desc">Complete guide to Munsiyari's alpine bugyal (3,500 m / 11,483 ft) and Zero Point (3,700 m / 12,140 ft): verified trail distances, elevation in feet and meters, and 360° Panchachuli views.</p>
         </div>
     </section>
+
+    <!-- Trust Stats Strip -->
+    <div class="trust-strip">
+        <div class="container trust-grid">
+            <div class="trust-item">
+                <div class="trust-icon"><i class="fa-solid fa-mountain"></i></div>
+                <div class="trust-text">
+                    <strong>3,700 m Zero Point</strong>
+                    <span>12,140 ft summit height</span>
+                </div>
+            </div>
+            <div class="trust-item">
+                <div class="trust-icon"><i class="fa-solid fa-route"></i></div>
+                <div class="trust-text">
+                    <strong>6.8 km Foot Trail</strong>
+                    <span>13.6 km round trip from Balati</span>
+                </div>
+            </div>
+            <div class="trust-item">
+                <div class="trust-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                <div class="trust-text">
+                    <strong>No ILP Required</strong>
+                    <span>Forest Dept eco-ticket only</span>
+                </div>
+            </div>
+            <div class="trust-item">
+                <div class="trust-icon"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                <div class="trust-text">
+                    <strong>From ₹9,500</strong>
+                    <span>4D/3N ex-Pithoragarh</span>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Tour Main Content Grid -->
     <section class="section-padding">
@@ -1058,69 +1090,88 @@
                         Beginning at <strong>Balati Bend (2,250m)</strong>, 8.0 km above Munsiyari (2,200m), the 6.8 km foot trail climbs 4.5 km to KMVN Base Camp, 6.0 km to the main ridge, and 6.8 km to Zero Point. Trekkers pass through oak, pine, and scarlet rhododendron (<em>Buransh</em>) woods before opening onto wide meadows. Headquartered in Pithoragarh, <strong>Rudraansh Yatra</strong> runs everything directly: private 4x4 Bolero transfers, native mountain guides, Munsiyari homestays, alpine tents with -10°C sleeping bags, and Balati forest permits.
                     </p>
                 
-                <!-- ==========================================================================
-                     AEO / AIO / ZERO-CLICK VOICE SEARCH ANSWER BOX
-                     ========================================================================== -->
-                <div id="khaliya-quick-answer-card" class="ry-quick-answer-card" style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 41, 59, 0.98) 100%); border: 1.5px solid rgba(179, 75, 38, 0.5); border-radius: 16px; padding: 24px 26px; margin: 26px 0 32px 0; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); position: relative; overflow: hidden; color: #ffffff;">
-                    <div style="position: absolute; top: -10px; right: -10px; background: rgba(179, 75, 38, 0.12); width: 140px; height: 140px; border-radius: 50%; pointer-events: none;"></div>
-                    
-                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
-                        <span style="background: rgba(179, 75, 38, 0.2); border: 1.5px solid var(--color-gold); color: #F8ECE6; font-size: 12px; font-weight: 800; padding: 5px 12px; border-radius: 30px; display: inline-flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: 0.5px;">
-                            <i class="fa-solid fa-bolt" style="color: var(--color-gold);"></i> AEO Quick Answer &bull; Elevation, Distances &amp; Waypoints
-                        </span>
-                        <span style="font-size: 12.5px; color: #94a3b8; font-weight: 600;">
-                            <i class="fa-solid fa-location-dot" style="color: var(--color-gold);"></i> Munsiyari, Pithoragarh, Uttarakhand
-                        </span>
+                <!-- Field Dossier: Elevation, Distances & Profile -->
+                <div id="khaliya-quick-answer-card" class="ry-dossier">
+                    <div class="ry-dossier-head">
+                        <span class="ry-dossier-eyebrow">Field dossier · Elevation &amp; trail distances</span>
+                        <span class="ry-dossier-loc"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Munsiyari, Pithoragarh, Uttarakhand</span>
                     </div>
 
-                    <h2 style="font-family: var(--font-serif); font-size: 22px; color: #F8ECE6; margin: 0 0 12px 0; line-height: 1.35;">
-                        Khaliya Top Zero Point Height &amp; KM Trek Distance Quick Answer
-                    </h2>
+                    <h2 class="ry-dossier-title">Khaliya Top Zero Point Height &amp; KM Trek Distance Quick Answer</h2>
 
-                    <p style="font-size: 15.5px; line-height: 1.75; color: #f1f5f9; margin: 0 0 18px 0;">
-                        <strong>Direct Answer:</strong> The main Bugyal ridge rises to <strong>3,500 metres (11,483 feet)</strong> above sea level, while the <strong>Zero Point summit reaches 3,700 metres (12,140 feet)</strong>. The full route from Munsiyari covers <strong>14.8 km total</strong> (8.0 km drive to Balati Bend at 2,250m + 6.8 km foot trail). From KMVN Base Camp (3,250m) to Zero Point is <strong>2.3 km (1.43 miles)</strong> uphill in <strong>1.5 to 2 hours (+450m gain)</strong>, with the final <strong>800 metres (0.8 km)</strong> crossing the exposed ridge crest.
+                    <p class="ry-dossier-summary">
+                        <strong>Direct Answer:</strong> The main Bugyal ridge rises to <strong>3,500 metres (11,483 feet)</strong> above sea level, while the <strong>Zero Point summit reaches 3,700 metres (12,140 feet)</strong>. The full route from Munsiyari covers <strong>14.8 km total</strong> (8.0 km drive to Balati Bend at 2,250 m + 6.8 km foot trail). From KMVN Base Camp (3,250 m) to Zero Point is <strong>2.3 km (1.43 miles)</strong> uphill in <strong>1.5 to 2 hours (+450 m gain)</strong>, with the final <strong>800 metres (0.8 km)</strong> crossing the exposed ridge crest.
                     </p>
 
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px;">
-                        <div style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 12px 14px;">
-                            <div style="font-size: 11px; color: #94a3b8; font-weight: 700; text-transform: uppercase;">Zero Point Height</div>
-                            <div style="font-size: 16px; color: #6ee7b7; font-weight: 800; margin-top: 3px;">3,700m (12,140 ft)</div>
-                            <div style="font-size: 12px; color: #cbd5e1; margin-top: 2px;">Highest Summit Pinnacle ASL</div>
+                    <div class="ry-dossier-stats">
+                        <div class="ry-dossier-stat is-highlight">
+                            <div class="ry-dossier-stat-label">Zero Point height</div>
+                            <div class="ry-dossier-stat-val">3,700 m (12,140 ft)</div>
+                            <div class="ry-dossier-stat-note">Highest summit pinnacle ASL</div>
                         </div>
-                        <div style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 12px 14px;">
-                            <div style="font-size: 11px; color: #94a3b8; font-weight: 700; text-transform: uppercase;">Bugyal Ridge Height</div>
-                            <div style="font-size: 16px; color: #38bdf8; font-weight: 800; margin-top: 3px;">3,500m (11,483 ft)</div>
-                            <div style="font-size: 12px; color: #cbd5e1; margin-top: 2px;">Alpine Meadow Plateau ASL</div>
+                        <div class="ry-dossier-stat">
+                            <div class="ry-dossier-stat-label">Bugyal ridge height</div>
+                            <div class="ry-dossier-stat-val">3,500 m (11,483 ft)</div>
+                            <div class="ry-dossier-stat-note">Alpine meadow plateau ASL</div>
                         </div>
-                        <div style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 12px 14px;">
-                            <div style="font-size: 11px; color: #94a3b8; font-weight: 700; text-transform: uppercase;">Base Camp to Zero Point</div>
-                            <div style="font-size: 16px; color: #E89D72; font-weight: 800; margin-top: 3px;">2.3 km (1.5–2 hrs)</div>
-                            <div style="font-size: 12px; color: #cbd5e1; margin-top: 2px;">+450m Gain from KMVN Hut</div>
+                        <div class="ry-dossier-stat">
+                            <div class="ry-dossier-stat-label">Base camp to summit</div>
+                            <div class="ry-dossier-stat-val">2.3 km (1.5–2 hrs)</div>
+                            <div class="ry-dossier-stat-note">+450 m gain from KMVN hut</div>
                         </div>
-                        <div style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 12px 14px;">
-                            <div style="font-size: 11px; color: #94a3b8; font-weight: 700; text-transform: uppercase;">Munsiyari to Summit Dist.</div>
-                            <div style="font-size: 16px; color: #a78bfa; font-weight: 800; margin-top: 3px;">14.8 km Total</div>
-                            <div style="font-size: 12px; color: #cbd5e1; margin-top: 2px;">8 km Road + 6.8 km Trek</div>
+                        <div class="ry-dossier-stat">
+                            <div class="ry-dossier-stat-label">Munsiyari to summit</div>
+                            <div class="ry-dossier-stat-val">14.8 km total</div>
+                            <div class="ry-dossier-stat-note">8 km road + 6.8 km trek</div>
                         </div>
-                        <div style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 12px 14px;">
-                            <div style="font-size: 11px; color: #94a3b8; font-weight: 700; text-transform: uppercase;">Ridge to Zero Point</div>
-                            <div style="font-size: 16px; color: #f472b6; font-weight: 800; margin-top: 3px;">0.8 km (800 metres)</div>
-                            <div style="font-size: 12px; color: #cbd5e1; margin-top: 2px;">35–45 min Crest Hike</div>
+                        <div class="ry-dossier-stat">
+                            <div class="ry-dossier-stat-label">Ridge to Zero Point</div>
+                            <div class="ry-dossier-stat-val">0.8 km (800 m)</div>
+                            <div class="ry-dossier-stat-note">35–45 min crest walk</div>
                         </div>
-                        <div style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 12px 14px;">
-                            <div style="font-size: 11px; color: #94a3b8; font-weight: 700; text-transform: uppercase;">Total Elevation Gain</div>
-                            <div style="font-size: 16px; color: #34d399; font-weight: 800; margin-top: 3px;">+1,450 Metres</div>
-                            <div style="font-size: 12px; color: #cbd5e1; margin-top: 2px;">From Balati Gate (2,250m)</div>
+                        <div class="ry-dossier-stat">
+                            <div class="ry-dossier-stat-label">Total elevation gain</div>
+                            <div class="ry-dossier-stat-val">+1,450 m</div>
+                            <div class="ry-dossier-stat-note">From Balati Gate (2,250 m)</div>
                         </div>
                     </div>
 
-                    <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 14px;">
-                        <a href="#tab-itinerary" class="tab-trigger-link" style="color: var(--color-gold); font-size: 13.5px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
-                            <i class="fa-solid fa-map-location-dot"></i> View Day-wise Route Map &rarr;
-                        </a>
-                        <span style="font-size: 12.5px; color: #94a3b8; margin-left: auto;">
-                            <i class="fa-solid fa-shield-halved" style="color: #6ee7b7;"></i> Verified by Rudraansh Yatra Native Mountain Guides &middot; Pithoragarh
-                        </span>
+                    <div class="ry-elevation" role="img" aria-label="Elevation profile from Munsiyari 2,200 m through Balati Bend 2,250 m, KMVN Base Camp 3,250 m, and Bugyal Ridge 3,500 m to Zero Point 3,700 m">
+                        <div class="ry-elevation-head">
+                            <strong>Trail elevation profile</strong>
+                            <span>+1,450 m net gain · 6.8 km foot ascent</span>
+                        </div>
+                        <svg viewBox="0 0 680 128" xmlns="http://www.w3.org/2000/svg">
+                            <line x1="28" y1="24" x2="652" y2="24" stroke="rgba(246,243,236,0.1)" stroke-dasharray="3 4"/>
+                            <line x1="28" y1="58" x2="652" y2="58" stroke="rgba(246,243,236,0.1)" stroke-dasharray="3 4"/>
+                            <line x1="28" y1="92" x2="652" y2="92" stroke="rgba(246,243,236,0.18)"/>
+                            <polygon points="48,90 198,87 380,45 516,32 632,20 632,92 48,92" fill="rgba(232,157,114,0.14)"/>
+                            <polyline points="48,90 198,87 380,45 516,32 632,20" fill="none" stroke="#E89D72" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+                            <circle cx="48" cy="90" r="4" fill="#FAF8F3"/>
+                            <circle cx="198" cy="87" r="4" fill="#FAF8F3"/>
+                            <circle cx="380" cy="45" r="4" fill="#FAF8F3"/>
+                            <circle cx="516" cy="32" r="4" fill="#FAF8F3"/>
+                            <circle cx="632" cy="20" r="5" fill="#E89D72" stroke="#17232B" stroke-width="1.5"/>
+                            <text x="48" y="79" fill="#FAF8F3" font-size="11" font-family="Plus Jakarta Sans, sans-serif" text-anchor="middle">2,200 m</text>
+                            <text x="198" y="76" fill="#FAF8F3" font-size="11" font-family="Plus Jakarta Sans, sans-serif" text-anchor="middle">2,250 m</text>
+                            <text x="380" y="34" fill="#FAF8F3" font-size="11" font-family="Plus Jakarta Sans, sans-serif" text-anchor="middle">3,250 m</text>
+                            <text x="516" y="21" fill="#FAF8F3" font-size="11" font-family="Plus Jakarta Sans, sans-serif" text-anchor="middle">3,500 m</text>
+                            <text x="632" y="10" fill="#E89D72" font-size="11.5" font-weight="600" font-family="Plus Jakarta Sans, sans-serif" text-anchor="end">3,700 m</text>
+                            <text x="48" y="110" fill="rgba(246,243,236,0.72)" font-size="10.5" font-family="Plus Jakarta Sans, sans-serif" text-anchor="middle">Munsiyari</text>
+                            <text x="198" y="110" fill="rgba(246,243,236,0.72)" font-size="10.5" font-family="Plus Jakarta Sans, sans-serif" text-anchor="middle">Balati Bend</text>
+                            <text x="380" y="110" fill="rgba(246,243,236,0.72)" font-size="10.5" font-family="Plus Jakarta Sans, sans-serif" text-anchor="middle">KMVN Base</text>
+                            <text x="516" y="110" fill="rgba(246,243,236,0.72)" font-size="10.5" font-family="Plus Jakarta Sans, sans-serif" text-anchor="middle">Bugyal Ridge</text>
+                            <text x="632" y="110" fill="#E89D72" font-size="10.5" font-weight="500" font-family="Plus Jakarta Sans, sans-serif" text-anchor="end">Zero Point</text>
+                            <text x="123" y="124" fill="rgba(246,243,236,0.48)" font-size="9.5" font-family="Plus Jakarta Sans, sans-serif" text-anchor="middle">8 km drive</text>
+                            <text x="289" y="124" fill="rgba(246,243,236,0.48)" font-size="9.5" font-family="Plus Jakarta Sans, sans-serif" text-anchor="middle">4.5 km trail</text>
+                            <text x="448" y="124" fill="rgba(246,243,236,0.48)" font-size="9.5" font-family="Plus Jakarta Sans, sans-serif" text-anchor="middle">1.5 km</text>
+                            <text x="574" y="124" fill="rgba(246,243,236,0.48)" font-size="9.5" font-family="Plus Jakarta Sans, sans-serif" text-anchor="middle">0.8 km</text>
+                        </svg>
+                    </div>
+
+                    <div class="ry-dossier-foot">
+                        <a href="#tab-itinerary" class="tab-trigger-link">View day-wise itinerary &rarr;</a>
+                        <span><i class="fa-solid fa-shield-halved" style="color: var(--ry-pine); margin-right: 4px;"></i> Verified by Rudraansh Yatra guides · Pithoragarh</span>
                     </div>
                 </div>
 
@@ -1249,10 +1300,8 @@
                         </div>
 
                         <!-- Contextual Interlink: Panchachuli Base Camp & Darma Valley -->
-                        <div style="background: linear-gradient(135deg, rgba(179, 75, 38,0.08), rgba(23, 35, 43,0.03)); border-left: 4px solid var(--color-gold); border-radius: 0 12px 12px 0; padding: 18px 22px; margin-top: 18px;">
-                            <h3 style="font-family: var(--font-serif); font-size: 17px; color: var(--color-primary); margin: 0 0 6px 0; display: flex; align-items: center; gap: 8px;">
-                                <i class="fa-solid fa-mountain" style="color: var(--color-gold);"></i> Looking for an Up-Close Glacier Trek to Panchachuli?
-                            </h3>
+                        <div class="ry-callout">
+                            <h3><i class="fa-solid fa-mountain" aria-hidden="true"></i> Looking for an Up-Close Glacier Trek to Panchachuli?</h3>
                             <p style="color: var(--color-text-secondary); font-size: 14px; line-height: 1.65; margin: 0 0 8px 0;">
                                 While this Munsiyari bugyal offers the widest 360&deg; amphitheatre panorama of the range, adventure lovers can also hike right up to the Meola Glacier snout on our 6-day <a href="panchachuli" style="color: var(--color-gold-dark); font-weight: 700; text-decoration: underline;">Panchachuli Base Camp Trek Guide</a> in Darma Valley.
                             </p>
@@ -1337,13 +1386,13 @@
                         <!-- ==========================================================================
                              AEO & GEO HIGHLIGHT: BASE CAMP TO ZERO POINT DISTANCE & TRAIL
                              ========================================================================== -->
-                        <div id="base-camp-zero-point-card" style="background: linear-gradient(135deg, rgba(23, 35, 43,0.03) 0%, rgba(179, 75, 38,0.06) 100%); border: 1.5px solid rgba(179, 75, 38,0.35); border-radius: 14px; padding: 24px 26px; margin: 28px 0 10px 0;">
+                        <div id="base-camp-zero-point-card" style="background: var(--ry-canvas); border: 1px solid var(--ry-hairline-strong); border-radius: 12px; padding: 24px; margin: 28px 0 12px 0;">
                             <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
-                                <span style="background: var(--color-primary); color: var(--color-gold); font-size: 11.5px; font-weight: 800; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px;">
-                                    <i class="fa-solid fa-flag-checkered"></i> Summit Stage Breakdown
+                                <span style="background: var(--ry-raised); border: 1px solid var(--ry-hairline); color: var(--ry-copper-dark); font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 6px;">
+                                    Summit stage breakdown
                                 </span>
-                                <span style="font-size: 13px; font-weight: 700; color: var(--color-gold-dark);">
-                                    <i class="fa-solid fa-stopwatch"></i> Early Morning Summit Push
+                                <span style="font-size: 12.5px; font-weight: 500; color: var(--ry-text-muted);">
+                                    Early morning summit push
                                 </span>
                             </div>
 
@@ -1411,7 +1460,7 @@
                                             <td><strong style="color: var(--color-gold-dark);"><i class="fa-solid fa-trophy"></i> Zero Point Pinnacle</strong></td>
                                             <td><strong>2.3 km</strong></td>
                                             <td><strong style="color: var(--color-primary);">3,700 m (12,140 ft)</strong></td>
-                                            <td>Ultimate summit cairn; 360&deg; Great Himalayan vista</td>
+                                            <td>Highest summit cairn; 360&deg; Great Himalayan vista</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -1506,7 +1555,7 @@
                                     <i class="fa-solid fa-ruler-combined"></i> Quick KM Reference Table
                                 </span>
                                 <span style="font-size: 12.5px; color: var(--color-text-secondary); font-weight: 600;">
-                                    <i class="fa-solid fa-check-double" style="color: #10b981;"></i> GPS-Measured by Ground Team
+                                    <i class="fa-solid fa-check-double" style="color: var(--ry-pine);"></i> GPS-measured by ground team
                                 </span>
                             </div>
 
@@ -1637,7 +1686,7 @@
 
                         <div class="season-guide-grid">
                             <div class="season-card">
-                                <h3><i class="fa-solid fa-seedling" style="color: #10b981;"></i> Spring Bloom</h3>
+                                <h3><i class="fa-solid fa-seedling" style="color: var(--ry-pine);"></i> Spring Bloom</h3>
                                 <span class="season-meta">March &ndash; April</span>
                                 <p>Scarlet and pink Buransh blossoms cover the lower oak trail, while mild daytime temperatures (12°C–18°C) suit first-time trekkers.</p>
                             </div>
@@ -1647,7 +1696,7 @@
                                 <p>Post-monsoon skies deliver sharp Himalayan visibility across golden alpine grasslands and dark-sky Milky Way views.</p>
                             </div>
                             <div class="season-card">
-                                <h3><i class="fa-solid fa-snowflake" style="color: #3b82f6;"></i> Winter Snow</h3>
+                                <h3><i class="fa-solid fa-snowflake" style="color: var(--ry-text-2);"></i> Winter Snow</h3>
                                 <span class="season-meta">December &ndash; February</span>
                                 <p>Three to five feet of powder snow blankets the meadow for winter treks and snowshoeing, with night lows of -5°C to -10°C.</p>
                             </div>
@@ -1655,10 +1704,8 @@
                     </div>
 
                     <!-- Wildlife & Birdwatching Section -->
-                    <div style="margin-top: 24px; background: linear-gradient(135deg, rgba(179, 75, 38,0.08), rgba(23, 35, 43,0.03)); border: 1px solid rgba(179, 75, 38,0.25); border-radius: 12px; padding: 22px;">
-                        <h3 style="font-family: var(--font-serif); font-size: 18px; color: var(--color-primary); margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
-                            <i class="fa-solid fa-dove" style="color: var(--color-gold);"></i> Wildlife Spotlight: The Himalayan Monal Habitat
-                        </h3>
+                    <div class="ry-callout is-pine" style="margin-top: 24px;">
+                        <h3><i class="fa-solid fa-dove" aria-hidden="true"></i> Wildlife Spotlight: The Himalayan Monal Habitat</h3>
                         <p style="color: var(--color-text-secondary); font-size: 14px; line-height: 1.7; margin: 0;">
                             This Munsiyari bugyal is one of Uttarakhand's most reliable habitats for the <strong>Himalayan Monal (<em>Lophophorus impejanus</em>)</strong>, Uttarakhand's state bird. Males display nine iridescent plumage colors near the KMVN treeline, alongside Koklass pheasants, Himalayan griffons, Barking Deer (<em>Kakar</em>), and Bharal blue sheep on higher rocky ridges.
                         </p>
