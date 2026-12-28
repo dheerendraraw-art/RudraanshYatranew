@@ -513,6 +513,16 @@ function renderBlogsHtml(blogs) {
         // Fallback to static high-priority curated blogs
         blogs = [
             {
+                id: 'khaliya-top-closed-dec-27-29-2026',
+                title: 'Khaliya Top Closed Dec 27–29, 2026: Official Video Update',
+                slug: 'khaliya-top-trek-closed-27-to-29-december-2026-official-update',
+                category: 'Yatra Updates',
+                image_url: 'assets/images/khaliya-top.webp',
+                author: 'Dheerendra Rautela',
+                created_at: '2026-12-28T08:15:00.000Z',
+                content: 'Khaliya Top Trek restricted Dec 27–29, 2026 due to heavy snowfall warning. Watch official checkpost video, night-stay ban rules and reopening status.'
+            },
+            {
                 id: 'panchachuli-peaks-range-guide',
                 title: 'Panchachuli Peaks Guide: Heights, Legend & Viewpoints',
                 slug: 'panchachuli-peaks-range-height-guide',
