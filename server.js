@@ -270,7 +270,17 @@ function sanitizeBlogHtml(html) {
         .replace(/<(iframe|object|embed|applet|base|meta|link)\b[\s\S]*?(?:<\/\1>|\/?>)/gi, '')
         .replace(/<svg\b[\s\S]*?<\/svg>/gi, '')
         .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-        .replace(/\b(href|src|action|formaction)\s*=\s*(["'])\s*(?:javascript|vbscript|data:text\/html)[^"']*\2/gi, '$1="#"');
+        .replace(/\b(href|src|action|formaction)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi, (full, attr, dq, sq, uq) => {
+            const rawVal = dq !== undefined ? dq : (sq !== undefined ? sq : (uq || ''));
+            const decoded = rawVal
+                .replace(/&#x([0-9a-f]+);?/gi, (_, h) => String.fromCharCode(parseInt(h, 16)))
+                .replace(/&#([0-9]+);?/g, (_, d) => String.fromCharCode(parseInt(d, 10)))
+                .replace(/[\s\u0000-\u001f]+/g, '');
+            if (/^(?:javascript|vbscript|data:text\/html)/i.test(decoded)) {
+                return `${attr}="#"`;
+            }
+            return full;
+        });
 }
 
 function pickFields(source, allowedKeys) {
@@ -2200,7 +2210,7 @@ app.get('/api/version', authenticateToken, requireAdmin, (req, res) => {
 
         const fs = require('fs');
         const path = require('path');
-        const filesToCheck = ['admin.html', 'server.js', '.env', 'app.js'];
+        const filesToCheck = ['admin.html', 'server.js', 'app.js'];
         const fileDetails = {};
         filesToCheck.forEach(file => {
             try {
@@ -2222,8 +2232,7 @@ app.get('/api/version', authenticateToken, requireAdmin, (req, res) => {
             supabase_url_exists: !!process.env.SUPABASE_URL,
             supabase_key_exists: !!process.env.SUPABASE_KEY,
             git: gitInfo.trim().split('\n'),
-            files: fileDetails,
-            dirname: __dirname
+            files: fileDetails
         });
     });
 });
@@ -4020,7 +4029,14 @@ app.post('/api/admin/gallery', authenticateToken, async (req, res) => {
         if (!supabase) return res.status(500).json({ error: 'Database service unavailable' });
         const rawItems = Array.isArray(req.body) ? req.body : [req.body];
         const itemsToInsert = rawItems
-            .map(i => pickFields(i, ALLOWED_GALLERY_FIELDS))
+            .map(i => {
+                const clean = pickFields(i, ALLOWED_GALLERY_FIELDS);
+                if (clean.image_url) {
+                    const safe = sanitizeImageUrl(String(clean.image_url).trim(), '');
+                    clean.image_url = safe ? safe.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;/g, "'") : '';
+                }
+                return clean;
+            })
             .filter(i => i.image_url);
         if (itemsToInsert.length === 0) {
             return res.status(400).json({ error: 'image_url is required.' });
@@ -4038,6 +4054,13 @@ app.put('/api/admin/gallery/:id', authenticateToken, async (req, res) => {
     try {
         if (!supabase) return res.status(500).json({ error: 'Database service unavailable' });
         const safeGallery = pickFields(req.body, ALLOWED_GALLERY_FIELDS);
+        if (safeGallery.image_url !== undefined) {
+            const safe = sanitizeImageUrl(String(safeGallery.image_url).trim(), '');
+            if (!safe) {
+                return res.status(400).json({ error: 'Invalid gallery image URL.' });
+            }
+            safeGallery.image_url = safe.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;/g, "'");
+        }
         if (Object.keys(safeGallery).length === 0) {
             return res.status(400).json({ error: 'No valid gallery fields provided.' });
         }
@@ -6216,7 +6239,7 @@ app.post('/api/webhooks/google-sheets-lead', async (req, res) => {
         res.status(200).json({ success: true });
     } catch (err) {
         console.error('[Google Sheets Webhook] Error:', err);
-        res.status(500).json({ error: err.message });
+        res.status(500).json({ error: 'Webhook processing failed.' });
     }
 });
 

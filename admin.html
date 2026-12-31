@@ -23,7 +23,7 @@
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet">
     <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"></noscript>
-    <link rel="stylesheet" href="/style.css?v=8.12">
+    <link rel="stylesheet" href="/style.css?v=8.16">
     <meta name="robots" content="noindex, nofollow">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
@@ -221,12 +221,17 @@
     z-index: 99995;
     display: flex;
     flex-direction: column;
+    visibility: hidden;
+    pointer-events: none;
     transform: translateX(100%);
-    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.35s;
     color: #e2e8f0;
 }
 #customer-360-drawer.open {
+    visibility: visible;
+    pointer-events: auto;
     transform: translateX(0);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0s;
 }
 
 @media (max-width: 768px) {
@@ -1746,6 +1751,10 @@ body.user-role-admin #staff-my-day-banner {
     backdrop-filter: none !important;
     border-top: 1px solid var(--ry-border-strong) !important;
     box-shadow: none !important;
+  }
+  body:has(#dashboard-container[style*="none"]) #mobile-bottom-nav,
+  body:has(#gate-container:not([style*="none"])) #mobile-bottom-nav {
+    display: none !important;
   }
   .mob-bottom-nav-btn.active {
     background: var(--ry-bg-raised) !important;
@@ -5303,7 +5312,7 @@ body.user-role-staff .admin-only-action {
             // Phase 7: Register Service Worker for offline capabilities & fast caching
             if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
                 navigator.serviceWorker.register('/sw.js').then((reg) => { reg.update();
-                    console.log('RY Service Worker active, scope:', reg.scope);
+                    // Service worker registered silently
                 }).catch((err) => {
                     console.warn('RY Service Worker registration note:', err);
                 });
@@ -6597,7 +6606,7 @@ body.user-role-staff .admin-only-action {
                     return sum + Math.max(0, gross - disc);
                 }, 0);
                 const totalPaid = activeBills.reduce((sum, b) => {
-                    const payments = b.payments_received || [];
+                    const payments = Array.isArray(b.payments_received) ? b.payments_received : [];
                     return sum + payments.reduce((pSum, p) => pSum + (parseFloat(p.amountPaid) || 0), 0);
                 }, 0);
                 const totalOutstanding = Math.max(0, totalBilled - totalPaid);
@@ -7306,12 +7315,12 @@ body.user-role-staff .admin-only-action {
                 if (currentUserRole !== 'staff') {
                     if (existingBill) {
                         billButtonHtml = `
-                            <button class="btn btn-outline booking-bill-btn" onclick="switchTab(null, 'pane-billing'); filterBillingByBookingId('${bookingId}')" style="padding: 6px 10px; font-size: 11.5px; background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); font-weight: 700; cursor: pointer; border-radius: 5px; display: inline-flex; align-items: center; gap: 4px;" title="Bill Generated. Click to view in Billing">
+                            <button class="btn btn-outline booking-bill-btn" onclick="switchTab(null, 'pane-billing'); filterBillingByBookingId('${escapeHtml(bookingId)}')" style="padding: 6px 10px; font-size: 11.5px; background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); font-weight: 700; cursor: pointer; border-radius: 5px; display: inline-flex; align-items: center; gap: 4px;" title="Bill Generated. Click to view in Billing">
                                 <i class="fa-solid fa-file-circle-check"></i> Bill Generated
                             </button>`;
                     } else {
                         billButtonHtml = `
-                            <button class="btn btn-primary booking-bill-btn" onclick="openCreateBillForBooking('${item.id}')" style="padding: 6px 10px; font-size: 11.5px; background-color: var(--color-gold); color: #111827; border: none; font-weight: 800; cursor: pointer; border-radius: 5px; display: inline-flex; align-items: center; gap: 4px;" title="Create Bill">
+                            <button class="btn btn-primary booking-bill-btn" onclick="openCreateBillForBooking('${escapeHtml(item.id)}')" style="padding: 6px 10px; font-size: 11.5px; background-color: var(--color-gold); color: #111827; border: none; font-weight: 800; cursor: pointer; border-radius: 5px; display: inline-flex; align-items: center; gap: 4px;" title="Create Bill">
                                 <i class="fa-solid fa-file-invoice-dollar"></i> Create Bill
                             </button>`;
                     }
@@ -7326,7 +7335,7 @@ body.user-role-staff .admin-only-action {
                 };
                 const yCfg = _ysMap[yatraStatus] || _ysMap['In Progress'];
                 const _ysBadge = `<span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;background:${yCfg.bg};color:${yCfg.color};border:1px solid ${yCfg.border};font-size:11.5px;font-weight:700;white-space:nowrap;"><i class="fa-solid ${yCfg.icon}" style="font-size:10px;"></i> ${yCfg.label}</span>`;
-                const _ysBtn = currentUserRole !== 'staff' ? `<button onclick="openYatraStatusModal('${item.id}','${bookingId}','${yatraStatus}')" style="margin-top:4px;padding:4px 8px;font-size:11px;background:#1e293b;border:1px solid rgba(212,175,55,0.4);color:var(--color-gold);border-radius:5px;cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:4px;" title="Update Yatra Status"><i class="fa-solid fa-route"></i> Status</button>` : '';
+                const _ysBtn = currentUserRole !== 'staff' ? `<button onclick="openYatraStatusModal('${escapeHtml(item.id)}','${escapeHtml(bookingId)}','${escapeHtml(yatraStatus)}')" style="margin-top:4px;padding:4px 8px;font-size:11px;background:#1e293b;border:1px solid rgba(212,175,55,0.4);color:var(--color-gold);border-radius:5px;cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:4px;" title="Update Yatra Status"><i class="fa-solid fa-route"></i> Status</button>` : '';
 
                 html += `
                     <tr class="booking-card-row">
@@ -8509,7 +8518,7 @@ body.user-role-staff .admin-only-action {
             try {
                 const headers = ['Invoice Number', 'Booking ID', 'Client Name', 'Client Phone', 'Client Email', 'Destination', 'Travel Date', 'Package Total', 'Discount', 'Net Amount', 'Paid Amount', 'Balance Remaining', 'Payment Status', 'Created At'];
                 const rows = bills.map(b => {
-                    const payments = b.payments_received || [];
+                    const payments = Array.isArray(b.payments_received) ? b.payments_received : [];
                     const paid = payments.reduce((sum, p) => sum + (parseFloat(p.amountPaid) || 0), 0);
                     const net = Math.max(0, (parseFloat(b.total_package_amount) || 0) - (parseFloat(b.discount) || 0));
                     return [
@@ -9173,9 +9182,9 @@ body.user-role-staff .admin-only-action {
                                 <tr>
                                     <td data-label="Staff Name">
                                         <div style="display: flex; align-items: center; gap: 10px;">
-                                            <div style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #0f172a, #1e293b); color: var(--color-gold); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; border: 1.5px solid rgba(212,175,55,0.4); flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">${(st.name || 'S').trim().charAt(0).toUpperCase()}</div>
+                                            <div style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #0f172a, #1e293b); color: var(--color-gold); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; border: 1.5px solid rgba(212,175,55,0.4); flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">${escapeHtml((st.name || 'S').trim().charAt(0).toUpperCase())}</div>
                                             <div>
-                                                <strong style="color: #0f172a; font-size: 14px; font-weight: 800; display: block;">${st.name}</strong>
+                                                <strong style="color: #0f172a; font-size: 14px; font-weight: 800; display: block;">${escapeHtml(st.name)}</strong>
                                             </div>
                                         </div>
                                     </td>
@@ -9190,7 +9199,7 @@ body.user-role-staff .admin-only-action {
                                                 style="background: rgba(219, 39, 119, 0.12); color: #db2777; border: 1.5px solid rgba(219, 39, 119, 0.4); padding: 4px 12px; border-radius: 20px; font-weight: 800; font-size: 13.5px; cursor: pointer !important; pointer-events: auto !important; position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s ease; box-shadow: 0 2px 8px rgba(219, 39, 119, 0.15);"
                                                 onmouseover="this.style.background='rgba(219, 39, 119, 0.25)'; this.style.transform='scale(1.08)'; this.style.boxShadow='0 4px 12px rgba(219, 39, 119, 0.3)';"
                                                 onmouseout="this.style.background='rgba(219, 39, 119, 0.12)'; this.style.transform='scale(1)'; this.style.boxShadow='0 2px 8px rgba(219, 39, 119, 0.15)';"
-                                                title="Click to view all ${st.converted} leads booked by ${st.name}">
+                                                title="Click to view all ${st.converted} leads booked by ${escapeHtml(st.name)}">
                                                 <i class="fa-solid fa-trophy" style="font-size: 11px;"></i> ${st.converted}
                                             </button>
                                         ` : `
@@ -9233,7 +9242,7 @@ body.user-role-staff .admin-only-action {
                                         </div>
                                     </td>
                                     <td data-label="Actions">
-                                        <button class="btn btn-secondary" onclick="filterStaffLeadsFromAnalytics('${st.id}')" style="padding: 5px 12px; font-size: 11.5px; font-weight: 700; border-radius: 6px; display: inline-flex; align-items: center; gap: 5px;" title="View Leads for ${st.name}">
+                                        <button class="btn btn-secondary" onclick="filterStaffLeadsFromAnalytics('${escapeHtml(st.id)}')" style="padding: 5px 12px; font-size: 11.5px; font-weight: 700; border-radius: 6px; display: inline-flex; align-items: center; gap: 5px;" title="View Leads for ${escapeHtml(st.name)}">
                                             <i class="fa-solid fa-list-check" style="color: var(--color-gold);"></i> View Leads
                                         </button>
                                     </td>
@@ -9922,7 +9931,7 @@ body.user-role-staff .admin-only-action {
                         <div style="display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.06);">
                             <span style="font-size:20px; min-width:28px;">${MEDALS[i] || ''}</span>
                             <div style="flex:1; min-width:0;">
-                                <div style="font-size:13px; font-weight:700; color:#f1f5f9; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${s.name}</div>
+                                <div style="font-size:13px; font-weight:700; color:#f1f5f9; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(s.name)}</div>
                             </div>
                             <div style="font-size:14px; font-weight:800; color:${MEDAL_COLORS[i] || '#64748b'}; white-space:nowrap;">${val}</div>
                         </div>`;
@@ -11471,9 +11480,9 @@ body.user-role-staff .admin-only-action {
             }
         };
 
-        // Phase 5: Haptic Feedback Trigger Helper
+        // Phase 5: Haptic Feedback Trigger Helper (requires active user gesture)
         window.triggerHaptic = function(ms = 35) {
-            if (navigator && navigator.vibrate) {
+            if (navigator && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) {
                 try { navigator.vibrate(ms); } catch(e) {}
             }
         };
@@ -11934,7 +11943,7 @@ body.user-role-staff .admin-only-action {
                 const pullDistance = Math.min(diff * 0.42, 75);
                 if (pullDistance >= 50 && window.scrollY <= 10) {
                     isRefreshing = true;
-                    if (navigator.vibrate) try { navigator.vibrate(35); } catch(e) {}
+                    if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) try { navigator.vibrate(35); } catch(e) {}
                     indicator.classList.add('refreshing');
                     if (label) label.innerText = 'Refreshing leads...';
                     if (icon) icon.className = 'fa-solid fa-arrows-rotate fa-spin ptr-icon';
@@ -11988,19 +11997,19 @@ body.user-role-staff .admin-only-action {
         window.checkDuplicatePhoneInput = function(phoneVal) {
             const warnEl = document.getElementById('lead-phone-dup-warning');
             if (!warnEl) return;
-            const clean = (phoneVal || '').replace(/[^0-9]/g, '');
+            const clean = (phoneVal || '').replace(/[^0-9]/g, '').slice(-10);
             if (clean.length !== 10) {
                 warnEl.style.display = 'none';
                 return;
             }
             const currentId = document.getElementById('lead-id') ? document.getElementById('lead-id').value : '';
             const existing = (window.currentLeads || []).find(l => {
-                const lPhone = (l.phone || '').replace(/[^0-9]/g, '');
-                return lPhone === clean && l.id !== currentId;
+                const lPhone = (l.phone || '').replace(/[^0-9]/g, '').slice(-10);
+                return lPhone.length === 10 && lPhone === clean && l.id !== currentId;
             });
 
             if (existing) {
-                warnEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Note: Phone already belongs to client "<strong>${existing.name || 'Client'}</strong>" (${existing.status || 'New'})`;
+                warnEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Note: Phone already belongs to client "<strong>${escapeHtml(existing.name || 'Client')}</strong>" (${escapeHtml(existing.status || 'New')})`;
                 warnEl.style.display = 'block';
             } else {
                 warnEl.style.display = 'none';
@@ -12090,7 +12099,7 @@ body.user-role-staff .admin-only-action {
                 }]).catch(() => {});
             }
 
-            window.open(waUrl, '_blank');
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
             window.closeWhatsAppComposer();
             showAdminToast('Opening WhatsApp...', 'success');
         };
@@ -14724,7 +14733,7 @@ body.user-role-staff .admin-only-action {
             ];
             var msg = lines.join("\n");
             var url = "https://wa.me/" + phone + "?text=" + encodeURIComponent(msg);
-            window.open(url, "_blank");
+            window.open(url, "_blank", "noopener,noreferrer");
         };
         // ─────────────────────────────────────────────────────────────────────────────────────
         window.fetchBillingRecords = async function() {
@@ -14808,7 +14817,7 @@ body.user-role-staff .admin-only-action {
                 const totalBilled = parseFloat(bill.total_package_amount);
                 const discount = parseFloat(bill.discount || 0);
                 const netAmount = totalBilled - discount;
-                const payments = bill.payments_received || [];
+                const payments = Array.isArray(bill.payments_received) ? bill.payments_received : [];
                 const totalPaid = payments.reduce((sum, p) => sum + (parseFloat(p.amountPaid) || 0), 0);
                 const isCancelled = bill.payment_status === 'Cancelled' || _getBillingYatraStatusBadge(bill.booking_id).includes('Cancelled');
                 const remaining = isCancelled ? 0 : Math.max(0, netAmount - totalPaid);
@@ -15342,7 +15351,7 @@ th { background: #0b1f3a; color: #fff; text-align: left; padding: 10px 12px; fon
             if (cancelAmtEl) {
                 const bill = (window.billingRecords || []).find(br => br.booking_id === bookingId);
                 if (bill) {
-                    const payments = (bill.payments_received || []).filter(p => (p.paymentType || '') !== 'Cancellation Refund');
+                    const payments = (Array.isArray(bill.payments_received) ? bill.payments_received : []).filter(p => (p.paymentType || '') !== 'Cancellation Refund');
                     const totalCollected = payments.reduce((s, p) => s + (parseFloat(p.amountPaid) || 0), 0);
                     const netAmt = Math.max(0, parseFloat(bill.total_package_amount || 0) - parseFloat(bill.discount || 0));
                     cancelAmtEl.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -16457,7 +16466,7 @@ th { background: #0b1f3a; color: #fff; text-align: left; padding: 10px 12px; fon
                     ...(paymentRef ? { transactionId: paymentRef } : {})
                 };
 
-                const updatedPayments = [...(bill.payments_received || []), newPayment];
+                const updatedPayments = [...(Array.isArray(bill.payments_received) ? bill.payments_received : []), newPayment];
                 const totalPaid = updatedPayments.reduce((sum, p) => sum + p.amountPaid, 0);
                 const discount = parseFloat(bill.discount || 0);
                 const netAmount = Math.max(0, parseFloat(bill.total_package_amount || 0) - discount);
@@ -16646,7 +16655,7 @@ th { background: #0b1f3a; color: #fff; text-align: left; padding: 10px 12px; fon
                             window.focus();
                             // Switch to reminders tab or open lead details in a new tab
                             if (r.lead_id) {
-                                window.open(`lead-details.html?id=${r.lead_id}`, '_blank');
+                                window.open(`lead-details.html?id=${encodeURIComponent(r.lead_id)}`, '_blank', 'noopener,noreferrer');
                             } else {
                                 const tabBtn = document.getElementById('tab-reminders-btn');
                                 if (tabBtn) tabBtn.click();
@@ -16956,7 +16965,7 @@ th { background: #0b1f3a; color: #fff; text-align: left; padding: 10px 12px; fon
                 let staffHtml = '<option value="">Unassigned</option>';
                 window.currentStaffCredentials.forEach(s => {
                     if (s.uuid_mapping) {
-                        staffHtml += `<option value="${s.uuid_mapping}">${s.name || s.username}</option>`;
+                        staffHtml += `<option value="${escapeHtml(s.uuid_mapping)}">${escapeHtml(s.name || s.username)}</option>`;
                     }
                 });
                 staffSelect.innerHTML = staffHtml;
@@ -18029,7 +18038,7 @@ window.executeLeadMacro = async function(macroType, optionalLeadId) {
     if (macroType === 'itinerary_24h') {
         const waText = encodeURIComponent('Namaste ' + clientName + ' ji! 🙏 Greetings from Rudraansh Yatra.\n\nHere is our complete sacred itinerary & package guide for *' + dest + '*.\n\nKey inclusions: All 4x4 Bolero transportation from Kathgodam/Dharchula, inner line permits, mountain homestays/camps, all satvik meals, and expert local guides.\n\nPlease feel free to call us for any question. When are you planning to travel?');
         if (phoneClean) {
-            window.open('https://api.whatsapp.com/send?phone=91' + phoneClean.slice(-10) + '&text=' + waText, '_blank');
+            window.open('https://api.whatsapp.com/send?phone=91' + phoneClean.slice(-10) + '&text=' + waText, '_blank', 'noopener,noreferrer');
         }
 
         const tomorrow = new Date();
@@ -18060,7 +18069,7 @@ window.executeLeadMacro = async function(macroType, optionalLeadId) {
     } else if (macroType === 'rnr_3h') {
         const waText = encodeURIComponent('Namaste ' + clientName + ' ji! 🙏 Rudraansh Yatra tried reaching you regarding your *' + dest + '* inquiry, but couldn\'t connect.\n\nPlease let us know what time is convenient for a quick 2-minute call. Dhanyawad!');
         if (phoneClean) {
-            window.open('https://api.whatsapp.com/send?phone=91' + phoneClean.slice(-10) + '&text=' + waText, '_blank');
+            window.open('https://api.whatsapp.com/send?phone=91' + phoneClean.slice(-10) + '&text=' + waText, '_blank', 'noopener,noreferrer');
         }
 
         const todayStr = new Date().toISOString().split('T')[0];
@@ -18274,7 +18283,7 @@ window.startEditLead = function(itemOrIdOrIndex) {
     setTimeout(initPhase2UI, 500);
   }
 
-  console.log('[RY Phase 2] UI Modernization loaded safely ✨');
+  // Phase 2 UI Modernization loaded
 })();
 
 </script>
