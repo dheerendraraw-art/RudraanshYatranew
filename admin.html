@@ -5102,6 +5102,11 @@ body.user-role-staff .admin-only-action {
                 this.isSingle = true;
                 return this;
             }
+            maybeSingle() {
+                this.isSingle = true;
+                this.isMaybeSingle = true;
+                return this;
+            }
             limit(num) {
                 this.limitVal = num;
                 return this;
@@ -5223,7 +5228,7 @@ body.user-role-staff .admin-only-action {
                             } else if (this.limitVal !== null && Array.isArray(resultData)) {
                                 resultData = resultData.slice(0, this.limitVal);
                             }
-                            return { data: resultData, error: null, select: () => ({ single: () => ({ data: resultData, error: null }) }) };
+                            return { data: resultData, error: null, select: () => ({ single: () => ({ data: resultData, error: null }), maybeSingle: () => ({ data: resultData, error: null }) }) };
                         }
                     }
                     let errMsg = `Request failed (${response.status})`;
@@ -5233,9 +5238,9 @@ body.user-role-staff .admin-only-action {
                             if (errJson && errJson.error) errMsg = errJson.error;
                         } catch(e) {}
                     }
-                    return { data: null, error: { message: errMsg }, select: () => ({ single: () => ({ data: null, error: { message: errMsg } }) }) };
+                    return { data: null, error: { message: errMsg }, select: () => ({ single: () => ({ data: null, error: { message: errMsg } }), maybeSingle: () => ({ data: null, error: { message: errMsg } }) }) };
                 } catch (err) {
-                    return { data: null, error: { message: err.message || ('API error for ' + this.table) }, select: () => ({ single: () => ({ data: null, error: { message: err.message } }) }) };
+                    return { data: null, error: { message: err.message || ('API error for ' + this.table) }, select: () => ({ single: () => ({ data: null, error: { message: err.message } }), maybeSingle: () => ({ data: null, error: { message: err.message } }) }) };
                 }
             }
         }

@@ -652,6 +652,11 @@
                 this.isSingle = true;
                 return this;
             }
+            maybeSingle() {
+                this.isSingle = true;
+                this.isMaybeSingle = true;
+                return this;
+            }
             limit(num) {
                 this.limitVal = num;
                 return this;
