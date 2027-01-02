@@ -2052,8 +2052,12 @@ body.user-role-staff .admin-only-action {
                     <div class="bookings-filters-bar" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: #0f172a; border: 1px solid rgba(212, 175, 55, 0.25); border-radius: 8px; padding: 10px 14px;">
                         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1;">
                             <div class="booking-filter-item" style="display: flex; align-items: center; gap: 6px;">
+                                <span style="font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap;"><i class="fa-solid fa-calendar-days" style="color: var(--color-gold);"></i> Year:</span>
+                                <select id="filter-booking-year" onchange="applyBookingsFilters()" style="background: #1e293b; color: white; border: 1.5px solid rgba(212, 175, 55, 0.4); border-radius: 6px; padding: 6px 10px; font-size: 12px; cursor: pointer; outline: none; min-width: 110px; font-weight: 600;"></select>
+                            </div>
+                            <div class="booking-filter-item" style="display: flex; align-items: center; gap: 6px;">
                                 <span style="font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap;"><i class="fa-solid fa-calendar" style="color: var(--color-gold);"></i> Travel Date:</span>
-                                <input type="date" id="filter-booking-travel-date" onchange="applyBookingsFilters()" style="background: #1e293b; color: white; border: 1.5px solid rgba(212, 175, 55, 0.4); border-radius: 6px; padding: 6px 10px; font-size: 12px; cursor: pointer; outline: none; min-width: 130px; font-weight: 600; color-scheme: dark;">
+                                <input type="date" id="filter-booking-travel-date" onchange="onBookingTravelDateChange()" style="background: #1e293b; color: white; border: 1.5px solid rgba(212, 175, 55, 0.4); border-radius: 6px; padding: 6px 10px; font-size: 12px; cursor: pointer; outline: none; min-width: 130px; font-weight: 600; color-scheme: dark;">
                             </div>
                             <div class="booking-filter-item" style="display: flex; align-items: center; gap: 6px;">
                                 <span style="font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap;"><i class="fa-solid fa-user-check" style="color: var(--color-gold);"></i> Booked By:</span>
@@ -6125,8 +6129,10 @@ body.user-role-staff .admin-only-action {
 
             // Stagger secondary background data loads slightly so network and UI aren't flooded
             setTimeout(() => {
-                fetchBlogs();
-                fetchGallery();
+                if (currentUserRole === 'admin') {
+                    fetchBlogs();
+                    fetchGallery();
+                }
                 fetchGlobalLeadHistory();
             }, 150);
 
@@ -6553,30 +6559,29 @@ body.user-role-staff .admin-only-action {
             };
 
             if (paneId === 'pane-bookings') {
-                const activeBookings = bookingsData.filter(b => (b.yatra_status || '') !== 'Cancelled');
-                const total = activeBookings.length;
-                const totalTravelers = activeBookings.reduce((acc, curr) => acc + (parseInt(curr.travelers) || 0), 0);
-                const adiKailashBookings = activeBookings.filter(b => b.package_name && b.package_name.includes('Adi Kailash')).length;
+                const selectedYear = window.getSelectedBookingYear ? window.getSelectedBookingYear() : window.getCurrentYearIST();
+                const allActiveBookings = (bookingsData || []).filter(b => (b.yatra_status || '') !== 'Cancelled');
+                const yearActiveBookings = allActiveBookings.filter(b => {
+                    if (selectedYear === 'all') return true;
+                    return window.getBookingTravelYear(b) === selectedYear;
+                });
+                const total = yearActiveBookings.length;
+                const totalTravelers = yearActiveBookings.reduce((acc, curr) => acc + (parseInt(curr.travelers) || 0), 0);
+                const adiKailashBookings = yearActiveBookings.filter(b => b.package_name && b.package_name.includes('Adi Kailash')).length;
 
-                // 5A: Completed Yatras This Month
-                const now = new Date();
-                const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-                const completedThisMonth = activeBookings.filter(b => {
+                // Current IST year + month for Completed This Month & Revenue This Month (unaffected by Year filter)
+                const curYmIST = window.getCurrentYearMonthIST();
+                const isCompletedThisMonthIST = (b) => {
                     if ((b.yatra_status || '') !== 'Yatra Completed') return false;
-                    const d = new Date(b.completed_at || b.travel_date || '');
-                    return d >= thisMonthStart;
-                }).length;
+                    const raw = b.completed_at || b.travel_date || '';
+                    if (!raw) return false;
+                    return window.getYearMonthIST(raw) === curYmIST;
+                };
+                const completedThisMonthBookings = allActiveBookings.filter(isCompletedThisMonthIST);
+                const completedThisMonth = completedThisMonthBookings.length;
 
-                // 5A: Revenue This Month (from billing records, Fully Paid, completed this month)
                 const completedIdsThisMonth = new Set(
-                    activeBookings
-                        .filter(b => {
-                            if ((b.yatra_status || '') !== 'Yatra Completed') return false;
-                            const d = new Date(b.completed_at || b.travel_date || '');
-                            return d >= thisMonthStart;
-                        })
-                        .map(b => b.booking_id)
-                        .filter(Boolean)
+                    completedThisMonthBookings.map(b => b.booking_id).filter(Boolean)
                 );
                 const revenueThisMonth = (billingRecords || [])
                     .filter(br => completedIdsThisMonth.has(br.booking_id) && br.payment_status === 'Fully Paid')
@@ -6585,7 +6590,7 @@ body.user-role-staff .admin-only-action {
                         return sum + net;
                     }, 0);
 
-                const inProgress = activeBookings.filter(b => (b.yatra_status || 'In Progress') === 'In Progress').length;
+                const inProgress = yearActiveBookings.filter(b => (b.yatra_status || 'In Progress') === 'In Progress').length;
 
                 setCard(0, true, '<i class="fa-solid fa-calendar-check"></i>', total, 'Active Bookings');
                 setCard(1, true, '<i class="fa-solid fa-users"></i>', totalTravelers, 'Total Travelers');
@@ -7027,6 +7032,10 @@ body.user-role-staff .admin-only-action {
                 }
 
                 bookingsData = bData;
+                window.bookingsData = bData;
+                if (typeof window.populateBookingYearOptions === 'function') {
+                    window.populateBookingYearOptions(bData);
+                }
                 refreshActiveTabStats();
                 if (typeof fetchBillingRecords === 'function' && (!billingRecords || billingRecords.length === 0)) {
                     fetchBillingRecords().then(() => {
@@ -7146,8 +7155,98 @@ body.user-role-staff .admin-only-action {
             return html || '<span style="color:#94a3b8;font-weight:600;">—</span>';
         };
 
+        // ─── Dynamic IST Date / Year Helpers for Bookings ─────────────────────
+        window.getCurrentYearIST = function() {
+            return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric' }).format(new Date());
+        };
+
+        window.getCurrentDateIST = function() {
+            return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+        };
+
+        window.getCurrentYearMonthIST = function() {
+            return window.getCurrentDateIST().slice(0, 7);
+        };
+
+        window.getYearMonthIST = function(dateStr) {
+            if (!dateStr) return '';
+            const s = String(dateStr).trim();
+            const isoDay = s.match(/^(\d{4})-(\d{2})(?:-\d{2})?$/);
+            if (isoDay) return `${isoDay[1]}-${isoDay[2]}`;
+            const d = new Date(s);
+            if (isNaN(d.getTime())) return '';
+            const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit' }).formatToParts(d);
+            const y = parts.find(p => p.type === 'year')?.value;
+            const m = parts.find(p => p.type === 'month')?.value;
+            return (y && m) ? `${y}-${m}` : '';
+        };
+
+        window.getBookingTravelYear = function(item) {
+            if (!item || !item.travel_date) return '';
+            const m = String(item.travel_date).trim().match(/^(\d{4})/);
+            if (m) return m[1];
+            const d = new Date(item.travel_date);
+            if (isNaN(d.getTime())) return '';
+            return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric' }).format(d);
+        };
+
+        window.getSelectedBookingYear = function() {
+            const sel = document.getElementById('filter-booking-year');
+            if (!sel || !sel.value) return window.getCurrentYearIST();
+            return sel.value;
+        };
+
+        window.populateBookingYearOptions = function(records) {
+            const sel = document.getElementById('filter-booking-year');
+            if (!sel) return;
+            const curYear = window.getCurrentYearIST();
+            const prevVal = sel.dataset.initialized ? sel.value : curYear;
+            const yearsSet = new Set([curYear]);
+            (records || bookingsData || []).forEach(item => {
+                const yr = window.getBookingTravelYear(item);
+                if (yr && /^\d{4}$/.test(yr)) yearsSet.add(yr);
+            });
+            if (prevVal && /^\d{4}$/.test(prevVal)) yearsSet.add(prevVal);
+            const yearsSorted = Array.from(yearsSet).sort((a, b) => Number(b) - Number(a));
+            sel.innerHTML = yearsSorted.map(y => `<option value="${escapeHtml(y)}">${escapeHtml(y)}</option>`).join('') + '<option value="all">All Years</option>';
+            sel.value = (prevVal === 'all' || yearsSet.has(prevVal)) ? prevVal : curYear;
+            sel.dataset.initialized = 'true';
+        };
+
+        window.onBookingTravelDateChange = function() {
+            const dateInput = document.getElementById('filter-booking-travel-date');
+            const yearSel = document.getElementById('filter-booking-year');
+            const val = dateInput ? dateInput.value.trim() : '';
+            if (val && yearSel) {
+                const m = val.match(/^(\d{4})-/);
+                if (m) {
+                    const pickedYear = m[1];
+                    if (yearSel.value !== pickedYear) {
+                        const exists = Array.from(yearSel.options).some(o => o.value === pickedYear);
+                        if (!exists) {
+                            const opt = document.createElement('option');
+                            opt.value = pickedYear;
+                            opt.textContent = pickedYear;
+                            const allOpt = yearSel.querySelector('option[value="all"]');
+                            yearSel.insertBefore(opt, allOpt || null);
+                        }
+                        yearSel.value = pickedYear;
+                    }
+                }
+            }
+            applyBookingsFilters();
+        };
+
         window.resetBookingsFilters = function() {
             if (document.getElementById('search-bookings-input')) document.getElementById('search-bookings-input').value = '';
+            const curYear = window.getCurrentYearIST();
+            const yearSel = document.getElementById('filter-booking-year');
+            if (yearSel) {
+                if (!Array.from(yearSel.options).some(o => o.value === curYear)) {
+                    window.populateBookingYearOptions(bookingsData);
+                }
+                yearSel.value = curYear;
+            }
             if (document.getElementById('filter-booking-travel-date')) document.getElementById('filter-booking-travel-date').value = '';
             if (document.getElementById('filter-booking-assignee')) document.getElementById('filter-booking-assignee').value = '';
             if (document.getElementById('filter-booking-pickup')) document.getElementById('filter-booking-pickup').value = '';
@@ -7155,33 +7254,36 @@ body.user-role-staff .admin-only-action {
             applyBookingsFilters();
         };
 
-        window.applyBookingsFilters = function() {
-            const searchVal = document.getElementById('search-bookings-input') ? document.getElementById('search-bookings-input').value.trim().toLowerCase() : '';
-            const filterAssignee = document.getElementById('filter-booking-assignee') ? document.getElementById('filter-booking-assignee').value : '';
-            const filterTravelDate = document.getElementById('filter-booking-travel-date') ? document.getElementById('filter-booking-travel-date').value : '';
-            const filterPickup = document.getElementById('filter-booking-pickup') ? document.getElementById('filter-booking-pickup').value.trim().toLowerCase() : '';
-            const filterYatraStatus = document.getElementById('filter-booking-yatra-status') ? document.getElementById('filter-booking-yatra-status').value : '';
-            
+        window.getBookingsForSelectedYear = function() {
+            const selectedYear = window.getSelectedBookingYear();
             const isStaff = (currentUserRole === 'staff');
             const uname = (currentUsername || '').toLowerCase().trim();
             const staffUuids = new Set();
             if (currentUserUuidMapping) staffUuids.add(currentUserUuidMapping.toLowerCase());
             if (AGENT_UUIDS[uname]) staffUuids.add(AGENT_UUIDS[uname].toLowerCase());
             for (const [id, name] of Object.entries(usersMap)) {
-                if ((name || '').toLowerCase() === uname) {
-                    staffUuids.add(id.toLowerCase());
-                }
+                if ((name || '').toLowerCase() === uname) staffUuids.add(id.toLowerCase());
             }
-
-            const filteredBookings = bookingsData.filter(item => {
+            return (bookingsData || []).filter(item => {
                 if (isStaff) {
                     const a = (item.assigned_to || '').toLowerCase();
                     const u = (item.user_id || '').toLowerCase();
-                    if (!staffUuids.has(a) && !staffUuids.has(u)) {
-                        return false;
-                    }
+                    if (!staffUuids.has(a) && !staffUuids.has(u)) return false;
                 }
+                if (selectedYear === 'all') return true;
+                return window.getBookingTravelYear(item) === selectedYear;
+            });
+        };
 
+        window.getFilteredBookings = function() {
+            const searchVal = document.getElementById('search-bookings-input') ? document.getElementById('search-bookings-input').value.trim().toLowerCase() : '';
+            const filterAssignee = document.getElementById('filter-booking-assignee') ? document.getElementById('filter-booking-assignee').value : '';
+            const filterTravelDate = document.getElementById('filter-booking-travel-date') ? document.getElementById('filter-booking-travel-date').value : '';
+            const filterPickup = document.getElementById('filter-booking-pickup') ? document.getElementById('filter-booking-pickup').value.trim().toLowerCase() : '';
+            const filterYatraStatus = document.getElementById('filter-booking-yatra-status') ? document.getElementById('filter-booking-yatra-status').value : '';
+            const isStaff = (currentUserRole === 'staff');
+
+            return window.getBookingsForSelectedYear().filter(item => {
                 const _phoneDigits = (item.phone || '').replace(/\D/g, '');
                 const _searchDigits = searchVal.replace(/\D/g, '');
                 const matchSearch = !searchVal ||
@@ -7221,20 +7323,39 @@ body.user-role-staff .admin-only-action {
 
                 return matchSearch && matchAssignee && matchTravelDate && matchPickup && matchYatraStatus;
             });
+        };
+
+        window.applyBookingsFilters = function() {
+            const yearSel = document.getElementById('filter-booking-year');
+            if (yearSel && !yearSel.dataset.initialized) {
+                window.populateBookingYearOptions(bookingsData);
+            }
+            const selectedYear = window.getSelectedBookingYear();
+            const filterYatraStatus = document.getElementById('filter-booking-yatra-status') ? document.getElementById('filter-booking-yatra-status').value : '';
+            const yearBookings = window.getBookingsForSelectedYear();
+            const filteredBookings = window.getFilteredBookings();
 
             const tbody = document.getElementById('bookings-table-body');
             if (!tbody) return;
+
+            // Keep top Bookings stats cards in sync with selected year (safe: updateDynamicStats does not call applyBookingsFilters)
+            const bookingsPane = document.getElementById('pane-bookings');
+            if (bookingsPane && bookingsPane.style.display !== 'none' && typeof window.updateDynamicStats === 'function') {
+                window.updateDynamicStats('pane-bookings');
+            }
 
             // 5D: Sync pill state and count badge
             _syncBookingQfPills(filterYatraStatus);
             const countEl = document.getElementById('bqf-count');
             if (countEl) {
-                const label = filterYatraStatus ? `${filteredBookings.length} booking${filteredBookings.length !== 1 ? 's' : ''}` : `${filteredBookings.length} / ${bookingsData.length} bookings`;
-                countEl.textContent = label;
+                countEl.textContent = `${filteredBookings.length} / ${yearBookings.length} bookings`;
             }
 
             if (filteredBookings.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="12" style="text-align: center; color: var(--color-slate);">No bookings match your search.</td></tr>`;
+                const emptyMsg = (yearBookings.length === 0 && selectedYear !== 'all')
+                    ? `No bookings for ${selectedYear}`
+                    : (yearBookings.length === 0 ? 'No bookings found.' : 'No bookings match your search.');
+                tbody.innerHTML = `<tr><td colspan="12" style="text-align: center; color: var(--color-slate); padding: 28px 16px;">${escapeHtml(emptyMsg)}</td></tr>`;
                 return;
             }
 
@@ -8401,14 +8522,10 @@ body.user-role-staff .admin-only-action {
                 return;
             }
             try {
-                const { data, error } = await supabaseAdmin
-                    .from('bookings')
-                    .select('*')
-                    .order('created_at', { ascending: false });
-                
-                if (error) throw error;
+                const data = window.getFilteredBookings ? window.getFilteredBookings() : (bookingsData || []);
+                const selectedYear = window.getSelectedBookingYear ? window.getSelectedBookingYear() : 'all';
                 if (!data || data.length === 0) {
-                    showAdminToast('No bookings to export.', 'error');
+                    showAdminToast(selectedYear === 'all' ? 'No bookings to export.' : `No bookings for ${selectedYear} to export.`, 'error');
                     return;
                 }
 
@@ -8429,50 +8546,55 @@ body.user-role-staff .admin-only-action {
                     csvContent += `${bookingId},${packageName},${destination},${pickupPoint},${name},${phone},${email},${travelDate},${travelers},${message},${createdAt}\n`;
                 });
 
+                const yearTag = selectedYear === 'all' ? 'all_years' : selectedYear;
+                const todayIST = window.getCurrentDateIST ? window.getCurrentDateIST() : new Date().toISOString().split('T')[0];
                 const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement('a');
                 link.setAttribute('href', url);
-                link.setAttribute('download', `bookings_export_${new Date().toISOString().split('T')[0]}.csv`);
+                link.setAttribute('download', `bookings_export_${yearTag}_${todayIST}.csv`);
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
-                showAdminToast('Bookings exported successfully!', 'success');
+                URL.revokeObjectURL(url);
+                showAdminToast(`Exported ${data.length} booking(s) (${selectedYear === 'all' ? 'All Years' : selectedYear})!`, 'success');
             } catch (err) {
                 console.error(err);
                 showAdminToast('Failed to export bookings: ' + err.message, 'error');
             }
         });
 
-        // Bulk Mark Yatra Completed for Past Travel Dates
+        // Bulk Mark Yatra Completed for Past Travel Dates (scoped to selected year & active filters)
         window.bulkMarkYatraCompleted = async function() {
             if (currentUserRole !== 'admin') {
                 showAdminToast('Only administrators can perform bulk complete.', 'error');
                 return;
             }
-            const bookings = window.bookingsData || [];
+            const bookings = window.getFilteredBookings ? window.getFilteredBookings() : (window.bookingsData || bookingsData || []);
+            const selectedYear = window.getSelectedBookingYear ? window.getSelectedBookingYear() : 'all';
             if (bookings.length === 0) {
-                showAdminToast('No bookings available to check.', 'info');
+                showAdminToast(selectedYear === 'all' ? 'No bookings match the active filters.' : `No bookings for ${selectedYear} match the active filters.`, 'info');
                 return;
             }
 
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
+            const todayIST = window.getCurrentDateIST ? window.getCurrentDateIST() : new Date().toISOString().split('T')[0];
 
             const eligible = bookings.filter(b => {
                 if (!b.travel_date) return false;
-                const d = new Date(b.travel_date);
-                const isPast = d < today;
+                const dStr = String(b.travel_date).trim().slice(0, 10);
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(dStr)) return false;
+                const isPast = dStr < todayIST;
                 const status = (b.yatra_status || 'In Progress').toLowerCase();
                 return isPast && status !== 'yatra completed' && status !== 'cancelled';
             });
 
             if (eligible.length === 0) {
-                showAdminToast('All past-date bookings are already marked as Yatra Completed!', 'info');
+                showAdminToast(`No past-date "In Progress" bookings in the current view (${selectedYear === 'all' ? 'All Years' : selectedYear}).`, 'info');
                 return;
             }
 
-            const msg = `Found <strong>${eligible.length}</strong> past-date booking(s) currently marked as "In Progress". Mark them all as "Yatra Completed"?`;
+            const scopeLabel = selectedYear === 'all' ? 'All Years' : selectedYear;
+            const msg = `Found <strong>${eligible.length}</strong> past-date booking(s) in <strong>${escapeHtml(scopeLabel)}</strong> (active filters) currently marked as "In Progress". Mark them all as "Yatra Completed"?`;
             
             const doBulk = async () => {
                 const btn = document.getElementById('bulk-complete-btn');
@@ -8840,6 +8962,7 @@ body.user-role-staff .admin-only-action {
                     const { data: bData } = await supabaseAdmin.from('bookings').select('*').order('created_at', { ascending: false });
                     bookings = bData || [];
                     bookingsData = bookings;
+                    window.bookingsData = bookings;
                 }
 
                 const timeframe = document.getElementById('analytics-timeframe') ? document.getElementById('analytics-timeframe').value : 'all';
