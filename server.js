@@ -3925,7 +3925,7 @@ app.delete('/api/admin/discount-registrations/:id', authenticateToken, requireAd
 // Blogs CRUD
 const ALLOWED_BLOG_FIELDS = ['title', 'author', 'content', 'image_url', 'slug', 'meta_description'];
 
-app.get('/api/admin/blogs', authenticateToken, async (req, res) => {
+app.get('/api/admin/blogs', authenticateToken, requireAdmin, async (req, res) => {
     try {
         if (!supabase) return res.status(500).json({ error: 'Database service unavailable' });
         const { data, error } = await supabase.from('blogs').select('*').order('created_at', { ascending: false });
@@ -3937,7 +3937,7 @@ app.get('/api/admin/blogs', authenticateToken, async (req, res) => {
     }
 });
 
-app.post('/api/admin/blogs', authenticateToken, async (req, res) => {
+app.post('/api/admin/blogs', authenticateToken, requireAdmin, async (req, res) => {
     try {
         if (!supabase) return res.status(500).json({ error: 'Database service unavailable' });
         const rawList = Array.isArray(req.body) ? req.body : [req.body];
@@ -3971,7 +3971,7 @@ app.post('/api/admin/blogs', authenticateToken, async (req, res) => {
     }
 });
 
-app.put('/api/admin/blogs/:id', authenticateToken, async (req, res) => {
+app.put('/api/admin/blogs/:id', authenticateToken, requireAdmin, async (req, res) => {
     try {
         if (!supabase) return res.status(500).json({ error: 'Database service unavailable' });
         const safeBlog = pickFields(req.body, ALLOWED_BLOG_FIELDS);
@@ -4012,7 +4012,7 @@ app.delete('/api/admin/blogs/:id', authenticateToken, requireAdmin, async (req, 
 // Gallery CRUD
 const ALLOWED_GALLERY_FIELDS = ['image_url', 'caption', 'category'];
 
-app.get('/api/admin/gallery', authenticateToken, async (req, res) => {
+app.get('/api/admin/gallery', authenticateToken, requireAdmin, async (req, res) => {
     try {
         if (!supabase) return res.status(500).json({ error: 'Database service unavailable' });
         const { data, error } = await supabase.from('gallery').select('*').order('created_at', { ascending: false });
@@ -4024,7 +4024,7 @@ app.get('/api/admin/gallery', authenticateToken, async (req, res) => {
     }
 });
 
-app.post('/api/admin/gallery', authenticateToken, async (req, res) => {
+app.post('/api/admin/gallery', authenticateToken, requireAdmin, async (req, res) => {
     try {
         if (!supabase) return res.status(500).json({ error: 'Database service unavailable' });
         const rawItems = Array.isArray(req.body) ? req.body : [req.body];
@@ -4050,7 +4050,7 @@ app.post('/api/admin/gallery', authenticateToken, async (req, res) => {
     }
 });
 
-app.put('/api/admin/gallery/:id', authenticateToken, async (req, res) => {
+app.put('/api/admin/gallery/:id', authenticateToken, requireAdmin, async (req, res) => {
     try {
         if (!supabase) return res.status(500).json({ error: 'Database service unavailable' });
         const safeGallery = pickFields(req.body, ALLOWED_GALLERY_FIELDS);
@@ -6376,7 +6376,7 @@ async function pingIndexNow(urls) {
 }
 
 // Dedicated API endpoint for instant indexing triggers (Authenticated + restricted to rudraanshyatra.com URLs)
-app.post('/api/indexnow', authenticateToken, async (req, res) => {
+app.post('/api/indexnow', authenticateToken, requireAdmin, async (req, res) => {
     try {
         const { urls, slug, url } = req.body || {};
         let targets = [];

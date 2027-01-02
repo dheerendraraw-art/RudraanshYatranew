@@ -282,8 +282,8 @@
     padding: 10px 16px;
     border-bottom: 1px solid rgba(212, 175, 55, 0.15);
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
-    overflow-x: auto;
     align-items: center;
 }
 .c360-macro-btn {
@@ -2346,9 +2346,9 @@ body.user-role-staff .admin-only-action {
                                 <option value="all">All Staff</option>
                             </select>
                             <select id="analytics-monthly-year-filter" onchange="loadMonthlyIncentiveFromApi()" style="background:#1f2937; color:white; border:1.5px solid var(--color-gold); border-radius:4px; padding:5px 10px; font-size:12px; font-weight:600; cursor:pointer;">
+                                <option value="2027" selected>2027</option>
                                 <option value="2026">2026</option>
                                 <option value="2025">2025</option>
-                                <option value="2027">2027</option>
                             </select>
                             <button class="btn btn-secondary" onclick="loadMonthlyIncentiveFromApi()" style="padding:5px 12px; font-size:12px; font-weight:700;">
                                 <i class="fa-solid fa-rotate-right"></i> Refresh
@@ -3194,7 +3194,7 @@ body.user-role-staff .admin-only-action {
                         </div>
                         <div>
                             <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b; letter-spacing: 0.5px;">Active Period</div>
-                            <div id="att-kpi-period" style="font-size: 16px; font-weight: 800; color: #b8860b;">July 2026</div>
+                            <div id="att-kpi-period" style="font-size: 16px; font-weight: 800; color: #b8860b;">January 2027</div>
                         </div>
                     </div>
                 </div>
@@ -3237,8 +3237,8 @@ body.user-role-staff .admin-only-action {
                                     <label for="calc-year-select">Year</label>
                                     <select id="calc-year-select" class="admin-select" required style="padding: 10px 12px;" onchange="loadStaffAttendanceDefaults()">
                                         <option value="2025">2025</option>
-                                        <option value="2026" selected>2026</option>
-                                        <option value="2027">2027</option>
+                                        <option value="2026">2026</option>
+                                        <option value="2027" selected>2027</option>
                                     </select>
                                 </div>
                             </div>
@@ -3353,8 +3353,8 @@ body.user-role-staff .admin-only-action {
                                 </select>
                                 <select id="filter-year-select" class="admin-select" style="padding: 6px 10px; font-size: 13px; font-weight: 600; border: 1.5px solid var(--color-gold); width: 90px; margin-bottom: 0;" onchange="renderAttendanceHistory()">
                                     <option value="2025">2025</option>
-                                    <option value="2026" selected>2026</option>
-                                    <option value="2027">2027</option>
+                                    <option value="2026">2026</option>
+                                    <option value="2027" selected>2027</option>
                                 </select>
                                 <button onclick="exportAttendanceCSV()" class="btn btn-secondary" style="border: 1.5px solid #16a34a; background: rgba(34, 197, 94, 0.1); color: #16a34a; padding: 6px 12px; font-size: 12px; cursor: pointer; border-radius: 4px; font-weight: bold; display: flex; align-items: center; gap: 4px;" title="Export CSV Spreadsheet">
                                     <i class="fa-solid fa-file-excel"></i> Export CSV
@@ -3773,7 +3773,7 @@ body.user-role-staff .admin-only-action {
                     </div>
                     <div style="text-align: right;">
                         <div style="font-size: 11px; color: #64748b; font-weight: 600;">PAYROLL PERIOD</div>
-                        <div id="payslip-period" style="font-size: 15px; font-weight: 800; color: #0f172a;">July 2026</div>
+                        <div id="payslip-period" style="font-size: 15px; font-weight: 800; color: #0f172a;">January 2027</div>
                     </div>
                 </div>
 
@@ -4622,7 +4622,7 @@ body.user-role-staff .admin-only-action {
                         <div class="cbm-grid-3">
                             <div class="cbm-field">
                                 <label for="bill-booking-id">Booking ID <span class="req">*</span></label>
-                                <input type="text" id="bill-booking-id" class="cbm-input" required placeholder="e.g. RY-2026-001">
+                                <input type="text" id="bill-booking-id" class="cbm-input" required placeholder="e.g. RY-2027-001">
                             </div>
                             <div class="cbm-field">
                                 <label for="bill-package-name">Tour Package <span class="req">*</span></label>
@@ -6029,11 +6029,13 @@ body.user-role-staff .admin-only-action {
                 document.body.classList.remove('user-role-staff');
             }
 
-            // Hide tabs for Staff (Keep Leads, Bookings, Blogs, Gallery, Reminders & History accessible for staff)
+            // Hide tabs for Staff (Keep Leads, Bookings, Analytics, Reminders & History accessible for staff; Blogs & Gallery are admin-only)
             const adminOnlyTabIds = [
                 'tab-billing-btn',
                 'tab-requests-btn',
                 'tab-discounts-btn',
+                'tab-blogs-btn',
+                'tab-gallery-btn',
                 'tab-passwords-btn',
                 'tab-attendance-btn'
             ];
@@ -6045,7 +6047,6 @@ body.user-role-staff .admin-only-action {
             // Ensure non-admin-only tabs are visible for staff
             const staffAccessibleTabIds = [
                 'tab-analytics-btn',
-                'tab-gallery-btn',
                 'tab-lead-history-btn',
                 'tab-reminders-btn'
             ];
@@ -6182,7 +6183,7 @@ body.user-role-staff .admin-only-action {
             const role = (localStorage.getItem('admin_role') || currentUserRole || 'admin').toString().toLowerCase().trim();
             const uname = (localStorage.getItem('admin_username') || currentUsername || 'admin').toString().toLowerCase().trim();
             const isStaff = (role === 'staff' || (role !== 'admin' && uname !== 'admin'));
-            const adminOnlyPanes = ['pane-billing', 'pane-requests', 'pane-discounts', 'pane-passwords', 'pane-attendance'];
+            const adminOnlyPanes = ['pane-billing', 'pane-requests', 'pane-discounts', 'pane-blogs', 'pane-gallery', 'pane-passwords', 'pane-attendance'];
             if (isStaff && adminOnlyPanes.includes(paneId)) {
                 showAdminToast('Access restricted: Only administrators can view this section.', 'error');
                 paneId = 'pane-leads';
@@ -7299,7 +7300,7 @@ body.user-role-staff .admin-only-action {
                             <a href="tel:${phoneClean}" class="booking-quick-call" style="background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); padding: 3px 9px; border-radius: 12px; font-size: 11.5px; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
                                 <i class="fa-solid fa-phone" style="font-size: 10px;"></i> Call
                             </a>
-                            <a href="${waHref}" target="_blank" class="booking-quick-wa" style="background: rgba(37, 211, 102, 0.18); color: #25D366; border: 1px solid rgba(37, 211, 102, 0.35); padding: 3px 9px; border-radius: 12px; font-size: 11.5px; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                            <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="booking-quick-wa" style="background: rgba(37, 211, 102, 0.18); color: #25D366; border: 1px solid rgba(37, 211, 102, 0.35); padding: 3px 9px; border-radius: 12px; font-size: 11.5px; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
                                 <i class="fa-brands fa-whatsapp" style="font-size: 11px;"></i> WhatsApp
                             </a>
                         </div>
@@ -7611,7 +7612,7 @@ body.user-role-staff .admin-only-action {
                             <a href="tel:${phoneClean}" class="booking-quick-call" style="background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); padding: 3px 9px; border-radius: 12px; font-size: 11px; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
                                 <i class="fa-solid fa-phone"></i> Call
                             </a>
-                            <a href="${waHref}" target="_blank" class="booking-quick-wa" style="background: rgba(37, 211, 102, 0.18); color: #25D366; border: 1px solid rgba(37, 211, 102, 0.35); padding: 3px 9px; border-radius: 12px; font-size: 11px; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                            <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="booking-quick-wa" style="background: rgba(37, 211, 102, 0.18); color: #25D366; border: 1px solid rgba(37, 211, 102, 0.35); padding: 3px 9px; border-radius: 12px; font-size: 11px; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
                                 <i class="fa-brands fa-whatsapp"></i> Chat
                             </a>
                         </div>
@@ -8072,7 +8073,7 @@ body.user-role-staff .admin-only-action {
                         method: 'POST',
                         body: JSON.stringify({ slug: slug })
                     }).then(r => r.json()).then(res => {
-                        console.log('[IndexNow Auto-Index]', res);
+                        // IndexNow ping completed
                     }).catch(e => console.warn('[IndexNow Auto-Index Error]', e));
 
                     cancelBlogEdit();
@@ -8107,7 +8108,7 @@ body.user-role-staff .admin-only-action {
                         method: 'POST',
                         body: JSON.stringify({ slug: slug })
                     }).then(r => r.json()).then(res => {
-                        console.log('[IndexNow Auto-Index]', res);
+                        // IndexNow ping completed
                     }).catch(e => console.warn('[IndexNow Auto-Index Error]', e));
 
                     if (typeof clearBlogDraft === 'function') clearBlogDraft();
@@ -9298,7 +9299,7 @@ body.user-role-staff .admin-only-action {
                     }
 
                     if (drillDownLeads.length === 0) {
-                        drillDownTbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--color-slate); padding: 25px;">No leads found for status filter: <strong>${metricTitleLabel}</strong>.</td></tr>`;
+                        drillDownTbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--color-slate); padding: 25px;">No leads found for status filter: <strong>${escapeHtml(metricTitleLabel)}</strong>.</td></tr>`;
                     } else {
                         let listHtml = '';
                         drillDownLeads.slice(0, 100).forEach(lead => {
@@ -9354,17 +9355,18 @@ body.user-role-staff .admin-only-action {
                             }
 
                             const cleanPhone = phone.replace(/[^0-9]/g, '');
-                            const waBtn = cleanPhone ? `<a href="https://wa.me/91${cleanPhone}?text=${encodeURIComponent('Hello ' + name + ', greetings from Rudraansh Yatra!')}" target="_blank" style="color: #25d366; font-size: 13px; font-weight: 700; text-decoration: none; margin-left: 6px;"><i class="fa-brands fa-whatsapp"></i> Chat</a>` : '';
+                            const safeLeadId = encodeURIComponent(lead.id || '');
+                            const waBtn = cleanPhone ? `<a href="https://wa.me/91${cleanPhone}?text=${encodeURIComponent('Hello ' + name + ', greetings from Rudraansh Yatra!')}" target="_blank" rel="noopener noreferrer" style="color: #25d366; font-size: 13px; font-weight: 700; text-decoration: none; margin-left: 6px;"><i class="fa-brands fa-whatsapp"></i> Chat</a>` : '';
 
                             listHtml += `
                                 <tr class="drilldown-row">
-                                    <td data-label="Client Name"><strong class="drilldown-name"><a href="lead-details.html?id=${lead.id}" target="_blank" class="drilldown-name-link"><i class="fa-solid fa-user" style="margin-right: 4px; font-size: 11px;"></i>${name}</a></strong></td>
-                                    <td data-label="Phone / WhatsApp"><span class="drilldown-phone">${phone}</span> ${waBtn}</td>
-                                    <td data-label="Destination"><span class="badge drilldown-dest-badge">${dest}</span></td>
-                                    <td data-label="Assigned Staff"><span class="badge drilldown-staff-badge">👤 ${assign}</span></td>
-                                    <td data-label="Lead Status"><span class="badge" style="background: ${badgeBg}; color: ${badgeColor}; border: 1px solid ${badgeBorder || 'rgba(0,0,0,0.1)'}; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 11.5px; white-space: nowrap;">${badgeLabel}</span></td>
+                                    <td data-label="Client Name"><strong class="drilldown-name"><a href="lead-details.html?id=${safeLeadId}" target="_blank" rel="noopener noreferrer" class="drilldown-name-link"><i class="fa-solid fa-user" style="margin-right: 4px; font-size: 11px;"></i>${escapeHtml(name)}</a></strong></td>
+                                    <td data-label="Phone / WhatsApp"><span class="drilldown-phone">${escapeHtml(phone)}</span> ${waBtn}</td>
+                                    <td data-label="Destination"><span class="badge drilldown-dest-badge">${escapeHtml(dest)}</span></td>
+                                    <td data-label="Assigned Staff"><span class="badge drilldown-staff-badge">👤 ${escapeHtml(assign)}</span></td>
+                                    <td data-label="Lead Status"><span class="badge" style="background: ${badgeBg}; color: ${badgeColor}; border: 1px solid ${badgeBorder || 'rgba(0,0,0,0.1)'}; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 11.5px; white-space: nowrap;">${escapeHtml(badgeLabel)}</span></td>
                                     <td data-label="Actions">
-                                        <a href="lead-details.html?id=${lead.id}" target="_blank" class="btn btn-primary drilldown-action-btn">
+                                        <a href="lead-details.html?id=${safeLeadId}" target="_blank" rel="noopener noreferrer" class="btn btn-primary drilldown-action-btn">
                                             <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Card
                                         </a>
                                     </td>
@@ -10051,25 +10053,26 @@ body.user-role-staff .admin-only-action {
                         const travelInfo = [travelDate, pax].filter(Boolean).join(' · ') || '—';
                         const fs = lead.final_status || 'Booking confirmed';
 
-                        const waBtn = cleanPhone ? `<a href="https://wa.me/91${cleanPhone}?text=${encodeURIComponent('Hello ' + name + ', greetings from Rudraansh Yatra!')}" target="_blank" style="color: #25d366; font-size: 12px; font-weight: 700; text-decoration: none; margin-left: 6px; display: inline-flex; align-items: center; gap: 3px;" title="WhatsApp Chat"><i class="fa-brands fa-whatsapp"></i> Chat</a>` : '';
+                        const safeLeadId = encodeURIComponent(lead.id || '');
+                        const waBtn = cleanPhone ? `<a href="https://wa.me/91${cleanPhone}?text=${encodeURIComponent('Hello ' + name + ', greetings from Rudraansh Yatra!')}" target="_blank" rel="noopener noreferrer" style="color: #25d366; font-size: 12px; font-weight: 700; text-decoration: none; margin-left: 6px; display: inline-flex; align-items: center; gap: 3px;" title="WhatsApp Chat"><i class="fa-brands fa-whatsapp"></i> Chat</a>` : '';
 
                         rowsHtml += `
                             <tr style="border-bottom: 1px solid rgba(255,255,255,0.06); transition: background 0.15s;" onmouseover="this.style.background='rgba(255,255,255,0.04)';" onmouseout="this.style.background='transparent';">
                                 <td style="padding: 12px 14px; font-weight: 700; color: #ffffff;">
-                                    <a href="lead-details.html?id=${lead.id}" target="_blank" style="color: #60a5fa; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;" title="Open Lead Card">
-                                        <i class="fa-solid fa-user" style="font-size: 11px; color: #94a3b8;"></i> ${name}
+                                    <a href="lead-details.html?id=${safeLeadId}" target="_blank" rel="noopener noreferrer" style="color: #60a5fa; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;" title="Open Lead Card">
+                                        <i class="fa-solid fa-user" style="font-size: 11px; color: #94a3b8;"></i> ${escapeHtml(name)}
                                     </a>
                                 </td>
-                                <td style="padding: 12px 14px; color: #e2e8f0; font-size: 13px;">${phone} ${waBtn}</td>
-                                <td style="padding: 12px 14px;"><span class="badge" style="background: rgba(212,175,55,0.15); color: #fbbf24; border: 1px solid rgba(212,175,55,0.3); padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">${dest}</span></td>
-                                <td style="padding: 12px 14px; color: #94a3b8; font-size: 12px;">${travelInfo}</td>
+                                <td style="padding: 12px 14px; color: #e2e8f0; font-size: 13px;">${escapeHtml(phone)} ${waBtn}</td>
+                                <td style="padding: 12px 14px;"><span class="badge" style="background: rgba(212,175,55,0.15); color: #fbbf24; border: 1px solid rgba(212,175,55,0.3); padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">${escapeHtml(dest)}</span></td>
+                                <td style="padding: 12px 14px; color: #94a3b8; font-size: 12px;">${escapeHtml(travelInfo)}</td>
                                 <td style="padding: 12px 14px;">
                                     <span class="badge" style="background: rgba(219, 39, 119, 0.15); color: #f472b6; border: 1px solid rgba(219, 39, 119, 0.35); padding: 3px 8px; border-radius: 4px; font-weight: 700; font-size: 11px; white-space: nowrap;">
-                                        🏆 ${fs}
+                                        🏆 ${escapeHtml(fs)}
                                     </span>
                                 </td>
                                 <td style="padding: 12px 14px;">
-                                    <a href="lead-details.html?id=${lead.id}" target="_blank" class="btn btn-primary" style="padding: 4px 10px; font-size: 11px; font-weight: 700; background: var(--color-gold); color: #0f172a; text-decoration: none; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px;" title="Open Lead Details">
+                                    <a href="lead-details.html?id=${safeLeadId}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="padding: 4px 10px; font-size: 11px; font-weight: 700; background: var(--color-gold); color: #0f172a; text-decoration: none; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px;" title="Open Lead Details">
                                         <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Card
                                     </a>
                                 </td>
@@ -11147,7 +11150,7 @@ body.user-role-staff .admin-only-action {
             const hours = String(d.getHours()).padStart(2, '0');
             const minutes = String(d.getMinutes()).padStart(2, '0');
             const seconds = String(d.getSeconds()).padStart(2, '0');
-            return `${year}-${month}-${day}:${hours}:${minutes}:${seconds}`;
+            return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
         };
 
         window.toggleLeadsSort = function(field) {
@@ -12942,7 +12945,7 @@ body.user-role-staff .admin-only-action {
                 if (checkErr) throw checkErr;
                 
                 if (existing && existing.length > 0) {
-                    console.log('Booking already exists for this lead (lead_id matching).');
+                    // Booking already exists for this lead
                     return; // skip duplicate
                 }
 
@@ -14162,9 +14165,9 @@ body.user-role-staff .admin-only-action {
                 ? Math.round(absentVal * record.rate)
                 : Math.round((absentVal / record.totalDays) * baseSalary);
             
-            document.getElementById('payslip-voucher-no').innerText = `PAY-${record.year || 2026}-${record.id.slice(-4)}`;
+            document.getElementById('payslip-voucher-no').innerText = `PAY-${record.year || new Date().getFullYear()}-${record.id.slice(-4)}`;
             document.getElementById('payslip-staff-name').innerText = record.staff;
-            document.getElementById('payslip-period').innerText = `${record.month} ${record.year || 2026}`;
+            document.getElementById('payslip-period').innerText = `${record.month} ${record.year || new Date().getFullYear()}`;
             
             document.getElementById('payslip-present').innerText = `${record.present} Days`;
             document.getElementById('payslip-halfdays').innerText = `${record.halfDays || 0} Days`;
@@ -14211,7 +14214,7 @@ body.user-role-staff .admin-only-action {
             const rows = records.map(r => [
                 `"${r.staff}"`,
                 `"${r.month}"`,
-                `"${r.year || 2026}"`,
+                `"${r.year || new Date().getFullYear()}"`,
                 `"${r.type || 'Monthly'}"`,
                 r.rate || 0,
                 r.totalDays || 26,
@@ -14287,8 +14290,8 @@ body.user-role-staff .admin-only-action {
                 const absentVal = item.absent !== undefined ? item.absent : (item.totalDays - item.present - item.leaves);
                 html += `
                     <tr>
-                        <td><strong style="color: #0f172a; font-size: 14px; font-weight: 700;">${item.staff}</strong></td>
-                        <td><span style="color: #475569; font-weight: 600;">${item.month} ${item.year || 2026}</span></td>
+                        <td><strong style="color: #0f172a; font-size: 14px; font-weight: 700;">${escapeHtml(item.staff)}</strong></td>
+                        <td><span style="color: #475569; font-weight: 600;">${escapeHtml(item.month)} ${item.year || new Date().getFullYear()}</span></td>
                         <td>
                             <div style="display: flex; gap: 4px; align-items: center; flex-wrap: wrap;">
                                 <span style="font-size: 11px; font-weight: 700; color: #15803d; background: rgba(34, 197, 94, 0.12); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(34, 197, 94, 0.3);">${item.present}P</span>
@@ -14366,7 +14369,7 @@ body.user-role-staff .admin-only-action {
             recordsToExport.forEach(item => {
                 const staff = `"${(item.staff || '').replace(/"/g, '""')}"`;
                 const month = `"${item.month || ''}"`;
-                const year = item.year || 2026;
+                const year = item.year || new Date().getFullYear();
                 const type = `"${item.type || 'Fixed'}"`;
                 const rate = item.rate || 0;
                 const totalDays = item.totalDays || 30;
@@ -16599,7 +16602,7 @@ th { background: #0b1f3a; color: #fff; text-align: left; padding: 10px 12px; fon
         // Request desktop notification permission on first user interaction if default
         document.addEventListener('click', () => {
             if ('Notification' in window && Notification.permission === 'default') {
-                Notification.requestPermission().catch(err => console.log('Notification permission request failed:', err));
+                Notification.requestPermission().catch(() => {});
             }
         }, { once: true });
 
@@ -17771,9 +17774,10 @@ window.openCustomer360Drawer = async function(leadId) {
     if (assigneeEl) {
         let opts = '<option value="" style="background: #111827; color: white;">Unassigned</option>';
         (usersList || []).forEach(function(u) {
-            const isSelected = lead.assigned_to === u.id ? 'selected' : '';
-            const dName = usersMap[u.id] || u.email;
-            opts += '<option value="' + escapeHtml(u.id) + '" ' + isSelected + ' style="background: #111827; color: white;">' + escapeHtml(dName) + '</option>';
+            const valId = u.uuid_mapping || u.id;
+            const isSelected = lead.assigned_to === u.id || (u.uuid_mapping && lead.assigned_to === u.uuid_mapping) ? 'selected' : '';
+            const dName = usersMap[valId] || usersMap[u.id] || u.name || u.username || u.email;
+            opts += '<option value="' + escapeHtml(valId) + '" ' + isSelected + ' style="background: #111827; color: white;">' + escapeHtml(dName) + '</option>';
         });
         assigneeEl.innerHTML = opts;
     }
@@ -18492,7 +18496,7 @@ window.startEditLead = function(itemOrIdOrIndex) {
                         <a id="c360-btn-call" href="#" class="btn btn-primary" style="background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); padding: 7px 14px; font-size: 12px; font-weight: 700; text-decoration: none; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px;">
                             <i class="fa-solid fa-phone"></i> Call Lead
                         </a>
-                        <a id="c360-btn-wa" href="#" target="_blank" class="btn btn-primary" style="background: rgba(37, 211, 102, 0.2); color: #25D366; border: 1px solid rgba(37, 211, 102, 0.4); padding: 7px 14px; font-size: 12px; font-weight: 700; text-decoration: none; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px;">
+                        <a id="c360-btn-wa" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="background: rgba(37, 211, 102, 0.2); color: #25D366; border: 1px solid rgba(37, 211, 102, 0.4); padding: 7px 14px; font-size: 12px; font-weight: 700; text-decoration: none; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px;">
                             <i class="fa-brands fa-whatsapp"></i> WhatsApp Chat
                         </a>
                     </div>
